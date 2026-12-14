@@ -1,0 +1,4 @@
+t_ms,lat_deg,lon_deg,alt_m,speed_mps,heading_deg,battery_pct
+0,12,77,0,0,0,100
+1000,12,77,0,0,0,99
+1000,13,78,0,0,0,98

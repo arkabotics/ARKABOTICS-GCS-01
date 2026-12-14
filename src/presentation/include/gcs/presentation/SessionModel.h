@@ -1,0 +1,73 @@
+#pragma once
+
+#include <gcs/contracts/Source.h>
+
+#include <QtCore/QObject>
+#include <QtCore/QVariantMap>
+#include <QtQml/qqmlregistration.h>
+
+namespace gcs
+{
+
+// GUI-thread projection. QML can request actions but cannot modify a snapshot.
+class SessionModel : public QObject
+{
+    Q_OBJECT
+    QML_NAMED_ELEMENT(SessionModel)
+    QML_UNCREATABLE("The composition root owns the session model")
+    Q_PROPERTY(QString sourceLabel READ sourceLabel NOTIFY sourceChanged FINAL)
+    Q_PROPERTY(QString sourceDetails READ sourceDetails NOTIFY sourceChanged FINAL)
+    Q_PROPERTY(QString elapsedText READ elapsedText NOTIFY elapsedChanged FINAL)
+    Q_PROPERTY(QString notice READ notice NOTIFY snapshotChanged FINAL)
+    Q_PROPERTY(QString altitude READ altitude NOTIFY readingsChanged FINAL)
+    Q_PROPERTY(QString speed READ speed NOTIFY readingsChanged FINAL)
+    Q_PROPERTY(QString heading READ heading NOTIFY readingsChanged FINAL)
+    Q_PROPERTY(QString battery READ battery NOTIFY readingsChanged FINAL)
+    Q_PROPERTY(QString errorText READ errorText NOTIFY snapshotChanged FINAL)
+    Q_PROPERTY(QString phase READ phase NOTIFY phaseChanged FINAL)
+    Q_PROPERTY(qint64 cursorMs READ cursorMs NOTIFY snapshotChanged FINAL)
+    Q_PROPERTY(bool stale READ stale NOTIFY snapshotChanged FINAL)
+    Q_PROPERTY(QVariantMap flight READ flight NOTIFY snapshotChanged FINAL)
+    Q_PROPERTY(QVariantMap status READ status NOTIFY snapshotChanged FINAL)
+
+public:
+    [[nodiscard]] QString errorText() const;
+    [[nodiscard]] QString phase() const;
+    [[nodiscard]] qint64 cursorMs() const
+    {
+        return snapshot_.status.cursor.count();
+    }
+    [[nodiscard]] bool stale() const
+    {
+        return snapshot_.stale();
+    }
+    [[nodiscard]] QVariantMap flight() const;
+    [[nodiscard]] QVariantMap status() const;
+
+    [[nodiscard]] QString sourceLabel() const;
+    [[nodiscard]] QString sourceDetails() const;
+    [[nodiscard]] QString elapsedText() const;
+    [[nodiscard]] QString notice() const;
+    [[nodiscard]] QString altitude() const;
+    [[nodiscard]] QString speed() const;
+    [[nodiscard]] QString heading() const;
+    [[nodiscard]] QString battery() const;
+
+    void publish(const Snapshot& next);
+
+signals:
+    void playbackRequested();
+    void stopRequested();
+    void actionRejected(const QString& reason);
+
+    void sourceChanged();
+    void readingsChanged();
+    void elapsedChanged();
+    void phaseChanged();
+    void snapshotChanged();
+
+private:
+    Snapshot snapshot_;
+};
+
+} // namespace gcs

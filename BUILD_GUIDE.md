@@ -1,0 +1,131 @@
+# Building ARKABOTICS GCS-01
+
+Milestone 04 builds the [touchscreen shell](docs/DESIGN_SYSTEM.md) with deterministic simulation and local CSV playback. The default launch is idle. The two recording fixtures are included under `tests/fixtures`. All commands start at the repository root unless stated otherwise.
+
+## Toolchain
+
+| Requirement | Reason | Linux cloud kit used for M04 |
+| --- | --- | --- |
+| C++20 compiler and standard library | Standard C++ without language extensions | GCC 14.2.0 on Debian 13 x86-64 |
+| CMake ≥ 3.25 and CTest | Preset schema 6, header file sets, test inventory and JUnit output | 3.31.6 |
+| Ninja | Single-configuration builds in separate directories | 1.12.1 |
+| Shared desktop Qt 6.8 or later | Qt Quick, Controls Basic, Templates, Layouts, Shapes, QML tools, platform plugins and Qt Concurrent | 6.8.2 |
+| Qt Test and Qt Quick Test | Required by the test-enabled presets | 6.8.2 |
+| Clang-Format and Clang-Tidy | Optional locally for compilation, required for quality checks | 19.1.7 |
+
+Use the same Qt kit for CMake, runtime libraries, QML imports and platform plugins. The baseline is a build requirement. Only the versions actually exercised are verified. Qt Multimedia, SQLite and their development packages are unnecessary in this milestone.
+
+### Debian 13
+
+On a normal Debian development machine with installation privileges, install the distribution packages, including the QML runtime modules.
+
+```sh
+sudo apt-get update
+sudo apt-get install build-essential cmake ninja-build qt6-base-dev qt6-declarative-dev \
+  qt6-base-dev-tools qt6-declarative-dev-tools qt6-qpa-plugins libxkbcommon-dev \
+  qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtqml \
+  qml6-module-qtqml-models qml6-module-qtqml-workerscript qml6-module-qttest \
+  qml6-module-qtquick-controls qml6-module-qtquick-templates \
+  qml6-module-qtquick-layouts qml6-module-qtquick-shapes fonts-noto-core \
+  clang-format-19 clang-tidy-19
+```
+
+In the prepared Codex Linux workspace use the existing local kit instead. Activate it once per shell. This helper is outside the checkout.
+
+```sh
+cd /workspace/ARKABOTICS-GCS-01
+. /workspace/.gcs-tools/activate.sh
+```
+
+For a separate Qt SDK, put its `bin` on PATH and set `CMAKE_PREFIX_PATH` to the kit root containing `lib/cmake/Qt6`. Keep paths out of tracked presets. Changing compilers or Qt kits requires a fresh build directory.
+
+### Windows x64
+
+Use Visual Studio 2022 C++ Build Tools and Windows SDK, Ninja, CMake and Qt 6.8.2 for MSVC 2022 x64 including Qt Quick, Controls, Shapes, Layouts, Qt Concurrent and the Qt test modules. Start an x64 Developer PowerShell. Adjust the example path for your installation.
+
+```powershell
+$env:CMAKE_PREFIX_PATH = "C:\Qt\6.8.2\msvc2022_64"
+$env:Path = "$env:CMAKE_PREFIX_PATH\bin;$env:Path"
+Get-Command cl, cmake, ninja, qtpaths6
+```
+
+Windows is a CI target. Local Linux results do not establish Windows compatibility.
+
+## Configure, build and test
+
+Run these in order from a clean checkout with the selected kit active. Each step must succeed before continuing.
+
+```sh
+cmake --list-presets=all
+cmake --preset debug
+cmake --build --preset debug --parallel 3
+ctest --preset debug
+```
+
+Use the same preset for all three operations. Presets enable tests, export `compile_commands.json`, display failures and reject a zero-test run. The parallelism example suits the cloud instance. Reduce it on memory-constrained hosts.
+
+| Preset | Build directory | Characteristics |
+| --- | --- | --- |
+| `debug` | `build/debug` | Debug symbols and development assertions |
+| `release` | `build/release` | Optimized, assertions normally disabled |
+| `relwithdebinfo` | `build/relwithdebinfo` | Optimized with symbols for profiling and crash analysis |
+| `sanitize` | `build/sanitize` | Debug with AddressSanitizer and UndefinedBehaviorSanitizer on supported GCC or Clang drivers |
+
+The compiler toolchain supplies the standard CMake configuration flags, including GCC's `-g` or MSVC's debug information and linker symbols. Project warnings apply to handwritten C++ targets. The sanitizers probe compiler and linker support at configure time. See [debugging](DEBUGGING_GUIDE.md) for individual switches.
+
+To repeat the desktop matrix in a POSIX shell, run the following.
+
+```sh
+for preset in debug release relwithdebinfo; do
+    cmake --preset "$preset" &&
+    cmake --build --preset "$preset" --parallel 3 &&
+    ctest --preset "$preset" || exit 1
+done
+```
+
+To build only the executable without test dependencies, use a separate tree.
+
+```sh
+cmake -S . -B build/app-only -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+cmake --build build/app-only --target gcs --parallel 3
+```
+
+To check that the domain, contracts, application and source services build independently of Qt, use the core configuration. It skips the desktop adapters and the Qt-based test harness.
+
+```sh
+cmake -S . -B build/core -G Ninja -DGCS_CORE_ONLY=ON -DBUILD_TESTING=OFF
+cmake --build build/core --parallel 3
+```
+
+## Launch and stage
+
+Run `./build/debug/bin/gcs` in a graphical Linux session or `.\build\debug\bin\gcs.exe` on Windows. The app opens maximized. Select **Start simulation** or use one of the command-line sources. Close the window to exit. CTest applies software rendering and the offscreen platform to tests only.
+
+To select a source explicitly, run one of these commands. View updates the instrument strip. The landscape is static preview art.
+
+```sh
+./build/debug/bin/gcs --scenario normal --seed 42
+./build/debug/bin/gcs --recording tests/fixtures/flight.csv
+```
+
+Use one [scenario](docs/SESSION_DATA_FLOW.md#deterministic-scenarios) with an optional unsigned 32-bit seed (default 1), or a trusted local CSV file. Invalid arguments fail immediately. Interactive source failures remain visible until cleared. With `--smoke-test`, a source error exits with code 1. The last valid sample remains visible at the end of playback until replay or stop.
+
+For a display-free Linux run or an installation check with the active Qt runtime, use the following commands after building Release.
+
+```sh
+cmake --install build/release --prefix build/stage
+QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software ./build/stage/bin/gcs --smoke-test --recording tests/fixtures/flight.csv
+```
+
+The smoke option waits for Qt Quick's first frame swap and the first sample when a source is selected. It closes the window through the GUI event loop and waits for shutdown. A missing root, premature exit or 15-second deadline fails the check. This short run does not reach later simulation faults. A CTest timeout also catches a blocked event loop. Software rendering does not qualify physical display performance.
+
+The install rule stages the executable with its embedded application QML. Linux needs compatible Qt libraries, QML imports and platform plugins on the host. On Windows, after the same install step, run `windeployqt --release --qmldir src/shell --include-plugins qoffscreen build/stage/bin/gcs.exe` from the kit. Validate runtime dependencies and licensing on a clean target before distribution. No standalone installer is produced.
+
+## Pipeline
+
+1. CMake configures C++20, target-local warning and sanitizer options, and checks direct project links. `qt_add_qml_module` registers the C++ presentation model in `Arkabotics.Presentation` and embeds `Arkabotics.Shell` with the local preview art. Qt links both static plugins. The Qt runtime itself is shared.
+2. `gcs_bootstrap` links the shell plugin privately and dispatches source requests through Qt Concurrent. `gcs` selects the provider, injects the session model and loads `Main` by module name. The shell is embedded. A relative recording path resolves from the launch directory.
+3. CTest runs [three foundation checks](TEST_STRATEGY.md#milestone-02-executable-checks), [six session checks](TEST_STRATEGY.md#milestone-03-session-checks) and [additional shell checks](TEST_STRATEGY.md#milestone-04-shell-checks). Run the [quality commands](CODING_STANDARD.md#checks) after a Debug build.
+4. [GitHub Actions](.github/workflows/build.yml) runs on pushes, pull requests and manual dispatch. The matrix covers Ubuntu 24.04 and Windows Server 2022 with Qt 6.8.2 across the three standard presets, plus a Linux sanitizer job. It builds the Qt-free core separately on Linux Debug, verifies JUnit test names and execution, runs static checks on Linux Debug and launches the staged Release executable on both systems. The workflow does not publish releases.
+
+Record the exact revision, OS, kit, compiler, preset and test output when reporting build issues. A hosted CI image and its package updates can change independently of the repository.

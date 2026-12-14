@@ -1,0 +1,55 @@
+add_executable(bootstrap_test BootstrapTest.cpp)
+target_link_libraries(bootstrap_test PRIVATE gcs_options gcs_bootstrap Qt6::Test)
+
+add_executable(shell_test QuickTest.cpp)
+target_link_libraries(shell_test PRIVATE gcs_options gcs_shellplugin Qt6::QuickTest Qt6::Quick)
+
+add_test(NAME bootstrap.unit COMMAND bootstrap_test)
+add_test(NAME shell.quick COMMAND shell_test -input "${CMAKE_CURRENT_SOURCE_DIR}/qml")
+add_test(NAME app.smoke COMMAND gcs --smoke-test)
+
+set_tests_properties(bootstrap.unit shell.quick app.smoke PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software"
+    TIMEOUT 20
+)
+
+get_target_property(shell_files gcs_shell QT_QML_MODULE_QML_FILES)
+add_custom_target(check-qml
+    COMMAND Qt6::qmllint --max-warnings 0
+        -I "${QT6_INSTALL_PREFIX}/${QT6_INSTALL_QML}"
+        -I "${QT_QML_OUTPUT_DIRECTORY}"
+        ${shell_files}
+        "${CMAKE_CURRENT_SOURCE_DIR}/qml/tst_Shell.qml"
+    DEPENDS gcs_shell
+    VERBATIM
+)
+
+add_executable(source_test SourceTest.cpp)
+target_link_libraries(source_test PRIVATE gcs_options gcs_services gcs_files Qt6::Test)
+add_test(NAME sources.unit COMMAND source_test)
+set_tests_properties(sources.unit PROPERTIES TIMEOUT 20)
+
+add_executable(session_test SessionTest.cpp)
+target_link_libraries(session_test PRIVATE gcs_options gcs_application gcs_services Qt6::Test)
+add_test(NAME session.unit COMMAND session_test)
+
+add_executable(integration_test IntegrationTest.cpp)
+target_link_libraries(integration_test PRIVATE gcs_options gcs_bootstrap gcs_services gcs_files Qt6::Test)
+add_test(NAME session.integration COMMAND integration_test)
+add_test(NAME simulation.smoke COMMAND gcs --smoke-test --scenario normal --seed 42)
+add_test(NAME recording.smoke COMMAND gcs --smoke-test --recording "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/flight.csv")
+add_test(NAME recording.corrupt COMMAND "${CMAKE_COMMAND}"
+    "-DGCS=$<TARGET_FILE:gcs>" "-DCSV=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/corrupt.csv"
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/RejectCorrupt.cmake")
+
+set_tests_properties(session.unit session.integration simulation.smoke recording.smoke recording.corrupt
+    PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software" TIMEOUT 20)
+
+add_executable(shell_ui_test ShellUiTest.cpp)
+target_link_libraries(shell_ui_test PRIVATE gcs_options gcs_bootstrap gcs_services Qt6::Test)
+add_test(NAME shell.integration COMMAND shell_ui_test)
+add_test(NAME shell.scaled COMMAND shell_test -input "${CMAKE_CURRENT_SOURCE_DIR}/qml")
+set_tests_properties(shell.integration shell.scaled PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software"
+    TIMEOUT 30)
+set_property(TEST shell.scaled APPEND PROPERTY ENVIRONMENT "QT_SCALE_FACTOR=1.5")
