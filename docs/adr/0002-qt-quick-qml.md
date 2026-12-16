@@ -2,6 +2,8 @@
 
 **Status** · Proposed for M01 review. The product brief specifies Qt Quick and QML.
 
+> M05 review. [ADR 0007](0007-media-backend.md) proposes replacing only the Qt Multimedia selection below. Qt Quick, QML, C++ model ownership and the test stack stand. No production backend has been selected.
+
 ## Context
 
 A touch-first interface needs scalable layout, responsive gestures, local video and a native C++ integration path across desktop and embedded Linux. Media and graphics behavior depend on drivers, plugins and distribution terms.

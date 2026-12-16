@@ -9,6 +9,7 @@ Popup {
     required property string heading
     required property string description
     property string actionLabel: ""
+    property string actionName: "dialogAction"
     signal accepted
 
     anchors.centerIn: Overlay.overlay
@@ -26,6 +27,7 @@ Popup {
         border.color: root.theme.border
     }
     enter: Transition {
+        enabled: root.theme.animationsEnabled
         NumberAnimation {
             property: "opacity"
             from: 0
@@ -54,12 +56,14 @@ Popup {
             lineHeight: 1.4
             color: root.theme.titanium
             wrapMode: Text.Wrap
+            maximumLineCount: 8
+            elide: Text.ElideRight
         }
         RowLayout {
             Layout.fillWidth: true
             Layout.topMargin: root.theme.sm
             TouchButton {
-                objectName: "dialogAction"
+                objectName: root.actionName
                 visible: root.actionLabel !== ""
                 theme: root.theme
                 label: root.actionLabel

@@ -2,7 +2,20 @@ import QtQml
 
 // Original line symbols on a 24 x 24 grid. Use one stroke weight throughout the shell.
 QtObject {
+    readonly property string menu: "M3 6H21 M3 12H21 M3 18H21"
+    readonly property string storage: "M4 21V8L10 2H19Q20 2 20 3V21Z M10 6V9 M13 6V9 M16 6V9 M8 16H16"
+    readonly property string guides: "M3 3H21V21H3Z M9 3V21 M15 3V21 M3 9H21 M3 15H21"
+    readonly property string library: "M6 3H22V17H6Z M2 7V21H18 M12 7L17 10L12 13Z"
+    readonly property string camera: "M2 6H16V18H2Z M16 10L22 6V18L16 14"
+    readonly property string hide: "M2 3L22 21 M9 5Q17 3 22 12L19 16 M5 8L2 12Q8 21 16 18 M10 10Q8 15 14 14"
+    readonly property string down: "M6 9L12 15L18 9"
     readonly property string brand: "M1 21 L10.5 3 H14 L5 21 Z M15.1 6 L23 21 H18.9 L13.1 9.8 Z M8 21 L12 13.5 L16 21 L12 19 Z"
+    readonly property string chip: "M5 5H19V19H5Z M9 9H15V15H9Z M8 2V5 M12 2V5 M16 2V5 M8 19V22 M12 19V22 M16 19V22 M2 8H5 M2 12H5 M2 16H5 M19 8H22 M19 12H22 M19 16H22"
+    readonly property string leaf: "M4 19L17 7 M7 19C0 11 9 4 21 3C21 15 15 23 7 19Z"
+    readonly property string gauge: "M3 18A10 10 0 1 1 21 18H3Z M12 15L18 8 M6 13L7 13 M9 8L10 10 M14 8L14 9"
+    readonly property string tune: "M3 6H8 M12 6H21 M10 4A2 2 0 1 1 10 8A2 2 0 1 1 10 4 M3 12H14 M18 12H21 M16 10A2 2 0 1 1 16 14A2 2 0 1 1 16 10 M3 18H6 M10 18H21 M8 16A2 2 0 1 1 8 20A2 2 0 1 1 8 16"
+    readonly property string balance: "M3 7H21 M12 4V20 M7 20H17 M5 7L2 14H8Z M19 7L16 14H22Z"
+    readonly property string refresh: "M21 11A9 9 0 1 0 18 19 M21 5V11H15"
     readonly property string view: "M4 3.5 H20 Q22 3.5 22 5.5 V16 Q22 18 20 18 H4 Q2 18 2 16 V5.5 Q2 3.5 4 3.5 Z M8 21 H16 M12 18 V21"
     readonly property string map: "M2 5 L8.5 2.5 L15.5 5 L22 2.5 V19 L15.5 21.5 L8.5 19 L2 21.5 Z M8.5 2.5 V19 M15.5 5 V21.5"
     readonly property string health: "M3 9 V6 Q3 3 6 3 H18 Q21 3 21 6 V9 M3 15 V18 Q3 21 6 21 H18 Q21 21 21 18 V15 M1.5 12 H7 L10 7 L14 17 L17 12 H22.5"

@@ -1,6 +1,23 @@
 # ARKABOTICS-GCS-01
 
-Native C++20 and Qt Quick touchscreen research application. Milestone 04 adds a six-workspace touch shell with day and night themes. View shows simulated or locally recorded readings over a labeled static illustration. Map, Health, Inputs, Logs and Setup are explicitly incomplete. The application runs offline with no aircraft connection or control functions.
+Native C++20 and Qt Quick touchscreen research application. The optional Linux build opens [Live View](docs/DESIGN_SYSTEM.md#live-view). The SDK-free build opens telemetry. Both work offline. Map, Health, Inputs and Logs are incomplete. There are no aircraft connections or control functions.
+
+**Milestone 08 · Live View.** With the [Qt and GStreamer prerequisites](BUILD_GUIDE.md#live-view) installed, run the following.
+
+```sh
+cmake --preset media
+cmake --build --preset media --parallel 3
+ctest --preset media
+build/media/bin/gcs
+```
+
+The default source is a live test pattern. Try `--video-file /absolute/path/clip.webm` for playback. Tap the picture to hide or restore controls. Select the red button to review the recording format and folder. The library lists up to 32 verified clips from this run. Open the Arkabotics menu for telemetry or the gear for Setup. See [window and recording ownership](docs/adr/0013-live-view-binding.md) and [UI timings](docs/PERFORMANCE_BUDGET.md#m08-live-view).
+
+**Milestone 07 adds [independent local recording](docs/MEDIA_FOUNDATION.md#record-a-local-clip).** The optional Linux harness records video-only VP8/WebM on explicit request. It verifies the staged file before publication and reports the library event in JSON. See [limits](docs/RECORDING_ARCHITECTURE.md#implemented-path) and [concurrent measurements](docs/PERFORMANCE_BUDGET.md#m07-concurrent-recording).
+
+**Milestone 06 adds an optional [local video engineering harness](docs/MEDIA_FOUNDATION.md).** Build with `-DGCS_MEDIA_GSTREAMER=ON` to run `gcs_media_probe` separately. It presents a synthetic live pattern, supported local files and a Linux raw-camera path where available. See [compatibility](docs/MEDIA_COMPATIBILITY.md#m06-prototype) and [initial measurements](docs/PERFORMANCE_BUDGET.md#m06-short-runs).
+
+**Milestone 05.2 adds [hardware-adaptive preferences](PERFORMANCE_CONFIGURATION.md).** Open Setup to see the device readings and recommendation. Auto is the factory profile. Try `--profile efficiency` for a temporary launch override. The [revised product](PRODUCT_REQUIREMENTS.md) prioritizes live video and independent local recording. The [media architecture](docs/MEDIA_ARCHITECTURE.md), [input and backend contracts](docs/MEDIA_INTERFACE_CONTRACT.md), [recording design](docs/RECORDING_ARCHITECTURE.md) and [review decisions](DEVELOPMENT_PLAN.md#review-decisions) describe proposed work. The `--recording` argument still reads telemetry CSV.
 
 Start with the [build guide](BUILD_GUIDE.md) for Qt 6.8 prerequisites and environment setup. From the checkout root with a compatible Qt kit active, run the following.
 

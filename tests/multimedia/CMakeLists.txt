@@ -1,0 +1,39 @@
+find_program(GCS_FFMPEG ffmpeg REQUIRED)
+add_executable(video_test VideoTest.cpp)
+target_link_libraries(video_test PRIVATE gcs_options gcs_gstreamer gcs_video_surface Qt6::Test)
+
+add_test(NAME media.webm.fixture COMMAND "${GCS_FFMPEG}" -nostdin -v error -y -f lavfi
+    -i testsrc2=size=320x180:rate=24:duration=1 -an -c:v libvpx -deadline realtime
+    -threads 2 -b:v 500k fixture.webm)
+add_test(NAME media.mp4.fixture COMMAND "${GCS_FFMPEG}" -nostdin -v error -y -f lavfi
+    -i testsrc2=size=640x360:rate=30:duration=1 -an -c:v libx264 -threads 2
+    -profile:v baseline -pix_fmt yuv420p -movflags +faststart fixture.mp4)
+set_tests_properties(media.webm.fixture media.mp4.fixture PROPERTIES FIXTURES_SETUP clips TIMEOUT 20)
+add_test(NAME media.integration COMMAND video_test)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    add_executable(live_ui_test LiveUiTest.cpp)
+    target_link_libraries(live_ui_test PRIVATE gcs_options gcs_bootstrap gcs_live Qt6::Test)
+    add_test(NAME media.live_ui COMMAND live_ui_test)
+    set_tests_properties(media.live_ui PROPERTIES TIMEOUT 75
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/config")
+    add_test(NAME media.live_ui_scaled COMMAND live_ui_test)
+    set_tests_properties(media.live_ui_scaled PROPERTIES TIMEOUT 45
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;QT_SCALE_FACTOR=1.5")
+    add_executable(recording_test RecordingTest.cpp)
+    target_link_libraries(recording_test PRIVATE gcs_options gcs_gstreamer Qt6::Test)
+    add_test(NAME media.recording COMMAND recording_test)
+    set_tests_properties(media.recording PROPERTIES TIMEOUT 90)
+endif()
+set_tests_properties(media.integration PROPERTIES FIXTURES_REQUIRED clips)
+add_test(NAME media.live COMMAND gcs_media_probe --duration-ms 500)
+add_test(NAME media.inventory COMMAND gcs_media_probe --capabilities)
+set_tests_properties(media.integration media.live media.inventory PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/config"
+    TIMEOUT 60)
+
+# Only the adapter test exercises native buffer layout and lease behavior.
+add_executable(video_frame_test FrameTest.cpp)
+target_include_directories(video_frame_test PRIVATE ../../src/services/multimedia/backends/gstreamer)
+target_link_libraries(video_frame_test PRIVATE gcs_options gcs_gstreamer PkgConfig::GSTREAMER Qt6::Test)
+add_test(NAME media.frame COMMAND video_frame_test)
+set_tests_properties(media.frame PROPERTIES TIMEOUT 20)

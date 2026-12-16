@@ -27,6 +27,7 @@ AbstractButton {
         color: root.primary ? root.theme.gold : root.imageOverlay ? root.theme.overImage : root.down ? root.theme.pressed : root.iconOnly ? "transparent" : root.theme.panel
         opacity: root.down ? 0.78 : 1
         Behavior on opacity {
+            enabled: root.theme.animationsEnabled
             NumberAnimation {
                 duration: root.theme.pressMs
             }

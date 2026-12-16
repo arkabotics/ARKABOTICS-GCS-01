@@ -1,10 +1,16 @@
 #include <gcs/Bootstrap.h>
+#ifdef GCS_LIVE_VIEW
+#include <gcs/LiveController.h>
+#endif
 #include <gcs/SessionRunner.h>
+#include <gcs/SettingsController.h>
 #include <gcs/infrastructure/LocalRecording.h>
+#include <gcs/infrastructure/Preferences.h>
 #include <gcs/services/Recording.h>
 #include <gcs/services/Simulation.h>
 
 #include <QtCore/QCommandLineParser>
+#include <QtCore/QStandardPaths>
 #include <QtCore/QTimer>
 #include <QtGui/QGuiApplication>
 #include <QtQml/QQmlApplicationEngine>
@@ -50,15 +56,26 @@ int main(int argc, char* argv[])
     parser.addHelpOption();
     parser.addOptions(
         {{"smoke-test", "Close after the first frame and any requested initial observation."},
+         {"profile",
+          "Override saved profile: auto, efficiency, balanced, high-performance or custom.",
+          "name"},
          {"scenario", "Run normal, delayed, missing, invalid, interrupted or subsystem-failure.",
           "name"},
          {"seed", "Unsigned simulation seed.", "number", "1"},
          {"recording", "Play a trusted local CSV v1 recording.", "file"}});
+#ifdef GCS_LIVE_VIEW
+    gcs::addVideoOptions(parser);
+#endif
     parser.process(app);
+    const auto profile = gcs::parseProfile(parser.value("profile"));
+    if (parser.isSet("profile") && (!profile || parser.values("profile").size() > 1)) {
+        qCritical("Select one profile: auto, efficiency, balanced, high-performance or custom");
+        return EXIT_FAILURE;
+    }
     const bool smoke = parser.isSet("smoke-test");
     const bool requested =
         parser.isSet("scenario") || parser.isSet("recording") || parser.isSet("seed");
-    auto source = selectedSource(parser);
+    auto source = requested ? selectedSource(parser) : nullptr;
     if (!parser.positionalArguments().isEmpty() || (requested && !source)) {
         qCritical("Select one recording or one scenario with an optional unsigned seed");
         return EXIT_FAILURE;
@@ -69,74 +86,121 @@ int main(int argc, char* argv[])
     bool closing = false;
     int outcome = EXIT_SUCCESS;
     gcs::SessionRunner runner([] { return std::make_unique<gcs::Simulation>(); });
-    QQmlApplicationEngine engine;
-    auto* window = gcs::loadMainWindow(engine, app.applicationName(), &runner.model());
-    if (!window) {
+    const auto path = QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation);
+    gcs::SettingsController settings(
+        std::make_shared<gcs::JsonSettings>(
+            path.isEmpty() ? QString{} : path + QStringLiteral("/performance.json")),
+        gcs::probeHardware);
+    gcs::LiveModel* liveModel = nullptr;
+#ifdef GCS_LIVE_VIEW
+    const auto video = gcs::videoOptions(parser);
+    if (!video) {
+        qCritical("Choose a local video file or camera index and a valid recording directory");
         return EXIT_FAILURE;
     }
-
-    const auto finishSmoke = [&] {
-        if (smoke && frameSeen && (!requested || runner.snapshot().sample) && !closing) {
-            smokeReady = true;
-            window->close();
-        }
+    gcs::LiveController live(*video);
+    liveModel = &live.model();
+#endif
+    QQmlApplicationEngine engine;
+    const auto finishClose = [&] {
+        if (!closing || settings.saving() || runner.snapshot().status.phase != gcs::Phase::Idle)
+            return;
+#ifdef GCS_LIVE_VIEW
+        if (live.pending())
+            return;
+#endif
+        app.exit(outcome);
     };
-    QObject::connect(&app, &QGuiApplication::lastWindowClosed, &runner, [&] {
-        closing = true;
-        runner.stop();
-        if (runner.snapshot().status.phase == gcs::Phase::Idle) {
-            app.exit(outcome);
+    QObject::connect(&settings, &gcs::SettingsController::settled, &app, finishClose);
+#ifdef GCS_LIVE_VIEW
+    QObject::connect(&live, &gcs::LiveController::settled, &app, finishClose);
+#endif
+    QObject::connect(&settings, &gcs::SettingsController::ready, &engine, [&] {
+        if (settings.effective().backend == gcs::Backend::Software) {
+            QQuickWindow::setSceneGraphBackend(QStringLiteral("software"));
         }
-    });
-    QObject::connect(
-        &runner.model(), &gcs::SessionModel::phaseChanged, window,
-        [&] {
-            const auto& state = runner.snapshot();
-            if (closing && state.status.phase == gcs::Phase::Idle) {
-                app.exit(outcome);
-            } else if (state.fault && !closing) {
-                auto reason = runner.model().errorText();
-                if (state.fault->line != 0) {
-                    reason += QStringLiteral(" line %1").arg(state.fault->line);
-                }
-                qCritical().noquote() << "Source failed:" << reason;
-                // A smoke run must terminate on error. An operator needs time to
-                // inspect the failure and can clear it without restarting.
-                if (smoke) {
-                    outcome = EXIT_FAILURE;
-                    window->close();
-                }
-            } else {
-                finishSmoke();
+        auto* window =
+            gcs::loadMainWindow(engine, app.applicationName(), &runner.model(),
+                                gcs::PerformanceProfile::Balanced, &settings.model(), liveModel);
+        if (!window) {
+            app.exit(EXIT_FAILURE);
+            return;
+        }
+        settings.observeWindow(*window);
+#ifdef GCS_LIVE_VIEW
+        if (!live.attach(*window)) {
+            qCritical("Live View endpoint is missing");
+            app.exit(EXIT_FAILURE);
+            return;
+        }
+#endif
+        const auto finishSmoke = [&, window] {
+            if (smoke && frameSeen && (!requested || runner.snapshot().sample) && !closing) {
+                smokeReady = true;
+                window->close();
             }
-        },
-        Qt::QueuedConnection);
-
-    if (smoke) {
-        // A swap can be reported by the render thread. Close on the GUI thread.
+        };
+        QObject::connect(&app, &QGuiApplication::lastWindowClosed, &runner, [&] {
+            closing = true;
+            settings.shutdown();
+            runner.stop();
+#ifdef GCS_LIVE_VIEW
+            live.shutdown();
+#endif
+            finishClose();
+        });
         QObject::connect(
-            window, &QQuickWindow::frameSwapped, window,
-            [&] {
-                frameSeen = true;
-                finishSmoke();
+            &runner.model(), &gcs::SessionModel::phaseChanged, window,
+            [&, window, finishSmoke] {
+                const auto& state = runner.snapshot();
+                if (closing && state.status.phase == gcs::Phase::Idle && !settings.saving()) {
+                    finishClose();
+                } else if (state.fault && !closing) {
+                    auto reason = runner.model().errorText();
+                    if (state.fault->line != 0) {
+                        reason += QStringLiteral(" line %1").arg(state.fault->line);
+                    }
+                    qCritical().noquote() << "Source failed:" << reason;
+                    // A smoke run must terminate on error. An operator needs time to
+                    // inspect the failure and can clear it without restarting.
+                    if (smoke) {
+                        outcome = EXIT_FAILURE;
+                        window->close();
+                    }
+                } else {
+                    finishSmoke();
+                }
             },
             Qt::QueuedConnection);
-        QTimer::singleShot(std::chrono::seconds{15}, window, [&] {
-            qCritical("Timed out waiting for shell or source shutdown");
-            runner.stop();
-            app.exit(EXIT_FAILURE);
-        });
-    }
 
-    if (requested && runner.open(std::move(source), true) != gcs::Error::None) {
-        qCritical("Could not start source");
-        return EXIT_FAILURE;
-    }
-    if (smoke) {
-        window->show();
-    } else {
-        window->showMaximized();
-    }
+        if (smoke) {
+            // A swap can be reported by the render thread. Close on the GUI thread.
+            QObject::connect(
+                window, &QQuickWindow::frameSwapped, window,
+                [&, finishSmoke] {
+                    frameSeen = true;
+                    finishSmoke();
+                },
+                Qt::QueuedConnection);
+            QTimer::singleShot(std::chrono::seconds{15}, window, [&] {
+                qCritical("Timed out waiting for shell or source shutdown");
+                runner.stop();
+                app.exit(EXIT_FAILURE);
+            });
+        }
+
+        if (requested && runner.open(std::move(source), true) != gcs::Error::None) {
+            qCritical("Could not start source");
+            app.exit(EXIT_FAILURE);
+            return;
+        }
+        if (smoke) {
+            window->show();
+        } else {
+            window->showMaximized();
+        }
+    });
+    settings.start(profile);
     const int result = app.exec();
     if (smoke && (!smokeReady || !closing)) {
         return EXIT_FAILURE;

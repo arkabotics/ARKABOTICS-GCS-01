@@ -86,27 +86,43 @@ QString SessionModel::sourceDetails() const
     return tr("Local recording v%1").arg(info.version);
 }
 
+SessionModel::Notice SessionModel::noticeFor(const Snapshot& snapshot)
+{
+    if (snapshot.fault) {
+        return Notice::Fault;
+    }
+    if (snapshot.stale()) {
+        return Notice::Stale;
+    }
+    if (snapshot.sample && hasInvalidField(*snapshot.sample)) {
+        return Notice::Invalid;
+    }
+    if (snapshot.simulatedFailure == Subsystem::Diagnostics) {
+        return Notice::Diagnostics;
+    }
+    return snapshot.sourceHealth.status == Health::Degraded ? Notice::Delayed : Notice::None;
+}
+
 QString SessionModel::notice() const
 {
-    if (snapshot_.fault) {
+    switch (notice_) {
+    case Notice::None:
+        return {};
+    case Notice::Fault:
         if (snapshot_.fault->line != 0) {
             return tr("%1 at line %2").arg(errorText()).arg(snapshot_.fault->line);
         }
         return errorText();
-    }
-    if (snapshot_.stale()) {
+    case Notice::Stale:
         return tr("Stale data · Waiting for a fresh sample");
-    }
-    if (snapshot_.sample && hasInvalidField(*snapshot_.sample)) {
+    case Notice::Invalid:
         return tr("Some readings are invalid");
-    }
-    if (snapshot_.simulatedFailure == Subsystem::Diagnostics) {
+    case Notice::Diagnostics:
         return tr("Simulated diagnostics failure");
-    }
-    if (snapshot_.sourceHealth.status == Health::Degraded) {
+    case Notice::Delayed:
         return tr("Source delayed");
     }
-    return {};
+    Q_UNREACHABLE();
 }
 
 } // namespace gcs

@@ -6,13 +6,16 @@ Item {
     required property Theme theme
     required property SessionModel session
     required property bool expanded
+    property bool keepPreview: true
     signal toggleExpanded
 
     Image {
         id: scenery
         objectName: "scenery"
         anchors.fill: parent
-        source: "assets/AlpineLake.png"
+        // Only the static demo asset follows this cache policy. Live frames bypass it.
+        cache: root.keepPreview
+        source: root.visible || root.keepPreview ? "assets/AlpineLake.png" : ""
         fillMode: Image.PreserveAspectCrop
         verticalAlignment: Image.AlignTop
         asynchronous: true

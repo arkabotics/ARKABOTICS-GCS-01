@@ -3,9 +3,11 @@
 #include <gcs/services/Simulation.h>
 
 #include <QtCore/QDir>
+#include <QtCore/QMetaProperty>
 #include <QtQml/QQmlApplicationEngine>
 #include <QtQuick/QQuickItem>
 #include <QtQuick/QQuickWindow>
+#include <QtTest/QSignalSpy>
 #include <QtTest/QTest>
 
 using namespace gcs;
@@ -129,6 +131,62 @@ private slots:
         click(*window, "playbackButton");
         QCOMPARE(runner.snapshot().status.phase, Phase::Idle);
         QVERIFY(!banner->isVisible());
+    }
+
+    void noticeChangesOnlyOnTransitions()
+    {
+        SessionModel model;
+        const auto* meta = model.metaObject();
+        const auto property = meta->property(meta->indexOfProperty("notice"));
+        QSignalSpy notices(&model, property.notifySignal());
+        QSignalSpy updates(&model, &SessionModel::snapshotChanged);
+        QVERIFY(notices.isValid());
+
+        Simulation sim(Scenario::Normal, 42);
+        Snapshot current;
+        const auto publish = [&] {
+            ++current.status.revision;
+            model.publish(current);
+        };
+        for (int i = 0; i < 2400; ++i) {
+            current.status.cursor = 50ms * i;
+            const auto data = sim.readAt(current.status.cursor);
+            QVERIFY(std::holds_alternative<Observation>(data));
+            current.sample = std::get<Observation>(data).sample;
+            publish();
+        }
+        QCOMPARE(updates.count(), 2400);
+        QCOMPARE(notices.count(), 0);
+        QVERIFY(model.notice().isEmpty());
+
+        current.sourceHealth.status = Health::Degraded;
+        publish();
+        QCOMPARE(model.notice(), QStringLiteral("Source delayed"));
+        current.simulatedFailure = Subsystem::Diagnostics;
+        publish();
+        QVERIFY(model.notice().contains("diagnostics"));
+        current.sample = validate(2400, current.status.cursor, {0, 0, 0, -1, 0, 0});
+        publish();
+        QVERIFY(model.notice().contains("invalid"));
+        current.status.cursor += 501ms;
+        publish();
+        QVERIFY(model.notice().contains("Stale"));
+        current.simulatedFailure.reset();
+        publish();
+        QCOMPARE(notices.count(), 4);
+        current.fault = Failure{Error::InvalidTime, 4};
+        publish();
+        current.fault->line = 5;
+        publish();
+        publish();
+        QCOMPARE(notices.count(), 6);
+        QVERIFY(model.notice().endsWith("line 5"));
+        current.fault.reset();
+        current.sample.reset();
+        current.sourceHealth.status = Health::Healthy;
+        publish();
+        QCOMPARE(notices.count(), 7);
+        QVERIFY(model.notice().isEmpty());
     }
 
     void readoutSemantics()

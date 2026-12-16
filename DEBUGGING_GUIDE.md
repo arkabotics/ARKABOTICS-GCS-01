@@ -2,6 +2,20 @@
 
 Start with the [Debug build](BUILD_GUIDE.md#configure-build-and-test). Use the same compiler, Qt kit and runtime environment that configured the tree. Run from the repository root.
 
+## Live View
+
+Check `build/media/bin/gcs --help` for `--video-file`. An idle telemetry screen on launch usually means the SDK-free preset is running. On the media build, start without video arguments to isolate the source using the local pattern. Compare it with the same file in the probe. Only a running camera receives a live camera label. The lower left shows the negotiated source rate. For delivery counts inspect the test output.
+
+Run `ctest --test-dir build/media -V -R '^media[.]live_ui'`. To capture real window states, create an empty directory and set `GCS_LIVE_CAPTURE` to its absolute path for a single `media.live_ui` run. Optionally set `GCS_LIVE_FIXTURE` to a trusted, supported local video several seconds long. Use synthetic fixtures and inspect captures before sharing. They can contain video, path names and storage information.
+
+If recording is disabled, check the storage button, available writer plugins, negotiated format and the current source. Refresh after restoring a volume. During finalization wait for a verified clip or a fault. The in-memory library clears on exit. A missing entry never authorizes deleting files.
+
+## Recording faults
+
+Use [the optional probe](docs/MEDIA_FOUNDATION.md#record-a-local-clip) on a trusted development directory. Check `webmRecordingFactories` first. Inspect `recording.phase` and `recording.error` separately from the preview error. `storage-access` covers unsuitable paths, locks have their own `storage-busy` code and `insufficient-space` includes the directory quota. An overload seals recording. Check input resolution, storage latency, CPU contention, `peakQueueBytes` and the stop deadline. Re-run `ctest --test-dir build/media -V -R '^media[.]recording$'` independently from compilation.
+
+For incomplete results keep the original bytes isolated, including any uncertain final filename after a publication failure. Work from a copy on a trusted development volume and inspect frame counts and timestamps with FFprobe. Never manually rename a partial to claim success. Only a verified artifact produces a library event. After a blocked native operation wait for settlement before retrying.
+
 ## Isolate the failure
 
 ```sh
@@ -44,6 +58,10 @@ QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software ./build/debug/bin/gcs --smok
 
 When a recording fails before parsing, check the working directory, read permissions, file type, supported volume and size. On Windows, inspect Qt debug output in a debugger for the GUI executable. Do not log row contents or local paths in a bug report.
 
+## Embedded diagnostics
+
+Repeat with the same profile, source, seed, screen, brightness and power state. Follow the [measurement procedure](EMBEDDED_OPTIMIZATION_GUIDE.md#measurement-procedure) for renderer verification, QML Profiler, Linux counters and target-only media and thermal checks. On hide and restore check for lost graphics resources and a usable first interaction. Never interpret missing hardware metrics as zero.
+
 ## Inspect the shell
 
 For layout issues, use the [capture procedure](TEST_STRATEGY.md#milestone-04-shell-checks) and record logical window size, platform font, device pixel ratio and rendering backend. A missing image should be diagnosed through the `Arkabotics.Shell` resource path. Missing metric values are expected at idle, after failure and when stale. Check the model's validity and age before changing the view. Missing QML types require the matching runtime modules and both generated module registrations.
@@ -59,3 +77,15 @@ ctest --preset sanitize
 This separate tree enables `GCS_ENABLE_ASAN` and `GCS_ENABLE_UBSAN`. Set either option to `OFF` in a separate configuration to isolate a report. The combined preset requires GCC or a GNU-style Clang driver with both runtimes. MSVC and clang-cl are outside this sanitizer configuration. A failed link probe or runtime startup is a failed environment check.
 
 Capture the first complete stack trace, compiler version and failing test. Keep sanitizers enabled while reproducing. Check that the failing frame belongs to project code before attributing it. These builds instrument the handwritten targets. The installed Qt binaries are separate. Never use sanitized timing for release acceptance.
+
+## Performance preferences
+
+In Setup compare Active, the highlighted draft and the observed renderer. Confirm the [profile precedence and file status](PERFORMANCE_CONFIGURATION.md#persistence-and-recovery) before diagnosing a mismatch. A saved renderer change requires a new process. Check `QSG_INFO=1`, `QT_QUICK_BACKEND` and the deployment kit. Offscreen software tests cannot certify GPU operation.
+
+On Linux, isolate a test by setting `XDG_CONFIG_HOME` to an empty temporary directory before launch. Test `--profile auto` or `--profile efficiency` to bypass a problematic saved backend without changing the file. Retain any damaged file and backup for investigation. After an external modification, restart to reload before applying changes. A read-only newer file requires a compatible build.
+
+## Local video probe
+
+Run `build/media/bin/gcs_media_probe --capabilities` in the same runtime environment as the failing source. Inspect `gst-inspect-1.0` for the factories named in the [compatibility report](docs/MEDIA_COMPATIBILITY.md#m06-prototype). Check `QSG_INFO=1` on an actual window. A software renderer, a registry match and a hardware decoder are three separate observations.
+
+For `source-unavailable` inspect local volume, file identity, file permissions or the explicit V4L2 device. For `unsupported-format` confirm the codec, upright progressive SDR format, dimensions and frame rate using a trusted fixture. For `source-interrupted` compare the last accepted PTS with the source timeline and re-open only after retirement. An overdue release blocks replacement. Capture owner thread stacks without destroying native buffers. Use `GST_DEBUG=2` only during a controlled diagnosis. Native logs may contain paths, so sanitize them before sharing. No per-frame tracing is needed for the [short benchmark](docs/PERFORMANCE_BUDGET.md#m06-short-runs).

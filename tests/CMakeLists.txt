@@ -7,6 +7,12 @@ target_link_libraries(shell_test PRIVATE gcs_options gcs_shellplugin Qt6::QuickT
 add_test(NAME bootstrap.unit COMMAND bootstrap_test)
 add_test(NAME shell.quick COMMAND shell_test -input "${CMAKE_CURRENT_SOURCE_DIR}/qml")
 add_test(NAME app.smoke COMMAND gcs --smoke-test)
+add_test(NAME profile.cli COMMAND "${CMAKE_COMMAND}" "-DGCS=$<TARGET_FILE:gcs>"
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/ProfileCli.cmake")
+set_tests_properties(profile.cli PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software"
+    TIMEOUT 60
+)
 
 set_tests_properties(bootstrap.unit shell.quick app.smoke PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software"
@@ -53,3 +59,25 @@ set_tests_properties(shell.integration shell.scaled PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software"
     TIMEOUT 30)
 set_property(TEST shell.scaled APPEND PROPERTY ENVIRONMENT "QT_SCALE_FACTOR=1.5")
+
+add_executable(performance_test PerformanceTest.cpp)
+target_link_libraries(performance_test PRIVATE gcs_options gcs_bootstrap gcs_files Qt6::Test)
+add_test(NAME performance.unit COMMAND performance_test)
+set_tests_properties(performance.unit PROPERTIES TIMEOUT 30)
+
+add_executable(settings_ui_test SettingsUiTest.cpp)
+target_link_libraries(settings_ui_test PRIVATE gcs_options gcs_bootstrap gcs_services gcs_files Qt6::Test)
+add_test(NAME settings.integration COMMAND settings_ui_test)
+add_test(NAME settings.scaled COMMAND settings_ui_test)
+set_tests_properties(settings.integration settings.scaled PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software"
+    TIMEOUT 30)
+set_property(TEST settings.scaled APPEND PROPERTY ENVIRONMENT "QT_SCALE_FACTOR=1.5")
+
+add_executable(video_lifecycle_test multimedia/LifecycleTest.cpp)
+target_link_libraries(video_lifecycle_test PRIVATE gcs_application gcs_options Qt6::Test)
+add_test(NAME media.lifecycle COMMAND video_lifecycle_test)
+set_tests_properties(media.lifecycle PROPERTIES TIMEOUT 20)
+if(GCS_MEDIA_GSTREAMER)
+    add_subdirectory(multimedia)
+endif()

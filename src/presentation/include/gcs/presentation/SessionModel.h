@@ -6,6 +6,8 @@
 #include <QtCore/QVariantMap>
 #include <QtQml/qqmlregistration.h>
 
+#include <cstdint>
+
 namespace gcs
 {
 
@@ -18,7 +20,7 @@ class SessionModel : public QObject
     Q_PROPERTY(QString sourceLabel READ sourceLabel NOTIFY sourceChanged FINAL)
     Q_PROPERTY(QString sourceDetails READ sourceDetails NOTIFY sourceChanged FINAL)
     Q_PROPERTY(QString elapsedText READ elapsedText NOTIFY elapsedChanged FINAL)
-    Q_PROPERTY(QString notice READ notice NOTIFY snapshotChanged FINAL)
+    Q_PROPERTY(QString notice READ notice NOTIFY noticeChanged FINAL)
     Q_PROPERTY(QString altitude READ altitude NOTIFY readingsChanged FINAL)
     Q_PROPERTY(QString speed READ speed NOTIFY readingsChanged FINAL)
     Q_PROPERTY(QString heading READ heading NOTIFY readingsChanged FINAL)
@@ -62,11 +64,16 @@ signals:
 
     void sourceChanged();
     void readingsChanged();
+    void noticeChanged();
     void elapsedChanged();
     void phaseChanged();
     void snapshotChanged();
 
 private:
+    enum class Notice : std::uint8_t { None, Fault, Stale, Invalid, Diagnostics, Delayed };
+    [[nodiscard]] static Notice noticeFor(const Snapshot& snapshot);
+
+    Notice notice_ = Notice::None;
     Snapshot snapshot_;
 };
 

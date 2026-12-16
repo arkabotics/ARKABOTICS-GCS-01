@@ -22,6 +22,6 @@ Keep a single authority for session transitions. Communicate across worker bound
 
 A single package simplifies offline deployment and source sharing. A decoder crash or blocking native library can still affect the whole process. Modular structure alone provides no fault containment. Test slow consumers, hard teardown, malformed assets and reversed completions. Reconsider a dedicated process for a specific unsafe backend if input trust or measured stability warrants it.
 
-M02 checks allowed targets and public headers. M03 exercises an injected clock and source. M05 replaces the synthetic source with replay without changing presentation contracts. Record any proposed boundary exception before adding the dependency.
+M02 checks allowed targets and public headers. M03 delivered simulation and CSV replay with an injected clock and source. The [M05 revision](0007-media-backend.md) keeps one process and gives live video a lifecycle independent of the telemetry clock. Record any proposed boundary exception before adding the dependency.
 
 See the [architecture](../../ARCHITECTURE.md) and [development order](../../DEVELOPMENT_PLAN.md#development-order).

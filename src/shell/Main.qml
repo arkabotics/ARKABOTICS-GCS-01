@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Arkabotics.Presentation
@@ -7,12 +8,22 @@ Window {
 
     required property string applicationName
     property SessionModel session: null
+    property LiveModel live: null
+    readonly property bool liveOpen: live !== null && workspace === 0
+    readonly property bool overviewOpen: workspace === 6 || (!live && workspace === 0)
     property int workspace: 0
     property bool expanded: false
+    property bool restoreMaximized: false
+    property bool animationsEnabled: true
+    property SettingsModel settings: null
+    readonly property bool setupOpen: workspace === 5 && settings !== null
+    readonly property bool monitor: setupOpen && active && visible
+    onMonitorChanged: if (settings)
+        settings.monitoringRequested(monitor)
     readonly property alias theme: style
     readonly property list<string> labels: [qsTr("View"), qsTr("Map"), qsTr("Health"), qsTr("Inputs"), qsTr("Logs"), qsTr("Setup")]
     readonly property list<string> symbols: [style.icons.view, style.icons.map, style.icons.health, style.icons.inputs, style.icons.logs, style.icons.setup]
-    readonly property list<string> descriptions: ["", qsTr("Offline maps and recorded tracks are unavailable."), qsTr("System health monitoring is unavailable."), qsTr("Local input monitoring is unavailable."), qsTr("Event history and playback tools are unavailable."), qsTr("Saved preferences are unavailable. Use the sun or moon button to change the theme.")]
+    readonly property list<string> descriptions: ["", qsTr("Offline maps and recorded tracks are unavailable."), qsTr("System health monitoring is unavailable."), qsTr("Local input monitoring is unavailable."), qsTr("Event history and playback tools are unavailable."), qsTr("Performance settings are unavailable in this host.")]
 
     width: 1280
     height: 720
@@ -25,12 +36,50 @@ Window {
         id: style
         availableWidth: root.width
         availableHeight: root.height
+        animationsEnabled: root.settings ? root.settings.animations : root.animationsEnabled
+        translucent: root.settings ? root.settings.translucent : true
+        detailed: root.settings ? root.settings.detailed : true
     }
 
+    Loader {
+        anchors.fill: parent
+        active: root.live !== null
+        visible: root.liveOpen
+        sourceComponent: LiveView {
+            theme: style
+            model: root.live
+            labels: root.labels
+            symbols: root.symbols
+            full: root.visibility === Window.FullScreen
+            onNavigate: index => root.workspace = index
+            onToggleFull: {
+                if (root.visibility === Window.FullScreen) {
+                    if (root.restoreMaximized)
+                        root.showMaximized();
+                    else
+                        root.showNormal();
+                } else {
+                    root.restoreMaximized = root.visibility === Window.Maximized;
+                    root.showFullScreen();
+                }
+            }
+        }
+    }
     ColumnLayout {
+        visible: !root.liveOpen
         anchors.fill: parent
         spacing: 0
 
+        Loader {
+            Layout.fillWidth: true
+            active: !root.liveOpen && root.live !== null && (root.live.busy || root.live.recordFailed)
+            visible: active
+            sourceComponent: CaptureStrip {
+                theme: style
+                model: root.live
+                onReturnToView: root.workspace = 0
+            }
+        }
         StatusBar {
             id: header
             objectName: "header"
@@ -66,20 +115,34 @@ Window {
             Overview {
                 objectName: "overview"
                 anchors.fill: parent
-                visible: root.workspace === 0
+                visible: root.overviewOpen
                 theme: style
                 session: root.session
                 expanded: root.expanded
+                keepPreview: root.live === null && (!root.settings || root.settings.keepPreview)
                 onToggleExpanded: root.expanded = !root.expanded
+            }
+            Loader {
+                id: settingsLoader
+                objectName: "setupLoader"
+                property bool visited: false
+                anchors.fill: parent
+                visible: root.setupOpen
+                active: root.setupOpen || (visited && root.settings && root.settings.keepSetup)
+                onLoaded: visited = true
+                sourceComponent: PerformancePage {
+                    theme: root.theme
+                    settings: root.settings
+                }
             }
             IncompleteWorkspace {
                 objectName: "incomplete"
                 anchors.fill: parent
-                visible: root.workspace !== 0
+                visible: !root.liveOpen && !root.overviewOpen && !root.setupOpen
                 theme: style
-                heading: root.labels[root.workspace]
-                symbol: root.symbols[root.workspace]
-                description: root.descriptions[root.workspace]
+                heading: root.labels[root.workspace] || ""
+                symbol: root.symbols[root.workspace] || ""
+                description: root.descriptions[root.workspace] || ""
                 onReturnToView: root.workspace = 0
             }
         }
@@ -91,7 +154,10 @@ Window {
             selectedIndex: root.workspace
             labels: root.labels
             symbols: root.symbols
-            onSelected: index => root.workspace = index
+            onSelected: index => {
+                root.expanded = false;
+                root.workspace = index;
+            }
         }
     }
 
@@ -100,7 +166,7 @@ Window {
         objectName: "sessionDialog"
         theme: style
         heading: qsTr("Session details")
-        description: (root.session ? root.session.sourceDetails : qsTr("No source loaded")) + "\n" + header.stateText + (header.elapsed && !header.idle ? "  ·  " + header.elapsed : "") + "\n" + qsTr("Video playback is incomplete. View uses a static illustration.") + (notice.visible ? "\n" + notice.message : "")
+        description: (root.session ? root.session.sourceDetails : qsTr("No source loaded")) + "\n" + header.stateText + (header.elapsed && !header.idle ? "  ·  " + header.elapsed : "") + "\n" + (root.live ? qsTr("Telemetry is independent of Live View.") : qsTr("Video playback is unavailable in this build.")) + (notice.visible ? "\n" + notice.message : "")
         actionLabel: header.idle || header.phase === "stopping" ? "" : header.failed ? qsTr("Clear error") : qsTr("Stop session")
         onAccepted: if (root.session)
             root.session.stopRequested()

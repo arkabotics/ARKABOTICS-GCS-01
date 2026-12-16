@@ -1,6 +1,50 @@
 # Verification strategy
 
-**Milestone 04 · Application shell and reusable QML design system.** Run all eleven CTest entries with the [build guide](BUILD_GUIDE.md). The [product requirements](PRODUCT_REQUIREMENTS.md) and [architecture](ARCHITECTURE.md) define the full acceptance plan.
+**M08 · Live View and regression checks.** Run the sixteen base checks and nine additional checks in the optional Linux build with the [build guide](BUILD_GUIDE.md). The [product requirements](PRODUCT_REQUIREMENTS.md) and [architecture](ARCHITECTURE.md) define the full acceptance plan.
+
+## Local video checks
+
+The [harness guide](docs/MEDIA_FOUNDATION.md) covers required SDKs and commands. Run the full media build on Linux and the base suite without SDKs. Keep the video fixtures out of deployed assets.
+
+| CTest entry | Verification |
+| --- | --- |
+| `media.lifecycle` | Backend-free source admission, invalid identifiers, missing versus zero PTS, opening, starvation, recovery, lost device, timeout, format change, latched cause and overdue retirement. Storage threshold boundaries, rate validation and geometry. |
+| `media.webm.fixture` and `media.mp4.fixture` | Create one-second video-only testsrc2 fixtures with FFmpeg in the build tree. Generation errors fail the fixture setup. |
+| `media.integration` | Real source negotiation, dimensions, frame counts, retained pixels after release, ten live-to-file switches, cancellation before open, missing and corrupt files, interrupted live EOS, retry and rendered color bars with letterboxing. A test producer submits 64 frames before GUI dispatch. Assert one delivered image, 63 replacements, cancellation on owner destruction and no stale callback. Where OpenH264 is absent, assert the missing-plugin error and leave playback unqualified. |
+| `media.frame` | Verify pointer identity for a controlled contiguous raw sample and exactly one release after the final alias. Reject a short buffer, corrupt flag and fragmented storage. Verify private writer copies and the release of their raw credits after ownership moves. |
+| `media.live` and `media.inventory` | Smoke the live window through stop and exercise worker-side discovery without opening a camera. |
+| `media.recording` | Live source, three consecutive attempts with real re-decode and replay, detach and restore, display failure, duplicate requests and source switch refusal. Verify graceful stop, premature EOS, early cancellation, unsupported profile, retry, storage access, quota, writer lock and no-clobber publication. Inject a stalled sink, space denial, write, sync and publication faults and actual truncation. Check preview progress and zero false notifications. |
+| `media.live_ui` | Run the native window, pattern and writer. Check displayed format, aspect-fit grid, mouse and touch, fullscreen restore, consent and cancel, storage creation, shutdown, settings and telemetry navigation during capture, reduced controls, stop, verified playback, missing file recovery and removed directory. Measure [interaction during preview and recording](docs/PERFORMANCE_BUDGET.md#m08-live-view). |
+| `media.live_ui_scaled` | Repeat the window suite at 150% Qt scaling. Check surface sizes and hit targets after layout at 960 × 540 through 1920 × 1080 logical pixels. |
+
+The [integrated window test](tests/multimedia/LiveUiTest.cpp) uses Qt input synthesis and a real software scene graph. Unexpected Qt warnings fail the case. Physical touch, display and compositor timing remain open. Run as an unprivileged user to exercise Linux directory mode denial. A separate disallowed-volume check runs even as root. A sparse file exhausts the logical quota without filling the host disk. The 1 s blocked sink must still allow at least six preview deliveries before unblocking. Hardware unplug, physical ENOSPC, power loss and a hung kernel remain unverified.
+
+Repeat `ctest --test-dir build/media --output-on-failure --repeat until-fail:3 -R '^media[.](integration|frame|lifecycle|recording|live_ui|live_ui_scaled)$'`. To inspect the real window set `GCS_VIDEO_CAPTURE` to an absolute PNG path during the integration test. For sanitizer checks configure another Debug directory with `GCS_MEDIA_GSTREAMER`, `GCS_ENABLE_ASAN` and `GCS_ENABLE_UBSAN` enabled, build `video_lifecycle_test video_test video_frame_test recording_test live_ui_test` and run the same filter. CTest includes the two fixture preparations.
+
+The first M07 sanitizer pass under compiler load produced overload in two storage-injection cases before the expected errors reached the worker. Reruns alone succeeded. The writer now signals storage failures directly, independent of the next sample. Run correctness checks separately from heavy builds. In pressure tests preserve the earliest failure and never relax the queue bound to force a save.
+
+The release gate still needs unplug and permission-denied hardware, source mutation and plugin stalls, color reference, native pool limits, real display presentation, repeated attachment and the long [qualification workloads](docs/PERFORMANCE_BUDGET.md#workload-definitions).
+
+## Embedded regression checks
+
+| CTest entry | M05.2 coverage | Pass condition |
+| --- | --- | --- |
+| `bootstrap.unit` | Default and explicit profiles, hide and restore | Verify motion and persistence settings. Expose and hide twice per profile. Check `QSGRendererInterface::Software` after exposure on the software runner. Verify actual reclamation separately. |
+| `profile.cli` | All five profiles and the legacy alias with the same simulation, unknown and duplicate choices | Healthy processes complete a smoke check. Invalid values return failure and a diagnostic where stderr is available. |
+| `performance.unit` | Pure policy, low-resource and unknown hosts, store and GUI-thread coordination | Exercise distinct recommendation reasons, unavailable rendering, draft vs active, schema validation and migration, backup and reset, read-only newer settings, external conflict, restart and bounded refresh. |
+| `settings.integration` and `settings.scaled` | Real Qt Quick page, input and navigation at 1× and 1.5× | Check lazy load, preview release and retention, touch-sized controls, Apply, Discard, reset, active simulation continuity, theme and resize without QML warnings. Use a temporary settings file. |
+| `shell.quick` and `shell.scaled` | Motion disabled, press, dialog, theme and navigation | Wait for the preview to load. Press feedback changes immediately, dialog entry animation is disabled and modal close and navigation work at both scales. |
+| `shell.integration` | Warning binding under repeated updates | Publish 2,400 healthy samples with seed 42. Verify 2,400 revisions and zero notice notifications. Then check priority, masked conditions, changed fault lines and recovery. |
+
+Repeat with `ctest --preset debug --repeat until-fail:5 -R '^(shell[.](quick|scaled|integration)|bootstrap[.]unit|profile[.]cli|performance[.]unit|settings[.](integration|scaled))$'`. Test the real target separately for wakeups, rendering, retention and context restoration.
+
+For an isolated visual inspection, create a directory and run `GCS_CAPTURE_DIR=/absolute/path ctest --preset debug -R '^settings[.]integration$'`. Inspect normal, compact, scaled and Full HD layouts, scrolling and any restart notice. The optional captures include real device readings. Do not publish them without review. Recheck the saved backend in a fresh process without a test-forced renderer. Exercise actual GPUs, touch, screen changes, constrained storage, abrupt shutdown and thermal sensors on packaged targets. M05.2 covers telemetry continuity only. Recording continuity remains an acceptance gate with the first writer.
+
+For each future change use the [device procedure](EMBEDDED_OPTIMIZATION_GUIDE.md#measurement-procedure) and [E01–E11](PERFORMANCE_BUDGET.md#embedded-gates). Evaluate idle, the affected active workload, saturation and release on each applicable profile. Record evidence and explain deviations. Unavailable device checks remain open. Hardware-free CI retains deterministic policy and resource-bound tests.
+
+## Milestone 05 review checks
+
+Validate Markdown, links, diagram rendering, requirement mappings, gate references and the proposed dependency direction. Repeat the base build, CTest and QML lint. Build the Qt-free core independently. For the M05 documentation-only revision, check that no non-document file changed. Record [toolchain observations](docs/MEDIA_COMPATIBILITY.md) separately. T19–T26 and P08–P12 are planned tests. The opt-in suite covers preview. Video recording remains unimplemented. The preferences tests do exercise file writes.
 
 ## Milestone 02 executable checks
 
@@ -23,7 +67,7 @@ Run `ctest --preset debug` after a [Debug build](BUILD_GUIDE.md). All three entr
 | `recording.smoke` | Executable with local `flight.csv` | Open and validate the complete fixture before the first observation. Shut down cleanly. |
 | `recording.corrupt` | Executable with local `corrupt.csv` | Exit with code 1 on the duplicate timestamp. Also require the line 4 diagnostic where stderr is available on Linux. |
 
-CI checks the JUnit inventory for all eleven names. The two new shell entries have 30 s deadlines. The other entries have 20 s deadlines. Source and session unit tests need no GUI. Process and integration tests use software rendering offscreen. Repeat the asynchronous integration test with `ctest --preset debug --repeat until-fail:5 -R '^session[.]integration$'`. The [scenario table and fixtures](docs/SESSION_DATA_FLOW.md#deterministic-scenarios) document reproducible inputs. Hardware, UI and performance gates remain open.
+CI checks the JUnit inventory for all sixteen base names. The two M04 shell entries and three M05.2 entries have 30 s deadlines. The multi-process profile check has a 60 s deadline. The other entries have 20 s deadlines. Source and session unit tests need no GUI. Process and integration tests use software rendering offscreen. Repeat the asynchronous integration test with `ctest --preset debug --repeat until-fail:5 -R '^session[.]integration$'`. The [scenario table and fixtures](docs/SESSION_DATA_FLOW.md#deterministic-scenarios) document reproducible inputs. Hardware, UI and performance gates remain open.
 
 ## Milestone 04 shell checks
 
@@ -47,34 +91,53 @@ Inspect Idle, View, Map, Day, Details and Interrupted frames for legibility, rea
 
 1. **Domain.** Exercise C++20 value rules, arithmetic, state transitions and invariants using data-driven Qt Test cases without a window. Link Qt Test to the harness only. Use fixed seeds and manually derived golden values. Keep expected results independent from the implementation.
 2. **Application.** Inject a controllable monotonic clock, scripted sources, media, store and platform adapters through the same contracts as production. Advance time explicitly. Enumerate legal transitions and reject invalid ones without changing state. Force duplicate and out-of-order callbacks and verify that every accepted operation settles once.
-3. **Adapter contracts.** Run shared behavior tests against a fake and its real adapter. Use temporary local files and a fresh per-test storage directory. Verify SQLite reopen and migration on disk, Qt Multimedia with an approved marked clip and platform behavior on each OS. Check both admission and completion errors.
+3. **Adapter contracts.** Run shared behavior tests against a fake and its real adapter. Use temporary local files and a fresh per-test storage directory. Verify SQLite reopen and migration on disk, each candidate engine with an approved marked clip and platform behavior on each OS. Check both admission and completion errors.
 4. **Presentation.** Use Qt Quick Test with injected models for workspace bindings, touch, focus, sizing, disabled states and visible error recovery. Use Qt Test signal spies for notification counts and model integrity checks for inserts, resets and paging. Wait for observable conditions with a deadline. Do not use arbitrary sleeps to settle races.
 5. **Integrated process.** Launch a packaged build under a supervisor. Exercise the actual composition root, desktop plugins, cancellation, shutdown and restart, entirely offline. Run real touch and media tests on reference equipment. Keep benchmark and resilience workloads separate from small pull-request tests.
 
 ## Acceptance traceability
 
-Test IDs identify planned verification groups. The final column is the first milestone that must demonstrate the complete behavior. Earlier slices test their own subset. Re-run integrated acceptance in M10.
+Test IDs identify planned verification groups. The final column is the first milestone that must demonstrate the complete behavior. Earlier slices test their own subset. Re-run desktop acceptance in M14 and device qualification in M15. T27–T29 begin with M05.1 and require target evidence for closure. M03 and M04 tests cover earlier slices of these behaviors.
 
 | Group | Requirement | Evidence and discriminating cases | Gate |
 | --- | --- | --- | --- |
-| T01 | FR-01 | Qt Quick workspace traversal by touch and mouse at all display profiles. Switching while playing preserves one source and current state. Failed media never blocks navigation. | M09 |
-| T02 | FR-02 | Compare every simulated index for identical seed and version, including after skipped ticks and replay. Verify pause across five seconds of fake elapsed time, end and stop. | M03 |
-| T03 | FR-03 | Golden values, units and source tags in Overview. Compare zero, missing and stale fields including a visible unavailable video surface and a valid clip. | M06 |
-| T04 | FR-04 | Import valid and rejected files, seek boundaries, single-row end, repeat, cancel mid-read, reverse result order and stop while seeking. No partial publication. | M05 |
-| T05 | FR-05 | Exercise a real marked clip and fake delayed backend. Check signed offsets, end before telemetry, unsupported codec, failed seek, old sink callback and reattachment after navigation. | M06 |
-| T06 | FR-06 | Generated raster with corner and center markers, pan/zoom/recenter, missing coverage, track gaps, backwards seek and eviction. Compare with independent pixel coordinates. | M07 |
-| T07 | FR-07 | Inject unavailable CPU readings, source silence, sample gaps, queue pressure and subsequent recovery. Check labels, ages and loss counters independently. | M09 |
-| T08 | FR-08 | Synthetic local events plus physical touchscreen check. Exercise simultaneous press and motion, release, focus loss and device removal. Assert no saved keystrokes or output path. | M09 |
-| T09 | FR-09 | Query 201 rows, duplicate event timestamps, filtering, old-session selection, concurrent insertion, retention rollover, missing storage, restart and integrity check. | M08 |
-| T10 | FR-10 | Read defaults, change, cancel, reject invalid fields, restart, migrate, reset, deny writes, conflict revisions and preserve a newer schema. | Preferences |
-| T11 | FR-11 | Feed a known distribution of frame intervals, drops and timing gaps. Compare visible counts with injected values. Toggle panel repeatedly and inspect subscription counts. | M09 |
-| T12 | FR-12 | Close from every lifecycle and transport state, including blocked store and late decode. Repeat close, verify handles released, check database and reopen. | M10 |
-| T13 | NFR-01 | Trace GUI handlers and exercise P01, P02 and P03. Investigate backend calls, file access and queued waits on the GUI thread. | M10 |
-| T14 | NFR-02 | Drive every capacity to limit and one beyond. Stall each consumer. Inspect maximum pending work, counters, disk footprint, release and P04. | M10 |
-| T15 | NFR-03 | Run deterministic fixtures, P05, P06 and P07. Check crashes, timed-out requests, lost progress, leaked resources and corruption separately. | M10 |
-| T16 | NFR-04 | Disable networking, monitor attempted connections, reject URL and remote-reference fixtures, inspect logs, settings, crash evidence and SQLite for injected sensitive markers. | M10 |
-| T17 | NFR-05 | Check each primary touch target, scale, truncation, single-finger alternatives, error wording and non-color status cue. Confirm physical usability on the selected display. | M10 |
-| T18 | NFR-06 | Clean Windows and Linux builds, dependency and include audit, headless domain tests, packaged desktop smoke and substitute-adapter contract tests. | M10 |
+| T01 | FR-01 | Qt Quick workspace traversal by touch and mouse at all display profiles. Switching while playing preserves one source and current state. Failed media never blocks navigation. | M13 |
+| T02 | FR-02 | Compare every simulated index for identical seed and version, including after skipped ticks and replay. Verify pause across five seconds of fake elapsed time, end and stop. | M11 |
+| T03 | FR-03 | Golden values, units and source tags in Overview. Compare zero, missing and stale fields including a visible unavailable video surface and a valid clip. | M11 |
+| T04 | FR-04 | Import valid and rejected files, seek boundaries, single-row end, repeat, cancel mid-read, reverse result order and stop while seeking. No partial publication. | M11 |
+| T05 | FR-05 | Exercise a real marked clip and fake delayed backend. Check signed offsets, end before telemetry, unsupported codec, failed seek, old sink callback and reattachment after navigation. | M11 |
+| T06 | FR-06 | Generated raster with corner and center markers, pan/zoom/recenter, missing coverage, track gaps, backwards seek and eviction. Compare with independent pixel coordinates. | M12 |
+| T07 | FR-07 | Inject unavailable CPU readings, source silence, sample gaps, queue pressure and subsequent recovery. Check labels, ages and loss counters independently. | M13 |
+| T08 | FR-08 | Synthetic local events plus physical touchscreen check. Exercise simultaneous press and motion, release, focus loss and device removal. Assert no saved keystrokes or output path. | M13 |
+| T09 | FR-09 | Query 201 rows, duplicate event timestamps, filtering, old-session selection, concurrent insertion, retention rollover, missing storage, restart and integrity check. | M12 |
+| T10 | FR-10 | Read defaults, change, cancel, reject invalid fields, restart, migrate, reset, deny writes, conflict revisions and preserve a newer schema. | M13 |
+| T11 | FR-11 | Feed a known distribution of frame intervals, drops and timing gaps. Compare visible counts with injected values. Toggle panel repeatedly and inspect subscription counts. | M13 |
+| T12 | FR-12 | Close from every lifecycle and transport state, including blocked store and late decode. Repeat close, verify handles released, check database and reopen. | M14 |
+| T13 | NFR-01 | Trace GUI handlers and exercise P01, P02 and P03. Investigate backend calls, file access and queued waits on the GUI thread. | M14 |
+| T14 | NFR-02 | Drive every capacity to limit and one beyond. Stall each consumer. Inspect maximum pending work, counters, disk footprint, release and P04 plus P11. | M14 |
+| T15 | NFR-03 | Run deterministic fixtures, P05–P12. Check crashes, timed-out requests, lost progress, leaked resources and corruption separately. | M14 |
+| T16 | NFR-04 | Disable networking, monitor attempted connections, reject URL and remote-reference fixtures, inspect logs, settings, crash evidence and SQLite for injected sensitive markers. | M14 |
+| T17 | NFR-05 | Check each primary touch target, scale, truncation, single-finger alternatives, error wording and non-color status cue. Confirm physical usability on the selected display. | M14 |
+| T18 | NFR-06 | Clean Windows and Linux builds, dependency and include audit, headless domain tests, packaged desktop smoke and substitute-adapter contract tests. | M14 |
+| T19 | FR-13 | Negotiate one supported raw and one encoded offer where claimed. Reject size overflow, invalid strides, time-base errors, unsupported memory and late epochs. Confirm one release per admitted lease and no telemetry requirement. | M08 |
+| T20 | FR-14 | Use marked frames, color charts, aspect, rotation, reordered PTS, stale surface, stall and generation changes. Verify P08 and P09 on real outputs. | M08 |
+| T21 | FR-15 | Race start and stop near the independent frame, navigate, detach, change theme and pause telemetry. Decode saved bytes independently, compare every accepted marker and run P10. | M09 |
+| T22 | FR-16 | Inject quota boundaries, lying free-space probes, failed exclusive creation, collisions, slow writes, device replacement, short write, flush and rename failures. Check P11 and hashes of prior files. | M09 |
+| T23 | FR-17 | Cross a 200-item page, repeat recovery after a failed SQL commit, remove a volume, substitute a file, corrupt an index and verify that only confirmed artifacts are playable. | M10 |
+| T24 | FR-18 | Induce a known loss at each stage and simultaneous notices. Verify independent counters, source labels, redaction, unavailable metrics, notification rates and persistent Stop. | M13 |
+| T25 | FR-19 | Exercise every lifecycle pair reachable during suspend and close. Test delayed release, duplicate end, stuck calls and interrupted publication under supervision. Check P12 and no obsolete state. | M14 |
+| T26 | FR-20 | Configure without either SDK. In a packaged media build remove one required runtime component in a disposable deployment. Verify explicit unavailability, shell navigation and existing telemetry suite. | M08 |
+| T27 | NFR-07 | Compare idle and sustained active power, thread count, CPU, GPU, RSS, clocks and temperature. Verify E01–E03, E10–E11, unavailable sensors and release after 100 cycles. | M15 |
+| T28 | NFR-08 | Run identical inputs and actions in every profile. Check visible state, fidelity, errors, hidden resources, E05–E09 and actual backend evidence. Reject unsupported combinations explicitly. | M15 |
+| T29 | NFR-09 | On a clean image measure E04 and E09, check package contents, rotate logs at capacity and simulate full, removed and replaced external storage during recording and publication. | M15 |
+
+## Planned media verification
+
+1. **Deterministic contract harness.** Inject independent clocks, finite buffer pools with lease counters and a producer that emits discontinuities, malformed units, duplicate callbacks and delayed cancellation. Check 499/500 ms stale and 4,999/5,000 ms failure boundaries, reordered PTS with valid DTS, callback revocation and one final result per accepted ID. At capacity verify stop remains admitted.
+2. **Engine and rendering comparison.** Use the same licensed generators, marked clips and expected sequences for each [candidate](docs/MEDIA_COMPATIBILITY.md). Drive the actual surface, change context and verify that late deliveries release exactly once. Keep frame IDs out of QML. Count native and application buffer ownership. Compare matched preview and capture workloads using [P08–P12](docs/PERFORMANCE_BUDGET.md).
+3. **Writer and recovery.** A fake filesystem controls free bytes, permissions, changed identity and failure at every write, sync, close, publish and catalog boundary. At C + R bytes of headroom refuse admission. At one byte more allow it if all other checks pass. On a disposable real volume kill a supervised process before and after publication and catalog commit, restart twice, compare prior hashes and check SQL integrity. Do not fill the host disk.
+4. **Touch and lifecycle.** Inject typed models for isolated Qt Quick tests. Repeat on real adapters with a packaged build. Check both themes and scale profiles, incomplete pages, visibility of Stop during simultaneous faults, focus, navigation, suspend and close while arming or draining. Observe the GUI heartbeat and use an external deadline for hung workers.
+5. **CI evolution.** Retain base builds without media packages. Add separate explicitly enabled jobs with a known plugin manifest, nested-file analysis, transitive include checks, new test names and independent JUnit inventories. A required adapter missing in its job is a failed setup. Record hardware tests on named equipment outside hosted CI.
 
 ## High-value fixture checks
 

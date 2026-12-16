@@ -174,7 +174,15 @@ void SessionModel::publish(const Snapshot& next)
     const bool sourceChangedNow = next.source != snapshot_.source;
     const bool newReadings = next.sample != snapshot_.sample || next.stale() != snapshot_.stale();
     const bool newSecond = next.status.cursor.count() / 1000 != cursorMs() / 1000;
+    // The banner depends on the highest-priority condition and any fault detail.
+    // Keep ordinary sample revisions from waking its QML bindings.
+    const auto nextNotice = noticeFor(next);
+    const bool newNotice = nextNotice != notice_ || next.fault != snapshot_.fault;
+    notice_ = nextNotice;
     snapshot_ = next;
+    if (newNotice) {
+        emit noticeChanged();
+    }
     if (sourceChangedNow) {
         emit sourceChanged();
     }

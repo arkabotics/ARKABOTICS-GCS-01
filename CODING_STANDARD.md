@@ -24,8 +24,15 @@ After building Debug, run from the repository root with the selected Qt kit acti
 ```sh
 find src tests -type f \( -name '*.h' -o -name '*.cpp' \) -print0 |
   xargs -0 clang-format-19 --dry-run --Werror
-clang-tidy-19 -p build/debug src/*/*.cpp tests/*.cpp
+clang-tidy-19 -p build/debug src/*/*.cpp tests/*.cpp src/domain/media/*.cpp src/application/media/*.cpp tests/multimedia/LifecycleTest.cpp
 cmake --build --preset debug --target check-qml
+```
+
+After building the [optional harness](docs/MEDIA_FOUNDATION.md) with compile commands exported, also check its adapter, root and tests.
+
+```sh
+find src/services/multimedia src/app/media src/app/live -name '*.cpp' -print0 |
+  xargs -0 clang-tidy-19 -p build/media tests/multimedia/VideoTest.cpp tests/multimedia/FrameTest.cpp tests/multimedia/RecordingTest.cpp tests/multimedia/LiveUiTest.cpp
 ```
 
 The C++ checks read [.clang-format](.clang-format) and [.clang-tidy](.clang-tidy). Clang-Tidy requires generated headers and the compilation database. It treats selected diagnostics in project code as errors. Check QML with the configured kit's `qmllint` and zero warning allowance. Extend check inputs when adding source directories or QML files. Format changed C++ files with `clang-format-19 -i` and QML with the kit's `qmlformat -i`, then review the diff.

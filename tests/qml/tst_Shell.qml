@@ -129,6 +129,35 @@ TestCase {
         window.close();
     }
 
+    function test_reducedMotion() {
+        const window = createTemporaryObject(shell, null, {
+            animationsEnabled: false
+        });
+        verify(window !== null);
+        window.show();
+        tryCompare(window, "visible", true);
+        tryCompare(findChild(window, "scenery"), "status", Image.Ready);
+        verify(!window.theme.animationsEnabled);
+        const button = target(window, "themeButton");
+        mousePress(button);
+        verify(button.down);
+        compare(button.background.opacity, 0.78);
+        mouseRelease(button);
+        compare(button.background.opacity, 1);
+        verify(!window.theme.night);
+        mouseClick(target(window, "detailsButton"));
+        const dialog = findChild(window, "sessionDialog");
+        verify(!dialog.enter.enabled);
+        tryCompare(dialog, "opened", true);
+        mouseClick(target(window, "dialogClose"));
+        tryCompare(dialog, "visible", false);
+        mouseClick(target(window, "nav1"));
+        compare(window.workspace, 1);
+        mouseClick(target(window, "backToView"));
+        compare(window.workspace, 0);
+        window.close();
+    }
+
     function test_pressAndDisable() {
         const window = openWindow(1280, 720);
         const button = target(window, "themeButton");

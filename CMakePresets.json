@@ -47,6 +47,14 @@
         "GCS_ENABLE_ASAN": "ON",
         "GCS_ENABLE_UBSAN": "ON"
       }
+    },
+    {
+      "name": "media",
+      "displayName": "Live View with GStreamer",
+      "inherits": "release",
+      "cacheVariables": {
+        "GCS_MEDIA_GSTREAMER": "ON"
+      }
     }
   ],
   "buildPresets": [
@@ -65,6 +73,10 @@
     {
       "name": "sanitize",
       "configurePreset": "sanitize"
+    },
+    {
+      "name": "media",
+      "configurePreset": "media"
     }
   ],
   "testPresets": [
@@ -101,6 +113,16 @@
     {
       "name": "sanitize",
       "configurePreset": "sanitize",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "media",
+      "configurePreset": "media",
       "output": {
         "outputOnFailure": true
       },

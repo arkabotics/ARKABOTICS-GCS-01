@@ -5,6 +5,11 @@ QtObject {
     required property real availableWidth
     required property real availableHeight
     property bool night: true
+    property bool animationsEnabled: true
+    property bool translucent: true
+    property bool detailed: true
+    readonly property color recessed: night ? "#151515" : "#e1e6ec"
+    readonly property color accentPanel: night ? "#302b1d" : "#fff4ca"
     readonly property Symbols icons: Symbols {}
     readonly property real scale: Math.max(1, Math.min(1.5, availableWidth / 1280, availableHeight / 720))
     readonly property bool compact: availableWidth < 1120
@@ -28,10 +33,15 @@ QtObject {
     readonly property color danger: "#ff453a"
     readonly property color pressed: night ? "#404040" : "#d6e1ef"
     readonly property color goldInk: "#121212"
-    readonly property color overImage: "#db0c1013"
+    readonly property color overImage: translucent ? "#db0c1013" : "#101418"
+    // Fixed contrast above video even when the surrounding shell uses daylight colors.
+    readonly property color videoPlate: translucent ? "#c4080808" : "#151515"
+    readonly property color videoPressed: "#404040"
+    readonly property color videoLine: "#4dffffff"
+    readonly property color videoGood: "#32c787"
     readonly property color overlayText: "#ffffff"
     readonly property color scrim: "#99000000"
-    readonly property color instrument: night ? "#e60c1013" : "#f5ffffff"
+    readonly property color instrument: translucent ? (night ? "#e60c1013" : "#f5ffffff") : (night ? "#101418" : "#ffffff")
     readonly property color rule: night ? "#40bfc5cc" : "#3342515e"
 
     readonly property string family: Qt.platform.os === "windows" ? "Segoe UI" : "Noto Sans"

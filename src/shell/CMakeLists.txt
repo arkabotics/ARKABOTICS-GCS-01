@@ -12,7 +12,19 @@ set(shell_qml
     MetricCard.qml
     ShellDialog.qml
     Overview.qml
+    LiveView.qml
+    LiveMenu.qml
+    VideoHeader.qml
+    VideoFooter.qml
+    VideoButton.qml
+    RecordButton.qml
+    CaptureStrip.qml
+    ClipLibrary.qml
     IncompleteWorkspace.qml
+    PerformancePage.qml
+    ProfileList.qml
+    DevicePanel.qml
+    PerformanceOptions.qml
 )
 qt_add_qml_module(gcs_shell
     STATIC

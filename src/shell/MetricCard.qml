@@ -31,6 +31,7 @@ Item {
         Row {
             spacing: root.theme.sm
             Glyph {
+                visible: root.theme.detailed
                 size: root.theme.px(19)
                 path: root.symbol
                 ink: root.theme.titanium
