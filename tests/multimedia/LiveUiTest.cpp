@@ -4,6 +4,7 @@
 
 #include <QtCore/QDir>
 #include <QtCore/QJsonDocument>
+#include <QtCore/QPointer>
 #include <QtCore/QTemporaryDir>
 #include <QtQml/QQmlApplicationEngine>
 #include <QtQuick/QQuickWindow>
@@ -170,6 +171,14 @@ private slots:
         QVERIFY(monitor->active());
         QVERIFY(QTest::qWaitFor([&] { return !monitor->collecting(); }));
         QCOMPARE(monitor->reading()["count"].toInt(), 1);
+        const QPointer<QQuickItem> timing = screen.item("diagnosticTiming0");
+        const QPointer<QQuickItem> field = screen.item("diagnosticField1");
+        QVERIFY(timing && field);
+        const auto cell = [&](const QString& name) {
+            auto* item = screen.item(name);
+            return item ? item->property("text").toString() : QString{};
+        };
+        QCOMPARE(cell("diagnosticFieldValue1"), QString("—"));
         screen.click("engineeringRecord");
         screen.click("confirmRecord");
         QVERIFY(QTest::qWaitFor([&] { return live.recording(); }));
@@ -177,7 +186,13 @@ private slots:
         QTest::qWait(350);
         sample();
         QCOMPARE(monitor->reading()["count"].toInt(), 2);
+        QVERIFY(timing && field);
+        QCOMPARE(screen.item("diagnosticTiming0"), timing.data());
+        QCOMPARE(screen.item("diagnosticField1"), field.data());
+        QVERIFY(cell("diagnosticFieldValue1").endsWith(" fps"));
         screen.click("diagnosticTab1");
+        QCOMPARE(cell("diagnosticFieldName0"), QString("Engine"));
+        QVERIFY(!screen.item("diagnosticTiming0"));
         screen.capture("system");
         screen.click("exitEngineering");
         QVERIFY(!screen.item("engineeringPage"));
@@ -191,6 +206,8 @@ private slots:
         screen.click("diagnosticTab2");
         screen.capture("events");
         screen.click("diagnosticTab0");
+        QCOMPARE(cell("diagnosticFieldName0"), QString("Source • nominal"));
+        QVERIFY(screen.item("diagnosticTiming0"));
         screen.window->resize(960, 540);
         screen.rendered();
         screen.capture("compact");
@@ -231,6 +248,7 @@ private slots:
         screen.click("toggleDiagnostics");
         QVERIFY(QTest::qWaitFor([&] { return !monitor->collecting(); }));
         QCOMPARE(monitor->reading()["count"].toInt(), 1);
+        QCOMPARE(cell("diagnosticFieldValue1"), QString("—"));
         screen.click("exportDiagnostics");
         screen.owner.shutdown();
         QVERIFY(QTest::qWaitFor([&] { return !screen.owner.pending(); }, 8000));
@@ -394,6 +412,16 @@ private slots:
         const auto textures = surface->textureCount();
         QVERIFY(QTest::qWaitFor([&] { return model.timerText() != time; }));
         QVERIFY(surface->textureCount() <= textures + 1);
+        const auto delivered = screen.owner.state().delivered;
+        for (int index = 1; index <= 4; ++index) {
+            screen.click("nav" + QString::number(index), index % 2 == 0);
+            screen.rendered();
+            QCOMPARE(screen.window->property("workspace").toInt(), index);
+            QVERIFY(screen.item("workspaceStop"));
+            QCOMPARE(screen.owner.state().id, id);
+            QVERIFY(model.recording());
+        }
+        QVERIFY(QTest::qWaitFor([&] { return screen.owner.state().delivered > delivered + 3; }));
         screen.click("nav0");
         QVERIFY(QTest::qWaitFor([&] { return surface->textureCount() > textures + 1; }));
         QCOMPARE(screen.owner.state().id, id);

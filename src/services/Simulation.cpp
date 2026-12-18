@@ -56,4 +56,14 @@ Result<Observation> Simulation::readAt(Milliseconds cursor, const std::stop_toke
     return result;
 }
 
+Timeline Simulation::timeline() const
+{
+    // The simulated interruption has no samples beyond 4.95 seconds.
+    return {scenario_ == Scenario::Interrupted ? 100U : 2400U,
+            [scenario = scenario_, seed = seed_](std::size_t index) {
+                Simulation generator(scenario, seed);
+                return std::get<Observation>(generator.readAt(Milliseconds(index * 50))).sample;
+            }};
+}
+
 } // namespace gcs

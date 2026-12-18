@@ -8,6 +8,7 @@ Window {
 
     required property string applicationName
     property SessionModel session: null
+    property EventModel journal: null
     property LiveModel live: null
     readonly property bool liveOpen: live !== null && workspace === 0
     readonly property bool overviewOpen: workspace === 6 || (!live && workspace === 0)
@@ -17,13 +18,13 @@ Window {
     property bool animationsEnabled: true
     property SettingsModel settings: null
     readonly property bool setupOpen: workspace === 5 && settings !== null
-    readonly property bool monitor: setupOpen && active && visible
+    property bool healthSampling: true
+    readonly property bool monitor: (setupOpen || (workspace === 2 && healthSampling)) && active && visible
     onMonitorChanged: if (settings)
         settings.monitoringRequested(monitor)
     readonly property alias theme: style
     readonly property list<string> labels: [qsTr("View"), qsTr("Map"), qsTr("Health"), qsTr("Inputs"), qsTr("Logs"), qsTr("Setup")]
     readonly property list<string> symbols: [style.icons.view, style.icons.map, style.icons.health, style.icons.inputs, style.icons.logs, style.icons.setup]
-    readonly property list<string> descriptions: ["", qsTr("Offline maps and recorded tracks are unavailable."), qsTr("System health monitoring is unavailable."), qsTr("Local input monitoring is unavailable."), qsTr("Event history and playback tools are unavailable."), qsTr("Performance settings are unavailable in this host.")]
 
     width: 1280
     height: 720
@@ -136,14 +137,57 @@ Window {
                     settings: root.settings
                 }
             }
+            Loader {
+                id: supporting
+                objectName: "workspaceLoader"
+                anchors.fill: parent
+                active: root.visible && root.visibility !== Window.Minimized && root.workspace >= 1 && root.workspace <= 4
+                sourceComponent: root.workspace === 1 ? mapPage : root.workspace === 2 ? healthPage : root.workspace === 3 ? inputPage : logsPage
+            }
+            Component {
+                id: mapPage
+                MapPage {
+                    theme: style
+                    session: root.session
+                    onReturnToView: root.workspace = 0
+                }
+            }
+            Component {
+                id: healthPage
+                HealthPage {
+                    theme: style
+                    sampling: root.healthSampling
+                    onToggleSampling: root.healthSampling = !root.healthSampling
+                    session: root.session
+                    settings: root.settings
+                    live: root.live
+                    journal: root.journal
+                }
+            }
+            Component {
+                id: inputPage
+                InputPage {
+                    theme: style
+                    windowTarget: root
+                }
+            }
+            Component {
+                id: logsPage
+                LogsPage {
+                    theme: style
+                    session: root.session
+                    journal: root.journal
+                    onShowPosition: root.workspace = 1
+                }
+            }
             IncompleteWorkspace {
                 objectName: "incomplete"
                 anchors.fill: parent
-                visible: !root.liveOpen && !root.overviewOpen && !root.setupOpen
+                visible: root.workspace === 5 && !root.settings
                 theme: style
                 heading: root.labels[root.workspace] || ""
                 symbol: root.symbols[root.workspace] || ""
-                description: root.descriptions[root.workspace] || ""
+                description: qsTr("Performance settings are unavailable in this host.")
                 onReturnToView: root.workspace = 0
             }
         }

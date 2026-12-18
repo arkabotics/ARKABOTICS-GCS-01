@@ -4,6 +4,7 @@
 
 #include <array>
 #include <cstddef>
+#include <functional>
 #include <stop_token>
 #include <string_view>
 #include <variant>
@@ -77,12 +78,23 @@ struct Observation {
     bool operator==(const Observation&) const = default;
 };
 
+// Optional immutable random access for local review. No I/O, mutable source state or
+// asynchronous callbacks. Indices correspond to validated sample sequences.
+struct Timeline {
+    std::size_t size{};
+    std::function<FlightState(std::size_t)> at;
+};
+
 // One session per instance. The caller serializes all operations on a worker.
 // Initial read may prepare the index. Never return a partial or future row.
 class Source
 {
 public:
     virtual ~Source() = default;
+    [[nodiscard]] virtual Timeline timeline() const
+    {
+        return {};
+    }
     [[nodiscard]] virtual Result<Observation> readAt(Milliseconds cursor,
                                                      const std::stop_token& stop) = 0;
 };

@@ -9,6 +9,9 @@ Item {
     required property DiagnosticsModel monitor
     readonly property var dataSet: monitor.reading
     property int tab: 0
+    // A new snapshot replaces both lists. Repeat their sizes so unchanged rows keep their cells.
+    readonly property var timingRows: tab === 0 ? dataSet.timings || [] : []
+    readonly property var fieldRows: (tab === 0 ? dataSet.overview : dataSet.details) || []
     readonly property int line: Math.max(theme.px(36), Math.floor((body.height - theme.px(148)) / 8))
 
     component Cell: Text {
@@ -84,10 +87,12 @@ Item {
                 }
             }
             Repeater {
-                model: table.tab === 0 ? table.dataSet.timings || [] : []
+                model: table.timingRows.length
                 delegate: Row {
                     id: metric
-                    required property var modelData
+                    required property int index
+                    readonly property var rowData: table.timingRows[index] || ({})
+                    objectName: "diagnosticTiming" + index
                     Repeater {
                         model: ["name", "n", "median", "high", "tail"]
                         delegate: Cell {
@@ -95,7 +100,7 @@ Item {
                             required property string modelData
                             width: rows.width * (index ? 0.15 : 0.4)
                             height: table.line
-                            text: metric.modelData[modelData]
+                            text: metric.rowData[modelData] || ""
                             horizontalAlignment: index ? Text.AlignRight : Text.AlignLeft
                             color: index === 1 ? table.theme.secondary : table.theme.text
                             font.weight: index === 0 ? Font.Medium : Font.Normal
@@ -122,16 +127,19 @@ Item {
                 columnSpacing: table.theme.xl
                 topPadding: table.theme.md
                 Repeater {
-                    model: (table.tab === 0 ? table.dataSet.overview : table.dataSet.details) || []
+                    model: table.fieldRows.length
                     delegate: Item {
                         id: pair
-                        required property var modelData
+                        required property int index
+                        readonly property var rowData: table.fieldRows[index] || ({})
+                        objectName: "diagnosticField" + index
                         width: (rows.width - table.theme.xl) / 2
                         height: table.tab === 0 ? table.line + table.theme.px(18) : table.theme.px(49)
                         Cell {
                             width: parent.width
                             horizontalAlignment: Text.AlignLeft
-                            text: pair.modelData.name
+                            objectName: "diagnosticFieldName" + pair.index
+                            text: pair.rowData.name || ""
                             color: table.theme.secondary
                             font.pixelSize: table.theme.caption
                         }
@@ -139,7 +147,8 @@ Item {
                             y: table.theme.px(19)
                             width: parent.width
                             horizontalAlignment: Text.AlignLeft
-                            text: pair.modelData.value
+                            objectName: "diagnosticFieldValue" + pair.index
+                            text: pair.rowData.value || ""
                             font.pixelSize: table.tab === 0 ? table.theme.title : table.theme.body
                             font.weight: Font.Medium
                         }

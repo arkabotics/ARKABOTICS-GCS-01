@@ -85,6 +85,10 @@ private slots:
         QVERIFY(QTest::qWaitFor([&] { return scenery->property("status").toInt() == 1; }, 5000));
         QVERIFY(!findItem(window->contentItem(), "performancePage"));
         click(*window, "nav5");
+        click(*window, "settingsTab3");
+        QVERIFY(findItem(window->contentItem(), "aboutPanel"));
+        capture(*window, "About");
+        click(*window, "settingsTab0");
         QVERIFY(QTest::qWaitFor(
             [&] { return findItem(window->contentItem(), "performancePage") != nullptr; }, 5000));
         QVERIFY(QTest::qWaitFor([&] { return scenery->property("status").toInt() == 0; }, 5000));

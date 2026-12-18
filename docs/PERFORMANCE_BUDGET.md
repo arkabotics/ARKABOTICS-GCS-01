@@ -4,6 +4,10 @@
 
 For ARM64 qualification repeat the matching workloads under the [embedded protocol](../PERFORMANCE_BUDGET.md#embedded-gates). Use E05–E07 for device UI, interaction and startup. Preserve the P08–P12 picture, recording and recovery criteria and verify E08–E11 under the intended display, power, storage and thermal conditions. A lower resource profile does not authorize reduced source quality.
 
+## M11 performance investigation
+
+The [Linux results](../benchmarks/results/m11-linux/README.md) include the short playback and recording matrix, operator actions, a five-minute pattern run and an Engineering comparison. The 120 s recording exceeded P10's 3 s ceiling. The file passed verification and was announced once. Keep the deadline, verification and safe shutdown policy intact. Resolve the delay and repeat the full P10 protocol before claiming qualification. The [reproduction guide](../benchmarks/README.md) distinguishes process timings from physical P03, P08 and P09 evidence.
+
 ## Workload definitions
 
 Use rights-cleared, locally paced **test fixtures**. The reference profile is a workload, never a restriction on the external producer's transport. Record generator version, hashes, expected order, color reference, clock mapping, injected faults and random-access positions.

@@ -32,6 +32,7 @@ class SettingsModel : public QObject
     Q_OBJECT
     QML_NAMED_ELEMENT(SettingsModel)
     QML_UNCREATABLE("The composition root owns the settings model")
+    Q_PROPERTY(QStringList systemInfo READ systemInfo CONSTANT FINAL)
     Q_PROPERTY(int profile READ profile NOTIFY stateChanged FINAL)
     Q_PROPERTY(QString activeName READ activeName NOTIFY stateChanged FINAL)
     Q_PROPERTY(QString recommendedName READ recommendedName NOTIFY stateChanged FINAL)
@@ -53,6 +54,7 @@ class SettingsModel : public QObject
     Q_PROPERTY(bool keepPreview READ keepPreview NOTIFY effectiveChanged FINAL)
     Q_PROPERTY(QStringList hardware READ hardware NOTIFY hardwareChanged FINAL)
 public:
+    [[nodiscard]] QStringList systemInfo() const;
     enum Option : quint8 {
         Motion,
         Effects,

@@ -1,18 +1,20 @@
 # ARKABOTICS GCS-01 | System architecture
 
-**M10 · Engineering diagnostics.** Names describe contracts and responsibilities. They do not require a class, thread or library for each row. Introduce each boundary with its first consumer. The [requirements](PRODUCT_REQUIREMENTS.md) define product behavior and the [plan](DEVELOPMENT_PLAN.md) identifies decision points.
+**M12 · Supporting workspaces.** See [ADR 0016](docs/adr/0016-supporting-workspaces.md) and the [implemented resource boundaries](docs/WORKSPACES.md). SessionRunner hands off an immutable Timeline from the loaded source. HistoryModel projects a bounded path or one history page for a loaded view. The window-local InputMonitor observes active input. Health and About consume existing models. EventJournal subscribes to lifecycle changes and batches writes through an independent EventStore port. The media controller remains in the composition root.
+
+**Engineering diagnostics.** Names describe contracts and responsibilities. They do not require a class, thread or library for each row. Introduce each boundary with its first consumer. The [requirements](PRODUCT_REQUIREMENTS.md) define product behavior and the [plan](DEVELOPMENT_PLAN.md) identifies decision points.
 
 ## Engineering observation
 
 In the optional media composition, `gcs_live` adds [DiagnosticsController](src/app/live/DiagnosticsController.cpp) → `gcs_diagnostics` → `gcs_domain` and Qt Core. The controller also updates the GUI-owned [DiagnosticsModel](src/presentation/include/gcs/presentation/DiagnosticsModel.h) through the existing presentation target. The telemetry-only build stays free of multimedia SDKs. No polling thread, database or graph library is added.
 
-The window and surface own their rendering objects. Direct callbacks retain only shared counter state. Bounded summaries cross into QML on a profile-controlled timer or explicit request. Lifecycle edges travel separately. Shutdown disconnects producers before session retirement and waits for outstanding probe and export operations. See [ADR 0015](docs/adr/0015-engineering-observation.md) and the [measurement contract](docs/DIAGNOSTICS.md). The product event store and persistent logs below remain separate proposals.
+The window and surface own their rendering objects. Direct callbacks retain only shared counter state. Bounded summaries cross into QML on a profile-controlled timer or explicit request. Lifecycle edges travel separately. Shutdown disconnects producers before session retirement and waits for outstanding probe and export operations. See [ADR 0015](docs/adr/0015-engineering-observation.md) and the [measurement contract](docs/DIAGNOSTICS.md). The M12 event journal is independent. Larger event retention and rotating diagnostic files below remain proposals.
 
 ## Implemented through M04
 
 The [session data flow](docs/SESSION_DATA_FLOW.md) maps the current targets, thread ownership, clock rules and errors. The Qt-free application coordinates a single session. Its source contract returns one observation or a typed failure. The infrastructure adapter validates CSV v1 and returns a complete timeline. The playback service owns that timeline and selects observations. [ADR 0005](docs/adr/0005-source-execution.md) explains the single outstanding request and cooperative cancellation.
 
-The [M04 shell](docs/DESIGN_SYSTEM.md) consumes a typed, C++-owned `SessionModel`. The View workspace receives formatted readings. Reusable controls have no source dependencies. Navigation and theme are per-window state. Header actions request changes through the model and runner. Only the composition root selects concrete providers. [ADR 0006](docs/adr/0006-touchscreen-shell.md) records this boundary. Setup now hosts performance preferences. The remaining secondary workspaces and media services are incomplete.
+The [M04 shell](docs/DESIGN_SYSTEM.md) consumes a typed, C++-owned `SessionModel`. The View workspace receives formatted readings. Reusable controls have no source dependencies. Navigation and theme are per-window state. Header actions request changes through the model and runner. Only the composition root selects concrete providers. [ADR 0006](docs/adr/0006-touchscreen-shell.md) records this boundary. Setup hosts performance preferences, hardware and About. The other supporting views load independently of the optional Live View media stack.
 
 ## Implemented media slice
 
@@ -269,7 +271,7 @@ flowchart TB
     Gate -->|counts and timing| Metrics[Diagnostics]
 ```
 
-The projection contains a consistent observed time and values. Future map and history clients will need bounded track and page queries from the generator and recorded index. Do not show a new clock label next to an old sample without its age. Source selection and UI refresh can skip intermediate samples. History queries use indexed source rows and explicit session events, never a reconstruction from coalesced UI values.
+The projection contains a consistent observed time and values. Map and history read bounded slices of the generator or recorded index. Do not show a new clock label next to an old sample without its age. Source selection and UI refresh can skip intermediate samples. History queries use indexed source rows and explicit session events, never a reconstruction from coalesced UI values.
 
 ### A seek with a late result
 

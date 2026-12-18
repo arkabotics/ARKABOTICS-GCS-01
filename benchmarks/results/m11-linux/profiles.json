@@ -1,0 +1,355 @@
+{
+  "off": {
+    "counts": {
+      "SceneGraph": 747,
+      "Binding": 218,
+      "HandlingSignal": 31
+    },
+    "inclusiveMs": {
+      "Binding": 19.117,
+      "HandlingSignal": 7.545
+    },
+    "topLocations": {
+      "Binding VideoButton.qml:17": 58,
+      "HandlingSignal LiveView.qml:158": 29,
+      "Binding LiveView.qml:157": 29,
+      "Binding VideoButton.qml:26": 29,
+      "Binding Glyph.qml:23": 29,
+      "Binding LiveView.qml:57": 29,
+      "Binding LiveView.qml:243": 2,
+      "Binding VideoFooter.qml:87": 2,
+      "Binding VideoFooter.qml:13": 2,
+      "Binding VideoFooter.qml:71": 2,
+      "Binding VideoButton.qml:15": 2,
+      "Binding VideoFooter.qml:51": 2,
+      "Binding VideoFooter.qml:36": 2,
+      "Binding VideoFooter.qml:15": 2,
+      "Binding LiveView.qml:163": 2,
+      "Binding LiveView.qml:156": 2,
+      "Binding VideoHeader.qml:64": 2,
+      "Binding VideoHeader.qml:60": 2,
+      "Binding LiveView.qml:98": 2,
+      "Binding LiveView.qml:92": 2
+    },
+    "observedMs": 7430.47,
+    "workload": {
+      "activeMs": 8000.940904,
+      "case": "off",
+      "clickToSwapMs": [
+        10.386191,
+        7.917626,
+        8.043062,
+        7.130247,
+        6.56674,
+        7.045111,
+        107.458458,
+        6.396477,
+        6.764122,
+        7.101534,
+        7.335881,
+        7.040064,
+        6.302909,
+        7.124908,
+        6.611776,
+        12.599877,
+        7.706172,
+        6.617046,
+        6.397268,
+        7.3412,
+        6.442095,
+        6.993684,
+        7.28779,
+        6.790752,
+        95.37081,
+        9.133361,
+        6.657745,
+        7.133261,
+        7.265908,
+        7.804598,
+        6.282077,
+        7.024471
+      ],
+      "cpuSecondsActive": 2.158385,
+      "delivered": 229,
+      "diagnosticPoints": 0,
+      "inboxReplaced": 11,
+      "recordingNotice": "",
+      "renderer": "Software",
+      "textures": 226,
+      "windowHeight": 720,
+      "windowWidth": 1280
+    }
+  },
+  "on": {
+    "counts": {
+      "SceneGraph": 744,
+      "Binding": 233,
+      "HandlingSignal": 31
+    },
+    "inclusiveMs": {
+      "Binding": 10.662,
+      "HandlingSignal": 3.448
+    },
+    "topLocations": {
+      "Binding VideoButton.qml:17": 58,
+      "HandlingSignal LiveView.qml:158": 29,
+      "Binding LiveView.qml:157": 29,
+      "Binding VideoButton.qml:26": 29,
+      "Binding Glyph.qml:23": 29,
+      "Binding LiveView.qml:57": 29,
+      "Binding VideoHeader.qml:64": 17,
+      "Binding LiveView.qml:243": 2,
+      "Binding VideoFooter.qml:87": 2,
+      "Binding VideoFooter.qml:13": 2,
+      "Binding VideoFooter.qml:71": 2,
+      "Binding VideoButton.qml:15": 2,
+      "Binding VideoFooter.qml:51": 2,
+      "Binding VideoFooter.qml:36": 2,
+      "Binding VideoFooter.qml:15": 2,
+      "Binding LiveView.qml:163": 2,
+      "Binding LiveView.qml:156": 2,
+      "Binding VideoHeader.qml:60": 2,
+      "Binding LiveView.qml:98": 2,
+      "Binding LiveView.qml:92": 2
+    },
+    "observedMs": 7308.37,
+    "workload": {
+      "activeMs": 8001.929875,
+      "case": "on",
+      "clickToSwapMs": [
+        7.762384,
+        4.131467,
+        6.818726,
+        3.68489,
+        6.588391,
+        20.206546,
+        8.181806,
+        4.555012,
+        6.919612,
+        3.885639,
+        6.64941,
+        4.630082,
+        6.679436,
+        3.836765,
+        6.541841,
+        47.126367,
+        6.750019,
+        3.869455,
+        6.648469,
+        3.210155,
+        8.754717,
+        3.995271,
+        6.450876,
+        3.615547,
+        66.064528,
+        3.841248,
+        6.916911,
+        4.786621,
+        6.18869,
+        3.86301,
+        7.609979,
+        3.478039
+      ],
+      "cpuSecondsActive": 2.268922,
+      "delivered": 232,
+      "diagnosticPoints": 8,
+      "inboxReplaced": 8,
+      "recordingNotice": "",
+      "renderer": "Software",
+      "textures": 231,
+      "windowHeight": 720,
+      "windowWidth": 1280
+    }
+  },
+  "engineering": {
+    "counts": {
+      "SceneGraph": 687,
+      "Binding": 4781,
+      "Creating": 992,
+      "HandlingSignal": 2
+    },
+    "inclusiveMs": {
+      "Binding": 253.842,
+      "Creating": 59.441,
+      "HandlingSignal": 0.01
+    },
+    "topLocations": {
+      "Binding DiagnosticTrend.qml:46": 960,
+      "Binding DiagnosticTrend.qml:47": 960,
+      "Creating DiagnosticTable.qml:14": 496,
+      "Binding DiagnosticTable.qml:15": 248,
+      "Binding DiagnosticTable.qml:17": 248,
+      "Binding DiagnosticTable.qml:20": 248,
+      "Binding DiagnosticTable.qml:22": 248,
+      "Binding DiagnosticTable.qml:24": 248,
+      "Creating DiagnosticTable.qml:93": 144,
+      "Creating DiagnosticTable.qml:126": 128,
+      "Binding DiagnosticTable.qml:101": 120,
+      "Binding DiagnosticTable.qml:98": 120,
+      "Binding DiagnosticTable.qml:99": 120,
+      "Binding DiagnosticTable.qml:100": 120,
+      "Binding DiagnosticTable.qml:16": 120,
+      "Binding DiagnosticTrend.qml:52": 88,
+      "Creating DiagnosticTable.qml:131": 64,
+      "Creating DiagnosticTable.qml:138": 64,
+      "Binding DiagnosticTable.qml:143": 64,
+      "Binding DiagnosticTable.qml:144": 64
+    },
+    "observedMs": 7468.03,
+    "workload": {
+      "activeMs": 8005.551868,
+      "case": "engineering",
+      "cpuSecondsActive": 1.904972,
+      "delivered": 236,
+      "diagnosticPoints": 9,
+      "inboxReplaced": 4,
+      "recordingNotice": "",
+      "renderer": "Software",
+      "textures": 234,
+      "windowHeight": 720,
+      "windowWidth": 1280
+    }
+  },
+  "navigation": {
+    "counts": {
+      "SceneGraph": 489,
+      "Binding": 8218,
+      "HandlingSignal": 84,
+      "Creating": 3150
+    },
+    "inclusiveMs": {
+      "Binding": 532.178,
+      "HandlingSignal": 666.816,
+      "Creating": 368.768
+    },
+    "topLocations": {
+      "Binding ProfileList.qml:49": 371,
+      "Binding ProfileList.qml:48": 231,
+      "Creating Glyph.qml:4": 196,
+      "Creating Glyph.qml:15": 196,
+      "Creating Glyph.qml:21": 196,
+      "Creating AbstractButton.qml:7": 196,
+      "Binding Glyph.qml:23": 128,
+      "Creating DevicePanel.qml:63": 119,
+      "Binding Glyph.qml:28": 112,
+      "Creating DevicePanel.qml:69": 112,
+      "Creating DevicePanel.qml:79": 112,
+      "Creating Glyph.qml:27": 98,
+      "Binding Glyph.qml:16": 98,
+      "Binding Glyph.qml:22": 98,
+      "Binding Glyph.qml:24": 98,
+      "Binding Glyph.qml:25": 98,
+      "Binding Glyph.qml:26": 98,
+      "Binding Glyph.qml:19": 98,
+      "Binding Glyph.qml:12": 98,
+      "Binding Glyph.qml:13": 98
+    },
+    "observedMs": 8013.53,
+    "workload": {
+      "activeMs": 8000.891235,
+      "case": "navigation",
+      "clickToSwapMs": [
+        26.599634,
+        106.737979,
+        15.283907,
+        10.736608,
+        16.192475,
+        7.891343,
+        20.904721,
+        8.775686,
+        11.608401,
+        7.754782,
+        23.475137,
+        7.424401,
+        12.62479,
+        9.642944,
+        158.442757,
+        8.046415
+      ],
+      "cpuSecondsActive": 6.839216,
+      "delivered": 235,
+      "diagnosticPoints": 0,
+      "inboxReplaced": 5,
+      "publications": 1,
+      "recordingNotice": "Recording saved",
+      "renderer": "Software",
+      "startToActiveMs": 111.255013,
+      "stopToLibraryMs": 750.067204,
+      "textures": 116,
+      "windowHeight": 720,
+      "windowWidth": 1280
+    }
+  },
+  "gst": {
+    "processRecords": 4393,
+    "buffersByEmitter": [
+      {
+        "buffers": 76,
+        "bytes": 280166400,
+        "element": "GstVideoTestSrc"
+      },
+      {
+        "buffers": 76,
+        "bytes": 280166400,
+        "element": "GstCapsFilter"
+      },
+      {
+        "buffers": 76,
+        "bytes": 280166400,
+        "element": "GstVideoConvert"
+      },
+      {
+        "buffers": 75,
+        "bytes": 276480000,
+        "element": "GstAppSrc"
+      },
+      {
+        "buffers": 75,
+        "bytes": 103680000,
+        "element": "GstVideoConvert"
+      },
+      {
+        "buffers": 75,
+        "bytes": 103680000,
+        "element": "GstCapsFilter"
+      },
+      {
+        "buffers": 75,
+        "bytes": 1891586,
+        "element": "GstVP8Enc"
+      },
+      {
+        "buffers": 168,
+        "bytes": 1892832,
+        "element": "GstWebMMux"
+      },
+      {
+        "buffers": 463,
+        "bytes": 1892761,
+        "element": "GstFdSrc"
+      },
+      {
+        "buffers": 75,
+        "bytes": 1891586,
+        "element": "GstMatroskaDemux"
+      },
+      {
+        "buffers": 75,
+        "bytes": 1891586,
+        "element": "GstCapsFilter"
+      },
+      {
+        "buffers": 75,
+        "bytes": 103680000,
+        "element": "GstVP8Dec"
+      }
+    ],
+    "verified": {
+      "codec_name": "vp8",
+      "width": 1280,
+      "height": 720,
+      "nb_read_frames": "75",
+      "match": true
+    }
+  }
+}

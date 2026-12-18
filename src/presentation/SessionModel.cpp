@@ -164,6 +164,23 @@ QVariantMap SessionModel::status() const
     return result;
 }
 
+QStringList SessionModel::health() const
+{
+    const auto age = snapshot_.age();
+    const auto position =
+        snapshot_.sample ? validity(snapshot_.sample->position.validity()) : QString{};
+    const auto diagnostics =
+        snapshot_.simulatedFailure == Subsystem::Diagnostics ? tr("Simulated failure") : QString{};
+    const auto charge = battery();
+    return {sourceLabel(),
+            snapshot_.fault ? errorText() : healthName(snapshot_.sourceHealth.status),
+            age ? tr("%1 ms").arg(age->count()) : QString{},
+            QString::number(snapshot_.discardedResponses),
+            position,
+            diagnostics,
+            charge.isEmpty() || charge == tr("Invalid") ? charge : charge + " %"};
+}
+
 void SessionModel::publish(const Snapshot& next)
 {
     Q_ASSERT(thread() == QThread::currentThread());
@@ -178,6 +195,9 @@ void SessionModel::publish(const Snapshot& next)
     // Keep ordinary sample revisions from waking its QML bindings.
     const auto nextNotice = noticeFor(next);
     const bool newNotice = nextNotice != notice_ || next.fault != snapshot_.fault;
+    const bool updateHealth = changed || newNotice || sourceChangedNow ||
+                              next.status.cursor.count() / 500 != cursorMs() / 500 ||
+                              next.discardedResponses != snapshot_.discardedResponses;
     notice_ = nextNotice;
     snapshot_ = next;
     if (newNotice) {
@@ -195,6 +215,8 @@ void SessionModel::publish(const Snapshot& next)
     if (changed) {
         emit phaseChanged();
     }
+    if (updateHealth)
+        emit healthChanged();
     emit snapshotChanged();
 }
 

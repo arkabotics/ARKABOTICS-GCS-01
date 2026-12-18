@@ -1,6 +1,7 @@
 #pragma once
 
 #include <gcs/contracts/Recording.h>
+#include <memory>
 
 namespace gcs
 {
@@ -11,8 +12,10 @@ public:
     [[nodiscard]] Result<Observation> readAt(Milliseconds cursor,
                                              const std::stop_token& stop = {}) override;
 
+    [[nodiscard]] Timeline timeline() const override;
+
 private:
     RecordingReader reader_;
-    RecordingRows rows_;
+    std::shared_ptr<const RecordingRows> rows_;
 };
 } // namespace gcs

@@ -2,6 +2,10 @@
 
 Start with the [Debug build](BUILD_GUIDE.md#configure-build-and-test). Use the same compiler, Qt kit and runtime environment that configured the tree. Run from the repository root.
 
+## Supporting workspaces
+
+If Map is empty, check the header source and clock, validity, coverage and the Trail switch. Use Logs → Telemetry to inspect a source row. An idle header is independent of media playback. Check the Device pause control and effective sampling mode for an unchanged host reading. Inputs requires the active window. A session-only event warning means persistence is unavailable. Check the SQLite plugin, writable local data location and free space. Preserve incompatible files for investigation. See [bounds and recovery](docs/WORKSPACES.md).
+
 ## Live View
 
 Check `build/media/bin/gcs --help` for `--video-file`. An idle telemetry screen on launch usually means the SDK-free preset is running. On the media build, start without video arguments to isolate the source using the local pattern. Compare it with the same file in the probe. Only a running camera receives a live camera label. The lower left shows the negotiated source rate. For delivery counts inspect the test output.
@@ -91,6 +95,8 @@ Run `build/media/bin/gcs_media_probe --capabilities` in the same runtime environ
 For `source-unavailable` inspect local volume, file identity, file permissions or the explicit V4L2 device. For `unsupported-format` confirm the codec, upright progressive SDR format, dimensions and frame rate using a trusted fixture. For `source-interrupted` compare the last accepted PTS with the source timeline and re-open only after retirement. An overdue release blocks replacement. Capture owner thread stacks without destroying native buffers. Use `GST_DEBUG=2` only during a controlled diagnosis. Native logs may contain paths, so sanitize them before sharing. No per-frame tracing is needed for the [short benchmark](docs/PERFORMANCE_BUDGET.md#m06-short-runs).
 
 ## Engineering traces
+
+For repeatable [local experiments](benchmarks/README.md), use the separate profile executable and the GStreamer stats and rusage summaries. Compare uninstrumented costs separately. If a run reports `saved` with `overdue`, preserve both flags. Correlate the writer queue, mux completion, validation read and library notification before attributing a delay to storage. Never bypass validation to clear the flag.
 
 Use [Engineering](docs/DIAGNOSTICS.md) first. Compare the nominal rate with inbox and estimated presentation rates, then inspect source state, preview replacements, frame age and missed hooks. Make two samples in Manual mode. Use the event tab to locate recording transitions. Export only from a controlled run. Protect external profiler output separately because it can identify files, system resources and object addresses.
 

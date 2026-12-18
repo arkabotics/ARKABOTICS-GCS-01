@@ -53,7 +53,7 @@ Error Session::pause(MonotonicTime now)
     return Error::None;
 }
 
-Error Session::seek(Milliseconds target, MonotonicTime now)
+Error Session::seek(Milliseconds target, MonotonicTime now, SeekMode mode)
 {
     const auto phase = snapshot_.status.phase;
     if (phase != Phase::Paused && phase != Phase::Playing && phase != Phase::Seeking &&
@@ -63,7 +63,9 @@ Error Session::seek(Milliseconds target, MonotonicTime now)
     if (target < 0ms || target > snapshot_.source->duration) {
         return Error::OutOfRange;
     }
-    beginSeek(target, phase == Phase::Playing || (phase == Phase::Seeking && resume_), now);
+    const bool resume = mode == SeekMode::PreservePlayback &&
+                        (phase == Phase::Playing || (phase == Phase::Seeking && resume_));
+    beginSeek(target, resume, now);
     return Error::None;
 }
 

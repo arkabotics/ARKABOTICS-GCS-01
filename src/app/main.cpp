@@ -2,8 +2,10 @@
 #ifdef GCS_LIVE_VIEW
 #include <gcs/LiveController.h>
 #endif
+#include <gcs/EventJournal.h>
 #include <gcs/SessionRunner.h>
 #include <gcs/SettingsController.h>
+#include <gcs/infrastructure/EventStore.h>
 #include <gcs/infrastructure/LocalRecording.h>
 #include <gcs/infrastructure/Preferences.h>
 #include <gcs/services/Recording.h>
@@ -104,6 +106,9 @@ int main(int argc, char* argv[])
     gcs::LiveController live(*video);
     liveModel = &live.model();
 #endif
+    gcs::EventJournal journal(smoke ? gcs::EventStore{}
+                                    : gcs::localEvents(QStandardPaths::writableLocation(
+                                          QStandardPaths::AppLocalDataLocation)));
     QQmlApplicationEngine engine;
     const auto finishClose = [&] {
         if (!closing || settings.saving() || runner.snapshot().status.phase != gcs::Phase::Idle)
@@ -112,8 +117,11 @@ int main(int argc, char* argv[])
         if (live.pending())
             return;
 #endif
-        app.exit(outcome);
+        journal.shutdown();
+        if (!journal.pending())
+            app.exit(outcome);
     };
+    QObject::connect(&journal, &gcs::EventJournal::settled, &app, finishClose);
     QObject::connect(&settings, &gcs::SettingsController::settled, &app, finishClose);
 #ifdef GCS_LIVE_VIEW
     QObject::connect(&live, &gcs::LiveController::settled, &app, finishClose);
@@ -122,9 +130,10 @@ int main(int argc, char* argv[])
         if (settings.effective().backend == gcs::Backend::Software) {
             QQuickWindow::setSceneGraphBackend(QStringLiteral("software"));
         }
-        auto* window =
-            gcs::loadMainWindow(engine, app.applicationName(), &runner.model(),
-                                gcs::PerformanceProfile::Balanced, &settings.model(), liveModel);
+        journal.observe(runner.model(), settings.model(), liveModel);
+        auto* window = gcs::loadMainWindow(engine, app.applicationName(), &runner.model(),
+                                           gcs::PerformanceProfile::Balanced, &settings.model(),
+                                           liveModel, &journal.model());
         if (!window) {
             app.exit(EXIT_FAILURE);
             return;

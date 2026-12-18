@@ -90,8 +90,10 @@ std::optional<library::Item> LibraryModel::find(const QString& token) const
 
 void LibraryModel::publication(const QString& error)
 {
-    if (error.isEmpty())
+    if (error.isEmpty()) {
         ++publications_;
+        emit published();
+    }
     indexWarning_ = error.isEmpty() ? QString{} : tr("File saved. Library indexing failed.");
     notify(error.isEmpty() ? QString{} : indexWarning_ + " " + error, !error.isEmpty());
 }

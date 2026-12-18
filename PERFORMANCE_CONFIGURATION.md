@@ -2,6 +2,8 @@
 
 **M05.2 · Implemented in the native shell.** Open **Setup → Performance & graphics**. The device pane shows the current renderer, resource readings and the reason for the recommendation. **Active** identifies the committed profile, including the preset chosen by Auto. Gold identifies the draft. Switching tabs or leaving Setup preserves the draft in memory. Closing the application drops unapplied edits.
 
+Device sampling also applies to [Health](docs/WORKSPACES.md). The window subscribes while Health or Setup is active. Pausing Health probes leaves Setup, Engineering and media capture intact. About reads static application and runtime information. The Health pause switch lasts for the current window. Trail visibility and event collection are independent controls. They do not change the stored graphics profile.
+
 ## Operator controls
 
 1. Choose a profile. To start from a preset, select it and change an option. The first edit copies that preset into Custom. Selecting Custom directly retrieves the last custom values, initially Balanced. Applying another preset keeps the custom values for later.

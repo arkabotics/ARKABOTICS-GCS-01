@@ -1,8 +1,12 @@
 # ARKABOTICS-GCS-01
 
-Native C++20 and Qt Quick touchscreen research application. The optional Linux build opens [Live View](docs/DESIGN_SYSTEM.md#live-view). The SDK-free build opens telemetry. Both work offline. Map, Health, Inputs and Logs are incomplete. There are no aircraft connections or control functions.
+Native C++20 and Qt Quick touchscreen research application. The optional Linux build opens [Live View](docs/DESIGN_SYSTEM.md#live-view). The SDK-free build opens telemetry. Both work offline. Map, Health, Inputs and Logs use local data. There are no aircraft connections or control functions.
 
-**Milestone 10 · [Multimedia engineering diagnostics](docs/DIAGNOSTICS.md).** With the [Qt and GStreamer prerequisites](BUILD_GUIDE.md#live-view) installed, run the following.
+**Milestone 12 · [Supporting workspaces](docs/WORKSPACES.md).** Use the ARKABOTICS menu in Live View or the lower navigation bar in the base build. Start simulation or open a telemetry CSV to review positions on a synthetic offline map. Inspect device and service health, local input, event history and Setup → About. See the [regression measurements](benchmarks/results/m12-linux/README.md).
+
+**Milestone 11 · [Multimedia performance measurements](benchmarks/results/m11-linux/README.md).** The [benchmark guide](benchmarks/README.md) covers the offline workloads, QML Profiler and GStreamer traces. Engineering now reuses timing and resource rows across readings. The long recording missed its publication deadline and camera and device tests remain open.
+
+To try [multimedia engineering diagnostics](docs/DIAGNOSTICS.md) with the [Qt and GStreamer prerequisites](BUILD_GUIDE.md#live-view) installed, run the following.
 
 ```sh
 cmake --preset media

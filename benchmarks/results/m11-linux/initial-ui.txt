@@ -1,0 +1,15 @@
+********* Start testing of LiveUiTest *********
+Config: Using QtTest library 6.8.2, Qt 6.8.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 14.2.0), debian 13
+PASS   : LiveUiTest::initTestCase()
+QINFO  : LiveUiTest::controlsAndNavigation() Live UI recording=0 samples=20 p95_us=8305 max_us=10830 elapsed_ms=1737 delivered=52
+QINFO  : LiveUiTest::controlsAndNavigation() Live UI recording=1 samples=20 p95_us=8653 max_us=10198 elapsed_ms=1735 delivered=52
+PASS   : LiveUiTest::controlsAndNavigation()
+PASS   : LiveUiTest::restartAndFileActions()
+QINFO  : LiveUiTest::diagnosticCost() monitor=0 seconds=1.250 core_pct=8.77 delivered=37 fps=29.59
+QINFO  : LiveUiTest::diagnosticCost() monitor=1 seconds=1.251 core_pct=9.57 delivered=37 fps=29.58
+QINFO  : LiveUiTest::diagnosticCost() monitor=1 seconds=1.251 core_pct=10.04 delivered=38 fps=30.37
+QINFO  : LiveUiTest::diagnosticCost() monitor=0 seconds=1.250 core_pct=7.72 delivered=37 fps=29.59
+PASS   : LiveUiTest::diagnosticCost()
+PASS   : LiveUiTest::cleanupTestCase()
+Totals: 5 passed, 0 failed, 0 skipped, 0 blacklisted, 13451ms
+********* Finished testing of LiveUiTest *********

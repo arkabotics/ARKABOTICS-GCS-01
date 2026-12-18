@@ -4,7 +4,7 @@ The SDK-free build starts with the [telemetry shell](docs/DESIGN_SYSTEM.md), det
 
 ## Toolchain
 
-| Requirement | Reason | Linux cloud kit used for M06–M10 |
+| Requirement | Reason | Linux cloud kit used for M06–M11 |
 | --- | --- | --- |
 | C++20 compiler and standard library | Standard C++ without language extensions | GCC 14.2.0 on Debian 13 x86-64 |
 | CMake ≥ 3.25 and CTest | Preset schema 6, header file sets, test inventory and JUnit output | 3.31.6 |
@@ -32,6 +32,14 @@ Use one input per launch. With no video option the paced GStreamer test pattern 
 Select an existing dedicated output folder with `--video-dir /absolute/path`. Otherwise the app uses Arkabotics under the Qt Movies location. It creates that folder on the first confirmed attempt. Review [volume and format limits](docs/RECORDING_ARCHITECTURE.md#implemented-path) before capturing. `--recording` still selects telemetry CSV. The probe remains separate. See [the Live View controls](docs/DESIGN_SYSTEM.md#live-view).
 
 The [Engineering workspace](docs/DIAGNOSTICS.md) is part of the same media executable. No extra runtime SDK is needed. The tests use a writable temporary directory. `GCS_QML_PROFILING` defaults to OFF. Use a separate local build for [developer traces](DEBUGGING_GUIDE.md#engineering-traces) and never ship a build with QML debugging enabled.
+
+## Workspace requirements
+
+The desktop build detects Qt SQL from the same Qt 6.8 kit. Deploy the SQLite driver under `sqldrivers` for event persistence. On Debian the runtime package is `libqt6sql6-sqlite`. No direct SQLite C dependency or network map provider is introduced. Without Qt SQL or the driver the supporting workspaces run with a session-only event list and a visible warning. The optional media library retains its existing Qt SQL requirement. The Qt-free core build remains independent of SQL and graphics. See [workspace examples](docs/WORKSPACES.md) and run `ctest --test-dir build/debug -R workspace.integration --output-on-failure`.
+
+## Optional performance tools
+
+With the Linux media preset and tests enabled, explicitly build the [benchmark targets](benchmarks/README.md). These targets stay outside the default build and installation. Only the dedicated profiler executable enables QML debugging by default. Keep the normal media build at `GCS_QML_PROFILING=OFF` for measurements.
 
 ## Base installation
 

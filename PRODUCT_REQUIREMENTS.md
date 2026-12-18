@@ -1,6 +1,8 @@
 # ARKABOTICS GCS-01 | Product requirements
 
-**Milestone 10 · Multimedia engineering diagnostics.** Live viewing is the primary workflow. An operator can see incoming video, start and stop a local recording without losing the picture, navigate by touch, and identify what was saved. An engineer can reproduce the workload offline and distinguish input loss, rendering delay, recorder pressure and unavailable diagnostics.
+**Milestone 12 · Supporting workspaces.** [Local review and monitoring](docs/WORKSPACES.md) support FR-06 through FR-10. Synthetic terrain is explicitly labeled. Local input is observational. Changing workspaces must preserve source identity, continuous recording and Stop access. User map imports, physical touch qualification, configurable display units and longer-term event archives remain open.
+
+**Multimedia engineering diagnostics.** Live viewing is the primary workflow. An operator can see incoming video, start and stop a local recording without losing the picture, navigate by touch, and identify what was saved. An engineer can reproduce the workload offline and distinguish input loss, rendering delay, recorder pressure and unavailable diagnostics.
 
 **Working baseline.** The [M03 session](docs/SESSION_DATA_FLOW.md) handles simulation and CSV telemetry replay. The [M04 shell](docs/DESIGN_SYSTEM.md) provides six destinations, themes and a partial View over a labeled static illustration. M05.1 added launch profiles and selective banner notifications. M05.2 adds [Setup → Performance & graphics](PERFORMANCE_CONFIGURATION.md), persistent preferences and measured device information. M06 demonstrates local file and synthetic live preview in an isolated [engineering probe](docs/MEDIA_FOUNDATION.md). M07 adds checked recording in this probe. M08 integrates the same engine with the optional Linux shell. M09 adds [local browsing and storage](docs/MEDIA_LIBRARY.md). The `--recording` CLI switch remains a CSV input.
 

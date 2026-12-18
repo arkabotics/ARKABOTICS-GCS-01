@@ -27,6 +27,13 @@ set(shell_qml
     LibraryTile.qml
     PlaybackSeek.qml
     IncompleteWorkspace.qml
+    WorkspaceTitle.qml
+    ReadingList.qml
+    HealthPage.qml
+    InputPage.qml
+    MapPage.qml
+    TrainingMap.qml
+    LogsPage.qml
     PerformancePage.qml
     ProfileList.qml
     DevicePanel.qml

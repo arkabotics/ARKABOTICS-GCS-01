@@ -1,0 +1,118 @@
+{
+  "frames": 120,
+  "avcSha256": "d9b00659d06587fb5b3e29f77f1d69bb76a060619a608d636e88dfe4eee996af",
+  "stages": {
+    "720-raw": [
+      {
+        "wallSeconds": 0.11598,
+        "cpuSeconds": 0.10761
+      },
+      {
+        "wallSeconds": 0.11423,
+        "cpuSeconds": 0.09945
+      },
+      {
+        "wallSeconds": 0.11427,
+        "cpuSeconds": 0.09836
+      }
+    ],
+    "720-i420": [
+      {
+        "wallSeconds": 0.41549,
+        "cpuSeconds": 0.38034
+      },
+      {
+        "wallSeconds": 0.36541,
+        "cpuSeconds": 0.35092
+      },
+      {
+        "wallSeconds": 0.31532,
+        "cpuSeconds": 0.31419
+      }
+    ],
+    "720-encoded": [
+      {
+        "wallSeconds": 1.83353,
+        "cpuSeconds": 2.34664
+      },
+      {
+        "wallSeconds": 1.47419,
+        "cpuSeconds": 1.89905
+      },
+      {
+        "wallSeconds": 1.88866,
+        "cpuSeconds": 2.16013
+      }
+    ],
+    "1080-raw": [
+      {
+        "wallSeconds": 0.21506,
+        "cpuSeconds": 0.19769
+      },
+      {
+        "wallSeconds": 0.26532,
+        "cpuSeconds": 0.21824
+      },
+      {
+        "wallSeconds": 0.21484,
+        "cpuSeconds": 0.18166
+      }
+    ],
+    "1080-i420": [
+      {
+        "wallSeconds": 0.91737,
+        "cpuSeconds": 0.87776
+      },
+      {
+        "wallSeconds": 0.97023,
+        "cpuSeconds": 0.94965
+      },
+      {
+        "wallSeconds": 0.81756,
+        "cpuSeconds": 0.81422
+      }
+    ],
+    "1080-encoded": [
+      {
+        "wallSeconds": 2.03955,
+        "cpuSeconds": 3.65796
+      },
+      {
+        "wallSeconds": 2.03117,
+        "cpuSeconds": 3.67795
+      },
+      {
+        "wallSeconds": 2.03945,
+        "cpuSeconds": 3.53116
+      }
+    ],
+    "1080-decode": [
+      {
+        "wallSeconds": 0.56618,
+        "cpuSeconds": 0.54841
+      },
+      {
+        "wallSeconds": 0.61596,
+        "cpuSeconds": 0.57855
+      },
+      {
+        "wallSeconds": 0.83317,
+        "cpuSeconds": 0.79054
+      }
+    ],
+    "1080-bgrx": [
+      {
+        "wallSeconds": 0.83769,
+        "cpuSeconds": 0.80578
+      },
+      {
+        "wallSeconds": 0.7178,
+        "cpuSeconds": 0.67001
+      },
+      {
+        "wallSeconds": 0.71717,
+        "cpuSeconds": 0.69438
+      }
+    ]
+  }
+}

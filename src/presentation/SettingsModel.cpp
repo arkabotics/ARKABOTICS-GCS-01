@@ -1,3 +1,4 @@
+#include <QtCore/QSysInfo>
 #include <gcs/presentation/SettingsModel.h>
 
 #include <utility>
@@ -61,6 +62,13 @@ QString support(Support status)
     Q_UNREACHABLE();
 }
 } // namespace
+
+QStringList SettingsModel::systemInfo() const
+{
+    return {QStringLiteral(GCS_VERSION), QString::fromLatin1(qVersion()),
+            QSysInfo::kernelType() + " " + QSysInfo::kernelVersion(),
+            QSysInfo::currentCpuArchitecture(), QSysInfo::buildAbi()};
+}
 
 QString SettingsModel::activeName() const
 {

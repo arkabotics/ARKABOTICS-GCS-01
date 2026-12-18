@@ -25,6 +25,15 @@ SessionRunner::SessionRunner(SimulationFactory makeSimulation)
                         tr("Playback unavailable. Check the session state."));
                 }
             });
+    connect(&model_, &SessionModel::reviewRequested, this, [this](qint64 timeMs) {
+        const Milliseconds target{timeMs};
+        // Review is one seek. Avoid publishing a transient pause at the old cursor.
+        const bool replacing = snapshot().status.phase == Phase::Seeking;
+        if (session_.seek(target, Clock::now(), Session::SeekMode::ReviewPaused) != Error::None)
+            emit model_.actionRejected(tr("Position unavailable in this session"));
+        else if (!replacing)
+            pump();
+    });
     timer_.setInterval(50);
     timer_.setTimerType(Qt::PreciseTimer);
     connect(&timer_, &QTimer::timeout, this, &SessionRunner::pump);
@@ -92,17 +101,22 @@ void SessionRunner::pump()
 {
     if (const auto request = session_.poll(Clock::now())) {
         // Never capture this or any Qt object. Late delivery only targets the watcher.
-        watcher_.setFuture(QtConcurrent::run([ticket = *request, source = std::move(source_),
-                                              stop = cancellation_.get_token()]() mutable {
-            Result<Observation> result = Failure{Error::SourceFailure};
-            try {
-                result = source->readAt(ticket.cursor, stop);
-            } catch (...) {
-                // Convert provider exceptions to a terminal, observable failure.
-                return Completion{ticket, std::move(source), Failure{Error::SourceFailure}};
-            }
-            return Completion{ticket, std::move(source), result};
-        }));
+        const bool opening = snapshot().status.phase == Phase::Loading;
+        watcher_.setFuture(
+            QtConcurrent::run([opening, ticket = *request, source = std::move(source_),
+                               stop = cancellation_.get_token()]() mutable {
+                Result<Observation> result = Failure{Error::SourceFailure};
+                Timeline timeline;
+                try {
+                    result = source->readAt(ticket.cursor, stop);
+                    if (opening && std::holds_alternative<Observation>(result))
+                        timeline = source->timeline();
+                } catch (...) {
+                    // Convert provider exceptions to a terminal, observable failure.
+                    return Completion{ticket, std::move(source), Failure{Error::SourceFailure}};
+                }
+                return Completion{ticket, std::move(source), result, std::move(timeline)};
+            }));
     }
     update();
 }
@@ -112,6 +126,8 @@ void SessionRunner::finished()
     auto reply = watcher_.future().takeResult();
     source_ = std::move(reply.source);
     session_.complete(reply.request, reply.result, Clock::now());
+    if (reply.timeline.at && snapshot().status.phase == Phase::Paused)
+        model_.setTimeline(std::move(reply.timeline));
     if (autoplay_ && session_.snapshot().status.phase == Phase::Paused) {
         autoplay_ = false;
         const auto result = play();
@@ -132,6 +148,7 @@ void SessionRunner::update()
 {
     const auto phase = snapshot().status.phase;
     if (phase == Phase::Failed || phase == Phase::Idle) {
+        model_.setTimeline({});
         source_.reset();
         autoplay_ = false;
         cancellation_.request_stop();

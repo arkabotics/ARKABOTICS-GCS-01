@@ -61,7 +61,7 @@ jobs:
           expected = {"bootstrap.unit", "shell.quick", "app.smoke", "profile.cli", "sources.unit",
                       "session.unit", "session.integration", "simulation.smoke",
                       "recording.smoke", "recording.corrupt", "shell.integration", "shell.scaled",
-                      "media.lifecycle", "performance.unit", "settings.integration", "settings.scaled"}
+                      "media.lifecycle", "performance.unit", "settings.integration", "settings.scaled", "workspace.integration"}
           missing = expected - passed
           if missing:
               raise SystemExit(f"Missing or skipped tests: {sorted(missing)}")
@@ -71,7 +71,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y clang-format-19 clang-tidy-19
-          find src tests -type f \( -name '*.h' -o -name '*.cpp' \) -print0 |
+          find src tests benchmarks -type f \( -name '*.h' -o -name '*.cpp' \) -print0 |
             xargs -0 clang-format-19 --dry-run --Werror
           clang-tidy-19 -p build/debug src/*/*.cpp tests/*.cpp src/domain/media/*.cpp src/application/media/*.cpp tests/multimedia/LifecycleTest.cpp
           cmake --build --preset debug --target check-qml
@@ -84,8 +84,10 @@ jobs:
           cmake -S . -B build/media -G Ninja -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DGCS_MEDIA_GSTREAMER=ON
           cmake --build build/media --parallel 3 --target gcs_media_probe video_test video_lifecycle_test video_frame_test recording_test library_test live_ui_test diagnostics_test gcs
+          cmake --build build/media --parallel 3 --target gcs_bench_ui gcs_bench_copy gcs_bench_profile
+          python3 -B benchmarks/scripts/test_benchmarks.py
           ctest --test-dir build/media -R '^media[.]' --no-tests=error --output-on-failure
-          find src/services/diagnostics src/services/multimedia src/services/media_library src/app/media src/app/live -name '*.cpp' -print0 |
+          find benchmarks src/services/diagnostics src/services/multimedia src/services/media_library src/app/media src/app/live -name '*.cpp' -print0 |
             xargs -0 clang-tidy-19 -p build/media tests/multimedia/DiagnosticsTest.cpp tests/multimedia/VideoTest.cpp tests/multimedia/FrameTest.cpp tests/multimedia/RecordingTest.cpp tests/multimedia/LiveUiTest.cpp tests/multimedia/LibraryTest.cpp
 
       - name: Stage executable

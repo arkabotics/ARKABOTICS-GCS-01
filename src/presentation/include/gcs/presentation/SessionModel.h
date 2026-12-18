@@ -26,6 +26,7 @@ class SessionModel : public QObject
     Q_PROPERTY(QString heading READ heading NOTIFY readingsChanged FINAL)
     Q_PROPERTY(QString battery READ battery NOTIFY readingsChanged FINAL)
     Q_PROPERTY(QString errorText READ errorText NOTIFY snapshotChanged FINAL)
+    Q_PROPERTY(QStringList health READ health NOTIFY healthChanged FINAL)
     Q_PROPERTY(QString phase READ phase NOTIFY phaseChanged FINAL)
     Q_PROPERTY(qint64 cursorMs READ cursorMs NOTIFY snapshotChanged FINAL)
     Q_PROPERTY(bool stale READ stale NOTIFY snapshotChanged FINAL)
@@ -34,6 +35,7 @@ class SessionModel : public QObject
 
 public:
     [[nodiscard]] QString errorText() const;
+    [[nodiscard]] QStringList health() const;
     [[nodiscard]] QString phase() const;
     [[nodiscard]] qint64 cursorMs() const
     {
@@ -56,9 +58,22 @@ public:
     [[nodiscard]] QString battery() const;
 
     void publish(const Snapshot& next);
+    void setTimeline(Timeline timeline)
+    {
+        timeline_ = std::move(timeline);
+    }
+    [[nodiscard]] const Timeline& timeline() const
+    {
+        return timeline_;
+    }
+    [[nodiscard]] const Snapshot& snapshot() const
+    {
+        return snapshot_;
+    }
 
 signals:
     void playbackRequested();
+    void reviewRequested(qint64 timeMs);
     void stopRequested();
     void actionRejected(const QString& reason);
 
@@ -67,6 +82,7 @@ signals:
     void noticeChanged();
     void elapsedChanged();
     void phaseChanged();
+    void healthChanged();
     void snapshotChanged();
 
 private:
@@ -75,6 +91,7 @@ private:
 
     Notice notice_ = Notice::None;
     Snapshot snapshot_;
+    Timeline timeline_;
 };
 
 } // namespace gcs

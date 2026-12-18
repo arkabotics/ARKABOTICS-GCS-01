@@ -81,14 +81,14 @@ Item {
                         id: tabs
                         anchors.fill: parent
                         Repeater {
-                            model: [qsTr("Profile"), qsTr("Rendering"), qsTr("Resources")]
+                            model: [qsTr("Profile"), qsTr("Rendering"), qsTr("Resources"), qsTr("About")]
                             delegate: AbstractButton {
                                 id: button
                                 required property int index
                                 required property string modelData
                                 objectName: "settingsTab" + index
                                 readonly property bool selected: page.tab === index
-                                width: tabs.width / 3
+                                width: tabs.width / 4
                                 height: tabs.height
                                 text: modelData
                                 Accessible.role: Accessible.PageTab
@@ -127,7 +127,17 @@ Item {
                     Layout.fillHeight: true
                     Layout.preferredHeight: 1
                     Layout.minimumHeight: 1
-                    sourceComponent: page.tab === 0 ? profiles : options
+                    sourceComponent: page.tab === 0 ? profiles : page.tab === 3 ? about : options
+                }
+                Component {
+                    id: about
+                    ReadingList {
+                        objectName: "aboutPanel"
+                        theme: page.theme
+                        heading: qsTr("ARKABOTICS GCS-01")
+                        labels: [qsTr("Application version"), qsTr("Qt runtime"), qsTr("Kernel"), qsTr("CPU architecture"), qsTr("Qt build ABI")]
+                        values: page.settings.systemInfo
+                    }
                 }
                 Component {
                     id: profiles

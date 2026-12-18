@@ -12,6 +12,8 @@ public:
     [[nodiscard]] Result<Observation> readAt(Milliseconds cursor,
                                              const std::stop_token& stop = {}) override;
 
+    [[nodiscard]] Timeline timeline() const override;
+
 private:
     Scenario scenario_;
     std::uint32_t seed_;

@@ -12,10 +12,10 @@ import tempfile
 import time
 
 
-def fixture(path, size, codec, seconds):
+def fixture(path, size, codec, seconds, rate=30):
     subprocess.run(
         ["ffmpeg", "-nostdin", "-v", "error", "-f", "lavfi",
-         "-i", f"testsrc2=size={size}:rate=30:duration={seconds}",
+         "-i", f"testsrc2=size={size}:rate={rate}:duration={seconds}",
          "-an", "-threads", "2", *codec, str(path)],
         check=True, timeout=300,
     )

@@ -81,6 +81,7 @@ public:
     }
     void timeline(qint64 duration, qint64 position);
 signals:
+    void published();
     void browseRequested(QString search, int order, int page, bool refresh, bool release);
     void hidden();
     void playRequested(QString key);

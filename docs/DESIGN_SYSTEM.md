@@ -17,7 +17,7 @@
 
 - **Telemetry** (View in the SDK-free build) presents altitude above mean sea level, speed, heading and battery. Select **Start simulation** for the normal M03 data source. Pause or resume with the header button. Play after the end restarts the timeline. Select the ellipsis for the source, version, scenario and seed when applicable, or to stop. Stopping clears the readings.
 - **Setup → Performance & graphics** is a working, lazy-loaded section. Compare the active and recommended profiles, stage profile and option changes, then apply or discard them. The editor survives navigation even when the page is released. Device and option lists scroll independently on smaller screens. Other Settings sections are pending.
-- **Map, Health, Inputs and Logs** are navigable and marked “Workspace incomplete”. They correspond to the planned offline map, system health, local input and history workspaces. Each includes a return action. The shared header remains usable.
+- **[Map, Health, Inputs and Logs](WORKSPACES.md)** load on demand and share the shell header, touch controls, workspace titles and typography. The application keeps recording feedback above the header. In test hosts without a settings model, Setup explains the missing dependency.
 - **Expand** hides the bottom bar until the same control restores it. Source, state and errors stay visible. The sun or moon switches between day and night immediately. The choice lasts for this window only.
 - **Static preview** labels an illustration. This page is separate from the video surface. Only the instrument values come from the selected data source. To play a trusted CSV, use the [command line](../BUILD_GUIDE.md#launch-and-stage). Interactive file selection and seeking are deferred.
 

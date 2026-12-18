@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "fixtures": [
+    {"name": "vp8.webm", "width": 1280, "height": 720, "rate": 30},
+    {"name": "avc.mp4", "width": 1920, "height": 1080, "rate": 30},
+    {"name": "fast.mp4", "width": 1280, "height": 720, "rate": 60}
+  ],
+  "fixtureSeconds": 10,
+  "passes": 3,
+  "extended": {"seconds": 300, "recordSeconds": 120, "sampleSeconds": 1},
+  "camera": {"seconds": 15},
+  "shell": {"seconds": 8, "libraryClips": 12, "order": ["off", "on", "on", "off", "engineering", "capture", "navigation", "library", "navigation", "capture", "library", "engineering"]}
+}

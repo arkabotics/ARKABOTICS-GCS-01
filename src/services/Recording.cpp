@@ -13,7 +13,7 @@ Result<Observation> Recording::readAt(Milliseconds cursor, const std::stop_token
     if (stop.stop_requested()) {
         return Failure{Error::Cancelled};
     }
-    if (rows_.empty()) {
+    if (!rows_) {
         if (!reader_) {
             return Failure{Error::SourceFailure};
         }
@@ -37,16 +37,23 @@ Result<Observation> Recording::readAt(Milliseconds cursor, const std::stop_token
                 return Failure{Error::InvalidResponse};
             }
         }
-        rows_ = std::move(candidate);
+        rows_ = std::make_shared<const RecordingRows>(std::move(candidate));
         reader_ = {};
     }
-    const auto duration = rows_.back().time;
+    const auto duration = rows_->back().time;
     if (cursor < Milliseconds::zero() || cursor > duration) {
         return Failure{Error::OutOfRange};
     }
-    const auto next = std::ranges::upper_bound(rows_, cursor, {}, &FlightState::time);
+    const auto next = std::ranges::upper_bound(*rows_, cursor, {}, &FlightState::time);
     return Observation{
         {SourceKind::Recording, duration, 1, std::nullopt}, *std::prev(next), std::nullopt};
+}
+
+Timeline Recording::timeline() const
+{
+    if (!rows_)
+        return {};
+    return {rows_->size(), [rows = rows_](std::size_t index) { return rows->at(index); }};
 }
 
 } // namespace gcs

@@ -50,7 +50,7 @@ if(GCS_CORE_ONLY)
     return()
 endif()
 
-find_package(Qt6 6.8 REQUIRED COMPONENTS Quick Concurrent)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Quick Concurrent OPTIONAL_COMPONENTS Sql)
 qt_standard_project_setup(REQUIRES 6.8)
 set(QT_QML_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/qml")
 
@@ -71,6 +71,9 @@ endif()
 if(BUILD_TESTING)
     find_package(Qt6 6.8 REQUIRED COMPONENTS Test QuickTest)
     add_subdirectory(tests)
+    if(GCS_MEDIA_GSTREAMER AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
+        add_subdirectory(benchmarks EXCLUDE_FROM_ALL)
+    endif()
 endif()
 
 check_project_links(gcs_files gcs_contracts gcs_options)

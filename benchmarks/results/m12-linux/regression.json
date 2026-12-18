@@ -1,0 +1,196 @@
+{
+  "debug": {
+    "tests": {
+      "bootstrap.unit": {
+        "seconds": 0.433118,
+        "status": "run"
+      },
+      "shell.quick": {
+        "seconds": 1.83468,
+        "status": "run"
+      },
+      "app.smoke": {
+        "seconds": 0.178139,
+        "status": "run"
+      },
+      "profile.cli": {
+        "seconds": 1.07055,
+        "status": "run"
+      },
+      "sources.unit": {
+        "seconds": 0.371687,
+        "status": "run"
+      },
+      "session.unit": {
+        "seconds": 0.0230769,
+        "status": "run"
+      },
+      "session.integration": {
+        "seconds": 0.378234,
+        "status": "run"
+      },
+      "simulation.smoke": {
+        "seconds": 0.176848,
+        "status": "run"
+      },
+      "recording.smoke": {
+        "seconds": 0.16211,
+        "status": "run"
+      },
+      "recording.corrupt": {
+        "seconds": 0.199433,
+        "status": "run"
+      },
+      "shell.integration": {
+        "seconds": 0.662897,
+        "status": "run"
+      },
+      "shell.scaled": {
+        "seconds": 1.58625,
+        "status": "run"
+      },
+      "performance.unit": {
+        "seconds": 1.20321,
+        "status": "run"
+      },
+      "settings.integration": {
+        "seconds": 0.952898,
+        "status": "run"
+      },
+      "settings.scaled": {
+        "seconds": 0.737576,
+        "status": "run"
+      },
+      "media.lifecycle": {
+        "seconds": 0.00888984,
+        "status": "run"
+      },
+      "workspace.integration": {
+        "seconds": 0.491677,
+        "status": "run"
+      }
+    },
+    "failures": 0,
+    "skipped": 0,
+    "disabled": 0
+  },
+  "media": {
+    "tests": {
+      "bootstrap.unit": {
+        "seconds": 0.390676,
+        "status": "run"
+      },
+      "shell.quick": {
+        "seconds": 1.46896,
+        "status": "run"
+      },
+      "app.smoke": {
+        "seconds": 0.187362,
+        "status": "run"
+      },
+      "profile.cli": {
+        "seconds": 1.06925,
+        "status": "run"
+      },
+      "sources.unit": {
+        "seconds": 0.0347692,
+        "status": "run"
+      },
+      "session.unit": {
+        "seconds": 0.00666858,
+        "status": "run"
+      },
+      "session.integration": {
+        "seconds": 0.327951,
+        "status": "run"
+      },
+      "simulation.smoke": {
+        "seconds": 0.436538,
+        "status": "run"
+      },
+      "recording.smoke": {
+        "seconds": 0.243902,
+        "status": "run"
+      },
+      "recording.corrupt": {
+        "seconds": 0.175073,
+        "status": "run"
+      },
+      "shell.integration": {
+        "seconds": 0.720903,
+        "status": "run"
+      },
+      "shell.scaled": {
+        "seconds": 2.24962,
+        "status": "run"
+      },
+      "performance.unit": {
+        "seconds": 1.62411,
+        "status": "run"
+      },
+      "settings.integration": {
+        "seconds": 1.13626,
+        "status": "run"
+      },
+      "settings.scaled": {
+        "seconds": 1.1226,
+        "status": "run"
+      },
+      "media.lifecycle": {
+        "seconds": 0.00939578,
+        "status": "run"
+      },
+      "workspace.integration": {
+        "seconds": 0.542503,
+        "status": "run"
+      },
+      "media.diagnostics": {
+        "seconds": 0.0173066,
+        "status": "run"
+      },
+      "media.webm.fixture": {
+        "seconds": 0.129174,
+        "status": "run"
+      },
+      "media.mp4.fixture": {
+        "seconds": 0.270496,
+        "status": "run"
+      },
+      "media.integration": {
+        "seconds": 4.81055,
+        "status": "run"
+      },
+      "media.library": {
+        "seconds": 1.68803,
+        "status": "run"
+      },
+      "media.live_ui": {
+        "seconds": 17.3288,
+        "status": "run"
+      },
+      "media.live_ui_scaled": {
+        "seconds": 18.5738,
+        "status": "run"
+      },
+      "media.recording": {
+        "seconds": 6.00268,
+        "status": "run"
+      },
+      "media.live": {
+        "seconds": 0.649946,
+        "status": "run"
+      },
+      "media.inventory": {
+        "seconds": 0.0695731,
+        "status": "run"
+      },
+      "media.frame": {
+        "seconds": 0.021226,
+        "status": "run"
+      }
+    },
+    "failures": 0,
+    "skipped": 0,
+    "disabled": 0
+  }
+}

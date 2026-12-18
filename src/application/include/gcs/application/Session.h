@@ -25,7 +25,9 @@ public:
     [[nodiscard]] Error open(MonotonicTime now);
     [[nodiscard]] Error play(MonotonicTime now);
     [[nodiscard]] Error pause(MonotonicTime now);
-    [[nodiscard]] Error seek(Milliseconds target, MonotonicTime now);
+    enum class SeekMode : std::uint8_t { PreservePlayback, ReviewPaused };
+    [[nodiscard]] Error seek(Milliseconds target, MonotonicTime now,
+                             SeekMode mode = SeekMode::PreservePlayback);
     void stop();
 
     [[nodiscard]] std::optional<Request> poll(MonotonicTime now);

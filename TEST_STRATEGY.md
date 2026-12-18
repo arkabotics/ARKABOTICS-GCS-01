@@ -1,6 +1,16 @@
 # Verification strategy
 
-**M10 · Engineering and regression checks.** Run the sixteen base checks and eleven additional checks in the optional Linux build with the [build guide](BUILD_GUIDE.md). The [product requirements](PRODUCT_REQUIREMENTS.md) and [architecture](ARCHITECTURE.md) define the full acceptance plan.
+**M12 · Workspace and regression checks.** Run the seventeen base checks and eleven additional checks in the optional Linux build with the [build guide](BUILD_GUIDE.md). The [product requirements](PRODUCT_REQUIREMENTS.md) and [architecture](ARCHITECTURE.md) define the full acceptance plan.
+
+## Supporting workspaces
+
+`workspace.integration` checks projection, bounds and gaps, reverse seeks, page selection, local pointer and keyboard cleanup, touch, journal filtering, rollover, restart, unavailable storage and real QML navigation. `shell.quick` and `shell.scaled` exercise page activation by mouse and simulated touch. `settings.integration` covers About. The two live UI tests visit all supporting pages while recording, check continued delivery and persistent Stop access, return to the original surface and play the verified file. Use the [M12 benchmark](benchmarks/results/m12-linux/README.md) for resource comparisons.
+
+## Performance checks
+
+Use the [Linux benchmark protocol](benchmarks/README.md) independently of CTest. Run `python3 benchmarks/scripts/test_benchmarks.py` to check failure retention, resource bounds, trace attribution, units and evidence requirements. Keep the real device, synthetic pattern and file columns separate. Compare the same profile and renderer in alternating order, without compilers, tracers or other tests competing with an uninstrumented run. Retain per-trial evidence and investigate every overdue finalization even when decoding succeeds.
+
+In `media.live_ui` and its scaled variant, check that Engineering preserves timing and resource objects while readings change, refreshes arrival rate, replaces the right fields on tab changes and clears the prior rate on a new run. Verify the steady-state creation count separately with QML Profiler. Compare identical sample counts and keep the trace warm-up cut fixed.
 
 ## Local video checks
 
@@ -75,7 +85,7 @@ CI checks the JUnit inventory for all sixteen base names. The two M04 shell entr
 
 | CTest entry | Scope | Required outcome |
 | --- | --- | --- |
-| `shell.quick` | Qt Quick Test using the embedded module at default scale | Exercise six destinations with mouse and synthesized touch. Verify the incomplete state, return button, minimum 48 × 48 targets, instrument bounds, expansion, theme, press and disabled states and modal close. Preserve title and lifecycle checks. |
+| `shell.quick` | Qt Quick Test using the embedded module at default scale | Exercise six destinations with mouse and synthesized touch. Verify the active Loader, settings fallback, return button, minimum 48 × 48 targets, instrument bounds, expansion, theme, press and disabled states and modal close. Preserve title and lifecycle checks. |
 | `shell.scaled` | Repeat the same suite with `QT_SCALE_FACTOR=1.5` | Logical test windows of 960 × 540, 1280 × 720 and 1920 × 1080 keep all primary actions reachable. The middle size exercises the layout for 1920 × 1080 physical pixels at 150% with a baseline device ratio of one. |
 | `shell.integration` | Real engine, worker, session model, default simulation factory interface and native pointer clicks | Start, navigate while playing, return to the same source, pause, resize, change theme, resume and stop. Exercise interrupted playback, visible recovery, zero, invalid and stale readings, heading wrap and error line numbering. |
 
@@ -104,11 +114,11 @@ Test IDs identify planned verification groups. The final column is the first mil
 | Group | Requirement | Evidence and discriminating cases | Gate |
 | --- | --- | --- | --- |
 | T01 | FR-01 | Qt Quick workspace traversal by touch and mouse at all display profiles. Switching while playing preserves one source and current state. Failed media never blocks navigation. | M13 |
-| T02 | FR-02 | Compare every simulated index for identical seed and version, including after skipped ticks and replay. Verify pause across five seconds of fake elapsed time, end and stop. | M11 |
-| T03 | FR-03 | Golden values, units and source tags in Overview. Compare zero, missing and stale fields including a visible unavailable video surface and a valid clip. | M11 |
-| T04 | FR-04 | Import valid and rejected files, seek boundaries, single-row end, repeat, cancel mid-read, reverse result order and stop while seeking. No partial publication. | M11 |
-| T05 | FR-05 | Exercise a real marked clip and fake delayed backend. Check signed offsets, end before telemetry, unsupported codec, failed seek, old sink callback and reattachment after navigation. | M11 |
-| T06 | FR-06 | Generated raster with corner and center markers, pan/zoom/recenter, missing coverage, track gaps, backwards seek and eviction. Compare with independent pixel coordinates. | M12 |
+| T02 | FR-02 | Compare every simulated index for identical seed and version, including after skipped ticks and replay. Verify pause across five seconds of fake elapsed time, end and stop. | Paired review |
+| T03 | FR-03 | Golden values, units and source tags in Overview. Compare zero, missing and stale fields including a visible unavailable video surface and a valid clip. | Paired review |
+| T04 | FR-04 | Import valid and rejected files, seek boundaries, single-row end, repeat, cancel mid-read, reverse result order and stop while seeking. No partial publication. | Paired review |
+| T05 | FR-05 | Exercise a real marked clip and fake delayed backend. Check signed offsets, end before telemetry, unsupported codec, failed seek, old sink callback and reattachment after navigation. | Paired review |
+| T06 | FR-06 | Synthetic training sheet with corner and center markers, pan/zoom/recenter, missing coverage, track gaps, backwards seek and eviction. Compare with independent pixel coordinates. | M12 |
 | T07 | FR-07 | Inject unavailable CPU readings, source silence, sample gaps, queue pressure and subsequent recovery. Check labels, ages and loss counters independently. | M13 |
 | T08 | FR-08 | Synthetic local events plus physical touchscreen check. Exercise simultaneous press and motion, release, focus loss and device removal. Assert no saved keystrokes or output path. | M13 |
 | T09 | FR-09 | Query 201 rows, duplicate event timestamps, filtering, old-session selection, concurrent insertion, retention rollover, missing storage, restart and integrity check. | M12 |

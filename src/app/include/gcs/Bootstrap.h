@@ -17,6 +17,7 @@ class SessionModel;
 
 class SettingsModel;
 class LiveModel;
+class EventModel;
 
 [[nodiscard]] std::optional<PerformanceProfile> parseProfile(QStringView name);
 
@@ -24,6 +25,7 @@ class LiveModel;
 [[nodiscard]] QQuickWindow*
 loadMainWindow(QQmlApplicationEngine& engine, const QString& name, SessionModel* session = nullptr,
                PerformanceProfile profile = PerformanceProfile::Balanced,
-               SettingsModel* settings = nullptr, LiveModel* live = nullptr);
+               SettingsModel* settings = nullptr, LiveModel* live = nullptr,
+               EventModel* events = nullptr);
 
 } // namespace gcs

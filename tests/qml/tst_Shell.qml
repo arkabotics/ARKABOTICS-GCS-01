@@ -67,9 +67,18 @@ TestCase {
             compare(tab.text, pages[i]);
             mouseClick(tab);
             compare(window.workspace, i);
-            verify(tab.active && incomplete.visible && !overview.visible);
-            compare(incomplete.heading, pages[i]);
-            verify(incomplete.description.length > 0);
+            verify(tab.active && !overview.visible);
+            const loader = findChild(window, "workspaceLoader");
+            compare(loader.active, i < 5);
+            compare(incomplete.visible, i === 5);
+            if (i < 5) {
+                compare(loader.item.objectName, ["", "mapPage", "healthPage", "inputPage", "logsPage"][i]);
+                verify(loader.item.visible);
+                verify(loader.item.width <= window.width);
+            } else {
+                compare(incomplete.heading, pages[i]);
+                verify(incomplete.description.length > 0);
+            }
         }
         mouseClick(target(window, "backToView"));
         compare(window.workspace, 0);

@@ -1,5 +1,6 @@
 #include <gcs/Bootstrap.h>
 #include <gcs/application/PerformancePolicy.h>
+#include <gcs/presentation/EventModel.h>
 #include <gcs/presentation/LiveModel.h>
 #include <gcs/presentation/SessionModel.h>
 #include <gcs/presentation/SettingsModel.h>
@@ -17,7 +18,7 @@ std::optional<PerformanceProfile> parseProfile(QStringView name)
 
 QQuickWindow* loadMainWindow(QQmlApplicationEngine& engine, const QString& name,
                              SessionModel* session, PerformanceProfile profile,
-                             SettingsModel* settings, LiveModel* live)
+                             SettingsModel* settings, LiveModel* live, EventModel* events)
 {
     if (!engine.rootObjects().isEmpty()) {
         qCritical("Cannot load the shell into an engine with existing roots");
@@ -27,6 +28,10 @@ QQuickWindow* loadMainWindow(QQmlApplicationEngine& engine, const QString& name,
     const auto initial = configuration({profile, {}}, {});
     QVariantMap properties{{QStringLiteral("applicationName"), name},
                            {QStringLiteral("animationsEnabled"), initial.animations}};
+    if (events) {
+        QQmlEngine::setObjectOwnership(events, QQmlEngine::CppOwnership);
+        properties.insert(QStringLiteral("journal"), QVariant::fromValue(events));
+    }
     if (live) {
         QQmlEngine::setObjectOwnership(live, QQmlEngine::CppOwnership);
         properties.insert(QStringLiteral("live"), QVariant::fromValue(live));

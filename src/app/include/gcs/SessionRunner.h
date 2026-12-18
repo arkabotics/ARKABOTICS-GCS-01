@@ -41,6 +41,7 @@ private:
         Request request;
         std::unique_ptr<Source> source;
         Result<Observation> result;
+        Timeline timeline{};
     };
 
     void pump();

@@ -1,5 +1,7 @@
 # Multimedia engineering diagnostics
 
+The [M11 measurements](../benchmarks/results/m11-linux/README.md) compare the cost of observation and rendering separately. The table repeats fixed row counts and binds each row to the current reading by index. This keeps existing cells alive across samples. Changing sections or resetting a run can change the counts. The monitor still owns the data and sampling policy.
+
 ## Collect a run
 
 Use the optional Linux [media build](../BUILD_GUIDE.md#live-view). Open **Live View → ARKABOTICS → Engineering**. The first visit starts collection. The picture and record controls use the existing live session, including the transcode confirmation and Stop action. The test pattern is generated locally. Its counters describe this application processing that workload.

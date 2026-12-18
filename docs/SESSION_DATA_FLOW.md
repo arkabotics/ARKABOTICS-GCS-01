@@ -2,6 +2,10 @@
 
 The [M04 shell](DESIGN_SYSTEM.md) binds to the M03 session through an injected C++ model. Start simulation requests a new default source from the composition root. Start without options to remain idle. A scenario or recording explicitly selected on the command line starts at zero and plays at 1×. The [build guide](../BUILD_GUIDE.md) includes example launches.
 
+## M12 indexed review
+
+The opening worker may return a `Timeline` of pure indexed reads. The CSV implementation shares immutable validated rows. The simulation captures scenario and seed. No source pointer crosses into QML. SessionRunner clears the handle at failure or retirement. Map and Logs create short-lived HistoryModel projections. Only telemetry rows from the current session can request a review seek. Event history has no seek capability. See the [workspace limits](WORKSPACES.md).
+
 ## Boundaries
 
 | Target | Owns | Direct dependencies of interest |
@@ -37,7 +41,7 @@ flowchart TB
 1. The composition root creates the GUI application, then the session runner and its model, then the QML engine. The engine borrows the C++ model. The engine owns the window. A page has no source lifetime responsibilities.
 2. Open is legal only in Idle. It moves the new source to a worker and enters Loading. The first successful observation enters Paused. CLI autoplay then calls play. A single-row timeline ends immediately on play. Errors enter Failed with no visible observation.
 3. A 50 ms precise GUI timer schedules work while loading, playing or seeking. It is a scheduling hint. Session time comes from elapsed monotonic time since the most recent play anchor. Ticks while a job is busy have no backlog. The next request uses the current time. No advancing timer runs while paused or ended.
-4. Pause freezes the exact requested cursor and resolves it through the seek path. Seek clears the previous observation, increments the generation and preserves the intended playback state. Repeated seeks replace the target. The next available worker reads only the newest target. End holds the final sample. Play from Ended requests zero and resumes.
+4. Pause freezes the exact requested cursor and resolves it through the seek path. Seek clears the previous observation and increments the generation. Ordinary seeks preserve playback intent. Map and Logs use `ReviewPaused` to inspect a position in a single seek. Repeated seeks replace the target. The next available worker reads only the newest target. End holds the final sample. Play from Ended requests zero and resumes.
 5. The completion callback runs on the GUI thread. It returns source ownership, checks identity, rejects future observations and publishes a coherent copy. The model ignores duplicate or older revisions. Normal sampling targets 20 Hz. State changes and explicit user commands can notify immediately.
 6. Stop requests cooperative cancellation, invalidates pending data and remains in Stopping until an outstanding job acknowledges completion. Repeated stop is safe. After release a new session can open. Closing the last window keeps the event loop active until Idle. The fallback destructor requests cancellation. Jobs own their input and capture no UI objects.
 

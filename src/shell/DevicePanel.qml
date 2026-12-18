@@ -6,6 +6,7 @@ import Arkabotics.Presentation
 Rectangle {
     id: panel
     required property Theme theme
+    property bool sampling: true
     required property SettingsModel settings
     color: theme.recessed
     radius: theme.radius
@@ -40,7 +41,7 @@ Rectangle {
                         path: panel.theme.icons.chip
                     }
                     Text {
-                        text: qsTr("Device")
+                        text: panel.sampling ? qsTr("Device") : qsTr("Device · Paused")
                         font.pixelSize: panel.theme.title
                         font.family: panel.theme.family
                         font.weight: Font.DemiBold
@@ -52,6 +53,7 @@ Rectangle {
                     anchors.right: parent.right
                     iconOnly: true
                     objectName: "refreshHardware"
+                    enabled: panel.sampling
                     visible: scroll.contentY <= details.y
                     label: qsTr("Refresh hardware readings")
                     symbol: panel.theme.icons.refresh

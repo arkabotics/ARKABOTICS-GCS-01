@@ -1,0 +1,32 @@
+{
+  "exit": 1,
+  "timeout": false,
+  "seconds": 0.1146,
+  "cpuCorePct": 70.505,
+  "cpuSeconds": 0.0808,
+  "rssPeakMiB": null,
+  "rssMedianMiB": null,
+  "threadSampleSeconds": {},
+  "process": [],
+  "result": {
+    "cleanupFailed": false,
+    "delivered": 0,
+    "displayFailed": false,
+    "error": "source-unavailable",
+    "id": 1,
+    "overdue": false,
+    "phase": "unavailable",
+    "profile": "Efficiency",
+    "received": 0,
+    "renderer": "Software",
+    "replaced": 0,
+    "retryable": true,
+    "source": "camera",
+    "stage": "admission",
+    "textures": 0
+  },
+  "workload": "camera",
+  "plan": {
+    "seconds": 15
+  }
+}

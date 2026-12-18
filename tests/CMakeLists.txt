@@ -81,3 +81,9 @@ set_tests_properties(media.lifecycle PROPERTIES TIMEOUT 20)
 if(GCS_MEDIA_GSTREAMER)
     add_subdirectory(multimedia)
 endif()
+
+add_executable(workspace_test WorkspaceTest.cpp)
+target_link_libraries(workspace_test PRIVATE gcs_options gcs_bootstrap gcs_services gcs_files Qt6::Test)
+add_test(NAME workspace.integration COMMAND workspace_test)
+set_tests_properties(workspace.integration PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software" TIMEOUT 30)

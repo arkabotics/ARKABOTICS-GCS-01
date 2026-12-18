@@ -1,0 +1,22 @@
+[
+    {
+        "bytesPerCopy": 3686400,
+        "cpuSeconds": 0.04139,
+        "frames": 300,
+        "height": 720,
+        "p50Ms": 0.085417,
+        "p95Ms": 0.272525,
+        "p99Ms": 0.392082,
+        "width": 1280
+    },
+    {
+        "bytesPerCopy": 8294400,
+        "cpuSeconds": 0.130619,
+        "frames": 300,
+        "height": 1080,
+        "p50Ms": 0.303581,
+        "p95Ms": 1.087645,
+        "p99Ms": 2.043974,
+        "width": 1920
+    }
+]

@@ -1,5 +1,9 @@
 # Development plan and review agenda
 
+**Milestone 12 · [Supporting workspaces](docs/WORKSPACES.md).** The assigned scope combines local history, offline map, health, input visualization and device information. Interactive paired video review and release qualification remain future work. See [measurement evidence](benchmarks/results/m12-linux/README.md).
+
+**Milestone 11 · [Multimedia performance engineering](benchmarks/results/m11-linux/README.md).** The assigned benchmark work moves telemetry and paired review to a separate follow-up. Prioritize the recording deadline investigation. Request design review before changing validation or pipeline ownership. Keep device and physical-camera qualification open.
+
 **Milestone 10 · [Multimedia engineering diagnostics](docs/DIAGNOSTICS.md).** [ADR 0015](docs/adr/0015-engineering-observation.md) covers opt-in observation. The assigned M10 replaces the previous recording qualification slot. Reservations, remux evaluation, interruption recovery and camera and removable-volume tests remain open before release.
 
 **Milestone 09 · Media library and storage management.** The assigned library work moved ahead of physical recording qualification. See [usage and limits](docs/MEDIA_LIBRARY.md) and [ADR 0014](docs/adr/0014-media-library.md).
@@ -42,9 +46,10 @@ Deliver one runnable slice at a time. Build only modules used by that slice. Pro
 | M08 · Live View | M07 review | Connect the native surface, recording, storage, settings, telemetry and recent verified clips. Exercise touch, navigation, fullscreen and faults. Retain physical camera, renderer, pool and format-change qualification as open FR-13, FR-14, FR-20 and P08–P09 gates. |
 | M09 · Media library and storage | M08 | Persistent metadata, bounded thumbnails, search, sorting, playback seeking, guarded export and deletion. Exercise FR-17 and carry recovery and target qualification forward. |
 | M10 · Multimedia engineering diagnostics | M09 | Exercise FR-11 with bounded observations of the current source, window and recorder. Verify local export, failure reporting and controllable overhead. |
-| M11 · Telemetry and paired review | M10 | Complete interactive simulation, CSV import, source selection, seek and paired video. Verify FR-02 through FR-05 including offsets, superseded seeks and P05–P06. |
-| M12 · Map and history | M11 | Verify FR-06 and FR-09 with a bounded raster, trail, paged history and separate SQLite event retention. Check navigation during active capture. |
-| M13 · Operations and preferences | M12 | Complete health, local inputs, engineering, settings, diagnostics and failure reporting. Verify FR-01, FR-07, FR-08, FR-10, FR-11 and FR-18. |
+| M11 · Multimedia performance engineering | M10 | Preserve reproducible media, UI, library and sustained baselines. Compare approved changes one at a time. Track overdue publication and unavailable devices. |
+| Paired review · proposed follow-up | M11 | Complete interactive simulation, CSV import, source selection, seek and paired video. Verify FR-02 through FR-05 including offsets, superseded seeks and P05–P06. |
+| M12 · Supporting workspaces | M11 | Exercise local map, history, device and source health, inputs, About and settings. Verify scoped observation, independent event storage, navigation and continued recording. |
+| M13 · Operations and preferences | M12 | Qualify physical input, health failures, preferences and recovery. Verify FR-01, FR-07, FR-08, FR-10, FR-11 and FR-18. |
 | M14 · Desktop qualification | M13 | Verify recording recovery, FR-12, FR-15 through FR-17, FR-19 and all NFRs with packaged Windows and Linux builds. Run T01–T29 and P01–P12 on each claimed profile. Resolve or record defects and unsupported paths. |
 | M15 · Embedded qualification | M14 and board selection | Cross-build and run on a named board and panel. Measure display, decoder, memory, storage, power and thermal behavior. Revisit limits with a separate device budget. |
 
@@ -61,8 +66,9 @@ Each subsystem must consume the existing effective configuration, document which
 | M08 | Measure simulated interaction and delivery with preview and concurrent capture. Repeat hide, restore, first frame and touch on an accelerated physical panel before device sign-off. |
 | M09 | Bound pages, thumbnail memory and outstanding jobs. Measure a 10,000-entry directory. Verify restart, changed files and guarded operations. |
 | M10 | Compare the same full-window input with collection off and on. Test history bounds, sample expiry, missing probes and observer teardown. |
-| M11 | Measure maximum CSV import, paired playback, seek bursts and cancellation. |
-| M12 | Measure raster replacement, trail caches, hidden-page inactivity and eviction during recording. |
+| M11 | Verify delegate reuse and refreshed values, match profiler workloads, recheck recording integrity and report timing failures separately. |
+| Paired review | Measure maximum CSV import, paired playback, seek bursts and cancellation. |
+| M12 | Check trail eviction, stale data, input lifetime, journal bounds, startup recovery and recording during a tour of all workspaces. |
 | M13 | Check idle wakeups, diagnostic sampling, persisted preferences, unavailable probes, log retention and redaction. |
 | M14 | Verify P01–P12, package inventory and regressions on both desktops. Exercise portable parts of T27–T29. Desktop results cannot close ARM gates. |
 | M15 | Complete T27–T29 and E01–E11 with measured thermals, energy, screen, storage and media path. Requalify each shipped hardware configuration. |
@@ -82,10 +88,10 @@ After review, compare the same fixtures and UI workload on matching hosts. Keep 
 | --- | --- | --- |
 | D01 · Deployment | Windows 11 x86-64 and Debian 13 x86-64, shared Qt 6.8 family | Confirm actual kits, plugin bundles, redistribution terms and clean-machine launch. |
 | D02 · Reference equipment | Four-core desktop, 8 GiB RAM, SSD and 60 Hz 1080p touchscreen | Name hosts, panels, drivers, capture tools and acceptable measurement uncertainty before timing gates. |
-| D03 · Telemetry | Retain deterministic 20 Hz scenarios and bounded CSV v1 | Review supported origins and duration before M11. Long timelines may need a paged index. |
+| D03 · Telemetry | Retain deterministic 20 Hz scenarios and bounded CSV v1 | Review supported origins and duration before paired review. Long timelines may need a paged index. |
 | D04 · Trust | Local approved providers and self-contained, rights-cleared fixtures | Define producer identity, release guarantee and mounted-volume checks. Revisit process isolation for untrusted content or unbounded shutdown. |
 | D05 · Media scope | One silent stream, explicit live or replay selection and optional signed offset for paired replay | Confirm external offer variants, memory and timing guarantees, orientation, color and required recording profiles. No upstream format assumption. |
-| D06 · Map | Generated north-up raster with simple bounds | Approve projection, licensing, coverage and zoom before M12. |
+| D06 · Map | Synthetic north-up vector sheet with fixed coverage | Review map sources, licensing and bounded decoding before adding external rasters. |
 | D07 · Persistence | Local SQLite catalog and separate event store, versioned preferences and bounded redacted logs | Confirm retention, deletion, recovery UX, access control and what to retain when a volume disappears. |
 | D08 · Embedded target | Use UNO Q 4 GB as a reference and retain portability. | Confirm board, BSP, Qt kit, panel, GPU, decode and encode separately, storage endurance, thermals, power measurement and update policy. |
 | D09 · Backend | Optional GStreamer first, public Qt Multimedia comparison | Review M06 and M07 evidence. Choose minimum versions and production dependency only after the experiment. |
