@@ -1,0 +1,5 @@
+find_package(Qt6 6.8 REQUIRED COMPONENTS Sql)
+add_library(gcs_library STATIC Library.cpp Catalog.cpp Files.cpp)
+target_sources(gcs_library PUBLIC FILE_SET HEADERS BASE_DIRS include FILES include/gcs/library/Library.h)
+target_link_libraries(gcs_library PUBLIC gcs_video PRIVATE gcs_options Qt6::Sql)
+check_project_links(gcs_library gcs_video gcs_options)

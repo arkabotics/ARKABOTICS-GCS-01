@@ -87,6 +87,8 @@ bool Session::select(Source source)
 
 void Session::start(Source source)
 {
+    file_ = std::holds_alternative<Clip>(source);
+    position_ = -1;
     lifecycle_.open(Clock::now());
     cancel_ = {};
     // Each open has a distinct sender. A queued notification cannot drain a new run.
@@ -183,6 +185,14 @@ void Session::drain()
     }
     if (display_)
         display_(std::move(frame.image));
+    if (file_ && state().latest->pts) {
+        const auto ms =
+            std::chrono::duration_cast<std::chrono::milliseconds>(*state().latest->pts).count();
+        if (position_ < 0 || ms >= position_ + 200 || ms < position_) {
+            position_ = ms;
+            emit positionChanged(ms);
+        }
+    }
     if (state().phase != was) {
         schedule();
         emit changed();

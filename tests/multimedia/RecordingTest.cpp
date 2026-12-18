@@ -134,6 +134,12 @@ private slots:
             control.stopRecording();
             control.stopRecording();
             QVERIFY(QTest::qWaitFor([&] { return !control.recordingBusy(); }));
+            if (capture.phase != CapturePhase::Saved) {
+                qInfo("Attempt %d phase=%s error=%s frames=%llu peak_queue_bytes=%llu", i,
+                      name(capture.phase), name(capture.error),
+                      static_cast<unsigned long long>(capture.artifact.frames),
+                      static_cast<unsigned long long>(capture.peakQueueBytes));
+            }
             QCOMPARE(capture.phase, CapturePhase::Saved);
             QCOMPARE(library.size(), i);
             const auto file = qvariant_cast<Artifact>(library.last().first());

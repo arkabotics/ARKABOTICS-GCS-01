@@ -14,12 +14,18 @@ set(shell_qml
     Overview.qml
     LiveView.qml
     LiveMenu.qml
+    EngineeringPage.qml
+    DiagnosticTrend.qml
+    DiagnosticTable.qml
     VideoHeader.qml
     VideoFooter.qml
     VideoButton.qml
     RecordButton.qml
     CaptureStrip.qml
     ClipLibrary.qml
+    LibraryActions.qml
+    LibraryTile.qml
+    PlaybackSeek.qml
     IncompleteWorkspace.qml
     PerformancePage.qml
     ProfileList.qml

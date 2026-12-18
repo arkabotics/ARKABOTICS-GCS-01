@@ -1,6 +1,8 @@
 # Development plan and review agenda
 
-**Milestone 08 · Live View.** The optional Linux shell now uses the verified local recording path. Review the [native interface](docs/DESIGN_SYSTEM.md#live-view), [timings](docs/PERFORMANCE_BUDGET.md#m08-live-view) and remaining hardware checks before M09.
+**Milestone 10 · [Multimedia engineering diagnostics](docs/DIAGNOSTICS.md).** [ADR 0015](docs/adr/0015-engineering-observation.md) covers opt-in observation. The assigned M10 replaces the previous recording qualification slot. Reservations, remux evaluation, interruption recovery and camera and removable-volume tests remain open before release.
+
+**Milestone 09 · Media library and storage management.** The assigned library work moved ahead of physical recording qualification. See [usage and limits](docs/MEDIA_LIBRARY.md) and [ADR 0014](docs/adr/0014-media-library.md).
 
 ## Review package
 
@@ -38,12 +40,12 @@ Deliver one runnable slice at a time. Build only modules used by that slice. Pro
 | M06 · Multimedia engine foundation | M05.2 | Opt-in local GStreamer prototype, public Qt playback comparison, independent harness, source switching, failure tests and initial resource evidence. No writer or premium UI integration. |
 | M07 · Independent recording | M06 | Add separate recording commands, bounded handoff, storage admission, verified WebM publication, library notification, pressure tests and matched measurements. Keep premium controls deferred. |
 | M08 · Live View | M07 review | Connect the native surface, recording, storage, settings, telemetry and recent verified clips. Exercise touch, navigation, fullscreen and faults. Retain physical camera, renderer, pool and format-change qualification as open FR-13, FR-14, FR-20 and P08–P09 gates. |
-| M09 · Recording qualification and recovery | M08 | Harden reservations, evaluate remux and recover interrupted files. Verify the controls against real camera and storage hardware. Test full, slow and removed volumes. Complete FR-15 and FR-16 and measure P10–P11. Preserve View and telemetry. |
-| M10 · Library and standalone playback | M09 | Build a bounded index, reconcile interrupted publication, page through items and play a selected verified file. Verify FR-17, recovery and independent decode. |
+| M09 · Media library and storage | M08 | Persistent metadata, bounded thumbnails, search, sorting, playback seeking, guarded export and deletion. Exercise FR-17 and carry recovery and target qualification forward. |
+| M10 · Multimedia engineering diagnostics | M09 | Exercise FR-11 with bounded observations of the current source, window and recorder. Verify local export, failure reporting and controllable overhead. |
 | M11 · Telemetry and paired review | M10 | Complete interactive simulation, CSV import, source selection, seek and paired video. Verify FR-02 through FR-05 including offsets, superseded seeks and P05–P06. |
 | M12 · Map and history | M11 | Verify FR-06 and FR-09 with a bounded raster, trail, paged history and separate SQLite event retention. Check navigation during active capture. |
 | M13 · Operations and preferences | M12 | Complete health, local inputs, engineering, settings, diagnostics and failure reporting. Verify FR-01, FR-07, FR-08, FR-10, FR-11 and FR-18. |
-| M14 · Desktop qualification | M13 | Verify FR-12, FR-19 and all NFRs with packaged Windows and Linux builds. Run T01–T26 and P01–P12 on each claimed profile. Resolve or record defects and unsupported paths. |
+| M14 · Desktop qualification | M13 | Verify recording recovery, FR-12, FR-15 through FR-17, FR-19 and all NFRs with packaged Windows and Linux builds. Run T01–T29 and P01–P12 on each claimed profile. Resolve or record defects and unsupported paths. |
 | M15 · Embedded qualification | M14 and board selection | Cross-build and run on a named board and panel. Measure display, decoder, memory, storage, power and thermal behavior. Revisit limits with a separate device budget. |
 
 Bring timing hooks and error reporting into the slice introducing each capability. Check board feasibility early when a kit becomes available. The sequence above proposes delivery order, without committing to an engine or requiring a source-tree move.
@@ -57,8 +59,8 @@ Each subsystem must consume the existing effective configuration, document which
 | M06 | Add backend capability evidence to the shared snapshot. Keep the graphics preference separate from decoder selection. Actual renderer, codec path, copies, pools, CPU and GPU load, deployment and shutdown. Include reference-board feasibility even when unavailable. |
 | M07 | Verify pressure and cancellation behavior, no false saves, resource release and matched preview versus recording cost. Carry physical volume and sustained load evidence into M09. |
 | M08 | Measure simulated interaction and delivery with preview and concurrent capture. Repeat hide, restore, first frame and touch on an accelerated physical panel before device sign-off. |
-| M09 | Compare preview with recording enabled. Exercise sustained writes, quota boundaries, blocked or removed external media and recording integrity. |
-| M10 | Bound catalog pages, thumbnails and playback memory. Check storage growth and repeated recovery. |
+| M09 | Bound pages, thumbnail memory and outstanding jobs. Measure a 10,000-entry directory. Verify restart, changed files and guarded operations. |
+| M10 | Compare the same full-window input with collection off and on. Test history bounds, sample expiry, missing probes and observer teardown. |
 | M11 | Measure maximum CSV import, paired playback, seek bursts and cancellation. |
 | M12 | Measure raster replacement, trail caches, hidden-page inactivity and eviction during recording. |
 | M13 | Check idle wakeups, diagnostic sampling, persisted preferences, unavailable probes, log retention and redaction. |
@@ -88,7 +90,7 @@ After review, compare the same fixtures and UI workload on matching hosts. Keep 
 | D08 · Embedded target | Use UNO Q 4 GB as a reference and retain portability. | Confirm board, BSP, Qt kit, panel, GPU, decode and encode separately, storage endurance, thermals, power measurement and update policy. |
 | D09 · Backend | Optional GStreamer first, public Qt Multimedia comparison | Review M06 and M07 evidence. Choose minimum versions and production dependency only after the experiment. |
 | D10 · Recording | Compatible encoded remux preferred, raw encoding separately qualified, no overlays | Approve container and fragmentation, keyframe wait, file limits, volume and durability policy before M09. |
-| D11 · UX and limits | Existing six tabs, persistent Stop, library under Logs, diagnostics under Health, proposed P01–P12 | Confirm navigation and safety of status presentation, queue caps, quota and thresholds against touch and hardware trials. |
+| D11 · UX and limits | Existing six tabs, persistent Stop, library under Logs, engineering via Live View, proposed P01–P12 | Confirm navigation and safety of status presentation, queue caps, quota and thresholds against touch and hardware trials. |
 
 ## Milestone controls
 

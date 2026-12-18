@@ -184,6 +184,7 @@ CaptureError Attempt::write(Output& output, Writer& writer)
     if (published == CaptureError::None) {
         std::lock_guard guard(mutex_);
         state_.artifact.bytes = size;
+        state_.artifact.identity = output.publishedIdentity();
     }
     return published;
 }

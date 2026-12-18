@@ -9,7 +9,7 @@
 - Tap **ARKABOTICS** for the workspace menu, telemetry, the launch source or a local test pattern. **View** returns to the current video session. The gear opens Setup. The storage readout opens the volume check and output path.
 - Tap the record circle to inspect the destination and accept the video-only VP8 transcode. The square requests stop. The progress strip follows the worker through checking, active capture, finalization and verification. Its clock counts accepted media time. It can lag wall time. A failed capture leaves a visible notice.
 - Tap the picture or the eye to hide controls. Tap again to restore. During capture a compact timer and stop action remain. In another workspace a shared strip provides Stop and Live View. The corner icon toggles true window fullscreen. Escape closes the open dialog, restores controls or exits fullscreen one step at a time.
-- The library beneath Record lists the last 32 verified publications from this run. Select one to replay it. Source changes are locked during recording and finalization. A missing source exposes retry and an explicit switch to the test pattern.
+- The [library beneath Record](MEDIA_LIBRARY.md) fills the window. Browse six thumbnails per page, search, sort, view volume capacity or open **…** for export and eligible deletion. Top-left Back restores the current input. Selecting a clip opens Live View with a seek slider when duration is available. File actions and source changes are locked during recording and finalization. The library keeps Stop and the recording clock visible.
 
 [VideoHeader](../src/shell/VideoHeader.qml), [VideoFooter](../src/shell/VideoFooter.qml), [CaptureStrip](../src/shell/CaptureStrip.qml), [VideoButton](../src/shell/VideoButton.qml) and [RecordButton](../src/shell/RecordButton.qml) share theme tokens. Original vector paths, text labels for status, accessible control names, pressed feedback and 48-pixel minimum logical targets support touch and pointer input. White text over dark plates keeps video controls consistent across themes. Gold distinguishes selection, green indicates source readiness and red denotes recording or a fault. The opacity preference can replace translucent plates with matte black.
 
@@ -64,3 +64,7 @@ The C++ model emits `noticeChanged` only for a new highest-priority condition or
 The original [Alpine Lake illustration](../src/shell/assets/AlpineLake.png) was generated for this project as static preview art. It has no geographic or temporal relationship to the readings. It is a 1942 × 809 PNG embedded in the QML module and loaded asynchronously. SHA-256 is `8b80da62ca5868077736e871b78bb34410a22803cb212d83e4c5eddd46e4b756`. The brand mark and line symbols are original path data for this shell.
 
 See the [decision record](adr/0006-touchscreen-shell.md) and [UI verification instructions](../TEST_STRATEGY.md#milestone-04-shell-checks).
+
+## Engineering workspace
+
+Access the observer through the brand menu. The left rail preserves the original preview and the consent and Stop actions. The right side switches between timings, resource details and observed lifecycle events. Sample positions run left to right. Gold denotes the estimated presentation rate and green denotes CPU usage. A dash identifies missing readings. Scrolling keeps detail rows reachable on smaller displays. See [operation and units](DIAGNOSTICS.md).

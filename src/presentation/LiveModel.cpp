@@ -1,4 +1,3 @@
-#include <QtCore/QDateTime>
 #include <gcs/presentation/LiveModel.h>
 
 namespace gcs
@@ -153,7 +152,7 @@ void LiveModel::capture(const video::CaptureState& state, bool busy)
         label = tr("Verifying");
         break;
     case Saved:
-        notice = state.artifact.limitReached ? tr("Saved at frame limit") : tr("Saved to library");
+        notice = state.artifact.limitReached ? tr("Saved at frame limit") : tr("Recording saved");
         break;
     case Cancelled:
         notice = tr("Recording cancelled");
@@ -204,30 +203,4 @@ void LiveModel::storage(const QString& directory, qint64 bytes, bool writerAvail
     emit storageChanged();
 }
 
-void LiveModel::published(const video::Artifact& file)
-{
-    // Keep only a short, session-local history of verified publication events.
-    const auto id = QString::fromStdString(file.id);
-    if (id.isEmpty() || ids_.contains(id))
-        return;
-    const auto time =
-        QDateTime::fromString(QString::fromStdString(file.createdUtc), Qt::ISODateWithMs);
-    ids_.prepend(id);
-    clips_.prepend(tr("%1   ·   %2 × %3   ·   %4   ·   %5 MiB")
-                       .arg(time.toLocalTime().toString("HH:mm:ss"))
-                       .arg(file.source.width)
-                       .arg(file.source.height)
-                       .arg(elapsed(file.duration))
-                       .arg(static_cast<double>(file.bytes) / (1024 * 1024), 0, 'f', 1));
-    if (ids_.size() > 32) {
-        ids_.removeLast();
-        clips_.removeLast();
-    }
-    emit libraryChanged();
-}
-
-QString LiveModel::clipId(int index) const
-{
-    return ids_.value(index);
-}
 } // namespace gcs

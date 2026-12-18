@@ -58,7 +58,7 @@ QSGNode* Surface::updatePaintNode(QSGNode* previous, UpdatePaintNodeData*)
             node = new Picture;
         node->setTexture(texture);
         node->owned.reset(texture);
-        ++textures_;
+        ++*textures_;
     }
     if (node) {
         const auto fit = displaySize_.scaled(boundingRect().size(), Qt::KeepAspectRatio);

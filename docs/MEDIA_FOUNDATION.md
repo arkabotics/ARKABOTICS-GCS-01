@@ -1,15 +1,15 @@
 # Local video engine and engineering harness
 
-**M06–M08 · Linux compatibility prototype.** The opt-in `gcs_media_probe` executable exercises one local stream on a public Qt Quick surface. The same build also provides [Live View](../BUILD_GUIDE.md#live-view) in `gcs`. It uses the same session and writer with a separate [window controller](adr/0013-live-view-binding.md). Telemetry, CSV and the original static illustration remain available. Audio, transport and hardware management are outside this slice.
+**M06–M09 · Linux compatibility prototype.** The opt-in `gcs_media_probe` executable exercises one local stream on a public Qt Quick surface. The same build also provides [Live View](../BUILD_GUIDE.md#live-view) in `gcs`. It uses the same session and writer with a separate [window controller](adr/0013-live-view-binding.md). Telemetry, CSV and the original static illustration remain available. Audio, transport and hardware management are outside this slice.
 
 ## Reproduce the prototype
 
-Use the same Qt 6.8+ kit and compiler as the [base build](../BUILD_GUIDE.md). On Debian or Ubuntu, the optional build additionally uses pkg-config, GStreamer core, app and video development packages and matching plugins. The tested kit used GStreamer 1.26.2. The CMake floor of 1.22 is a compatibility assumption. The development fixtures require FFmpeg with libvpx and libx264. No FFmpeg CLI or SDK is linked by the harness.
+Use the same Qt 6.8+ kit and compiler as the [base build](../BUILD_GUIDE.md). On Debian or Ubuntu, the optional build additionally uses pkg-config, GStreamer core, app and video development packages and matching plugins. The tested kit used GStreamer 1.26.2. The optional desktop target also requires Qt SQL and QSQLITE for the [persistent library](MEDIA_LIBRARY.md). The CMake floor of 1.22 is a compatibility assumption. The development fixtures require FFmpeg with libvpx and libx264. No FFmpeg CLI or SDK is linked by the harness.
 
 ```sh
 sudo apt-get install pkg-config libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
     gstreamer1.0-tools gstreamer1.0-plugins-base gstreamer1.0-plugins-good \
-    gstreamer1.0-plugins-bad ffmpeg
+    gstreamer1.0-plugins-bad ffmpeg libqt6sql6-sqlite
 
 cmake -S . -B build/media -G Ninja -DGCS_MEDIA_GSTREAMER=ON \
     -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON

@@ -148,6 +148,8 @@ int main(int argc, char** argv)
                    {"mp4H264Factories", info.mp4H264},
                    {"v4l2Factory", info.cameraAdapter},
                    {"acceleration", "unverified"},
+                   {"hardwareDecoderFactories", info.hardwareDecoderFactories},
+                   {"activeTracers", QString::fromStdString(info.activeTracers)},
                    {"webmRecordingFactories", info.webmRecording}});
             app.exit(info.initialized ? 0 : 1);
         });

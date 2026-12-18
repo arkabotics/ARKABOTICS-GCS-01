@@ -22,6 +22,11 @@ public:
     // Synchronize, close and open the same artifact read-only.
     virtual CaptureError seal(std::uint64_t& bytes) = 0;
     virtual CaptureError publish() = 0;
+    // Absent proof permits viewing only, never removal.
+    [[nodiscard]] virtual std::string publishedIdentity() const
+    {
+        return {};
+    }
     virtual bool abandon() = 0;
 };
 

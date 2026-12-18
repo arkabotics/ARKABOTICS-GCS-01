@@ -31,10 +31,14 @@ cmake --build --preset debug --target check-qml
 After building the [optional harness](docs/MEDIA_FOUNDATION.md) with compile commands exported, also check its adapter, root and tests.
 
 ```sh
-find src/services/multimedia src/app/media src/app/live -name '*.cpp' -print0 |
-  xargs -0 clang-tidy-19 -p build/media tests/multimedia/VideoTest.cpp tests/multimedia/FrameTest.cpp tests/multimedia/RecordingTest.cpp tests/multimedia/LiveUiTest.cpp
+find src/services/multimedia src/services/media_library src/app/media src/app/live -name '*.cpp' -print0 |
+  xargs -0 clang-tidy-19 -p build/media tests/multimedia/VideoTest.cpp tests/multimedia/FrameTest.cpp tests/multimedia/RecordingTest.cpp tests/multimedia/LiveUiTest.cpp tests/multimedia/LibraryTest.cpp
 ```
 
 The C++ checks read [.clang-format](.clang-format) and [.clang-tidy](.clang-tidy). Clang-Tidy requires generated headers and the compilation database. It treats selected diagnostics in project code as errors. Check QML with the configured kit's `qmllint` and zero warning allowance. Extend check inputs when adding source directories or QML files. Format changed C++ files with `clang-format-19 -i` and QML with the kit's `qmlformat -i`, then review the diff.
 
 Add a failing case for each new failure path and regression tests for fixed defects. Keep platform requirements and unrun tests visible in milestone reports.
+
+## Hot-path instrumentation
+
+Keep direct render callbacks independent of the GUI owner. Count rejected observations, hold locks only for bounded state changes and snapshot before sorting. Use [defined timing boundaries](docs/DIAGNOSTICS.md#measurement-boundaries), explicit units and monotonic clocks. Export missing counters as null and test the difference between absent and measured zero. Keep identifying paths and raw input out of reports.

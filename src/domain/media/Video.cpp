@@ -16,7 +16,10 @@ bool valid(const Source& source)
     if (const auto* camera = std::get_if<Camera>(&source)) {
         return camera->index <= 255;
     }
-    const auto& path = std::get<Clip>(source).localPath;
+    const auto& clip = std::get<Clip>(source);
+    if (clip.offset.count() < 0 || clip.offset > std::chrono::hours(24 * 365))
+        return false;
+    const auto& path = clip.localPath;
     return !path.empty() && path.size() <= 4096 && path.find('\0') == std::string::npos &&
            path.find(':') == std::string::npos && path.find('\\') == std::string::npos &&
            !path.starts_with("//");

@@ -3,6 +3,7 @@
 #include <gcs/presentation/SettingsModel.h>
 
 #include <QtCore/QDir>
+#include <QtCore/QJsonDocument>
 #include <QtCore/QTemporaryDir>
 #include <QtQml/QQmlApplicationEngine>
 #include <QtQuick/QQuickWindow>
@@ -11,6 +12,7 @@
 
 #include <algorithm>
 #include <array>
+#include <ctime>
 #include <memory>
 
 using namespace gcs;
@@ -33,7 +35,12 @@ QQuickItem* visibleItem(QQuickItem* parent, const QString& name)
 class Screen final
 {
 public:
-    explicit Screen(LiveOptions options) : owner(std::move(options))
+    explicit Screen(LiveOptions options)
+        : owner([&] {
+              if (options.catalogData.isEmpty())
+                  options.catalogData = metadata.path();
+              return options;
+          }())
     {
         SettingsView state;
         state.effective.animations = false;
@@ -77,16 +84,25 @@ public:
             QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, point);
     }
 
+    void rendered() const
+    {
+        QSignalSpy frame(window, &QQuickWindow::frameSwapped);
+        window->update();
+        QVERIFY(frame.wait(1500));
+    }
+
     void capture(const QString& name) const
     {
         const auto output = qEnvironmentVariable("GCS_LIVE_CAPTURE");
         if (output.isEmpty())
             return;
+        rendered();
         const auto image = window->grabWindow();
         QVERIFY(!image.isNull());
         QVERIFY(image.save(QDir(output).filePath(name + ".png")));
     }
 
+    QTemporaryDir metadata;
     SettingsModel settings;
     LiveController owner;
     std::unique_ptr<QPointingDevice> device{QTest::createTouchDevice()};
@@ -131,6 +147,197 @@ private slots:
     void init()
     {
         QTest::failOnWarning(QRegularExpression(".*"));
+    }
+
+    void engineeringWorkspace()
+    {
+        QTemporaryDir dir;
+        Screen screen({video::TestPattern{}, dir.path()});
+        screen.owner.configure(Sampling::Manual);
+        QVERIFY(screen.show());
+        auto& live = screen.owner.model();
+        auto* monitor = live.diagnostics();
+        QVERIFY(!monitor->active());
+        QCOMPARE(monitor->interval(), 0);
+        QVERIFY(QTest::qWaitFor([&] { return live.running() && !live.space().isEmpty(); }));
+        const auto sample = [&] {
+            screen.click("sampleDiagnostics");
+            QVERIFY(QTest::qWaitFor([&] { return !monitor->collecting(); }));
+        };
+        screen.click("liveMenu");
+        screen.click("openEngineering", true);
+        QVERIFY(screen.item("engineeringPage"));
+        QVERIFY(monitor->active());
+        QVERIFY(QTest::qWaitFor([&] { return !monitor->collecting(); }));
+        QCOMPARE(monitor->reading()["count"].toInt(), 1);
+        screen.click("engineeringRecord");
+        screen.click("confirmRecord");
+        QVERIFY(QTest::qWaitFor([&] { return live.recording(); }));
+        screen.rendered();
+        QTest::qWait(350);
+        sample();
+        QCOMPARE(monitor->reading()["count"].toInt(), 2);
+        screen.click("diagnosticTab1");
+        screen.capture("system");
+        screen.click("exitEngineering");
+        QVERIFY(!screen.item("engineeringPage"));
+        QVERIFY(monitor->active());
+        screen.click("liveMenu");
+        screen.click("openEngineering");
+        screen.click("engineeringRecord");
+        QVERIFY(QTest::qWaitFor([&] { return !live.busy(); }, 8000));
+        QVERIFY(!live.recordFailed());
+        sample();
+        screen.click("diagnosticTab2");
+        screen.capture("events");
+        screen.click("diagnosticTab0");
+        screen.window->resize(960, 540);
+        screen.rendered();
+        screen.capture("compact");
+        screen.click("toggleDiagnostics");
+        QVERIFY(!monitor->active());
+        const auto frozen = monitor->reading();
+        monitor->sampleRequested();
+        QTest::qWait(100);
+        QCOMPARE(monitor->reading(), frozen);
+        screen.click("exportDiagnostics", true);
+        QVERIFY(QTest::qWaitFor([&] { return !monitor->exporting(); }));
+        QVERIFY2(monitor->error().isEmpty(), qPrintable(monitor->error()));
+        QFile file(monitor->path());
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        const auto json = file.readAll();
+        QVERIFY(!json.contains(dir.path().toUtf8()));
+        const auto report = QJsonDocument::fromJson(json).object();
+        QCOMPARE(report["schema"].toString(), QString("arkabotics.engineering/1"));
+        const auto points = report["samples"].toArray();
+        QCOMPARE(points.size(), 3);
+        const auto point = points.at(1).toObject();
+        QCOMPARE(point["recorder"].toString(), QString("active"));
+        QCOMPARE(point["format"].toObject()["width"].toInt(), 1280);
+        QVERIFY(point["recordDurationMs"].toDouble() > 0);
+        QVERIFY(point["format"].toObject()["hardwareDecodeUsed"].isBool());
+        QVERIFY(!point["format"].toObject()["hardwareDecodeUsed"].toBool());
+        QVERIFY(point["presentedFpsEstimate"].toDouble() > 0);
+        QVERIFY(point["cpuCorePercent"].isDouble());
+        QVERIFY(point["rssKiB"].toDouble() > 0);
+        QVERIFY(point["sinkToSubmitMs"].toObject()["n"].toInt() > 0);
+        QVERIFY(point["pressToSwapMs"].toObject()["n"].toInt() > 0);
+        QVERIFY(point["swapIntervalMs"].toObject()["n"].toInt() > 0);
+        QVERIFY(points.last().toObject()["publishedBytes"].toDouble() > 0);
+        QVERIFY(report["events"].toArray().size() >= 5);
+        QVERIFY(report["environment"].toObject()["backend"].toString().contains("GStreamer"));
+        screen.owner.configure(Sampling::FiveSeconds);
+        QCOMPARE(monitor->interval(), 5000);
+        screen.click("toggleDiagnostics");
+        QVERIFY(QTest::qWaitFor([&] { return !monitor->collecting(); }));
+        QCOMPARE(monitor->reading()["count"].toInt(), 1);
+        screen.click("exportDiagnostics");
+        screen.owner.shutdown();
+        QVERIFY(QTest::qWaitFor([&] { return !screen.owner.pending(); }, 8000));
+        QVERIFY(!monitor->active());
+        QVERIFY(QFile::exists(monitor->path()));
+    }
+
+    void diagnosticsRecovery()
+    {
+        QTemporaryDir dir;
+        Screen screen({video::Clip{dir.filePath("missing.webm").toStdString()}, dir.path()});
+        QVERIFY(screen.show());
+        auto& live = screen.owner.model();
+        QVERIFY(QTest::qWaitFor([&] { return live.sourceFault(); }));
+        auto* monitor = live.diagnostics();
+        monitor->toggleRequested();
+        QVERIFY(QTest::qWaitFor([&] { return !monitor->collecting(); }));
+        QVERIFY(
+            monitor->events().last().toMap()["error"].toString().contains("source-unavailable"));
+        screen.click("useTestVideo");
+        QVERIFY(QTest::qWaitFor([&] { return live.running(); }));
+        monitor->sampleRequested();
+        QVERIFY(QTest::qWaitFor([&] { return !monitor->collecting(); }));
+        QCOMPARE(monitor->reading()["session"].toString(), QString("2"));
+        QCOMPARE(monitor->reading()["fps"].toMap()["value"].toString(), QString("—"));
+        monitor->sampleRequested();
+        monitor->toggleRequested();
+        QVERIFY(!monitor->active());
+        QVERIFY(QTest::qWaitFor([&] { return !monitor->collecting(); }));
+        QCOMPARE(monitor->reading()["count"].toInt(), 2);
+    }
+
+    void diagnosticCost()
+    {
+        QTemporaryDir dir;
+        Screen screen({video::TestPattern{}, dir.path()});
+        screen.owner.configure(Sampling::OneSecond);
+        QVERIFY(screen.show());
+        auto* monitor = screen.owner.model().diagnostics();
+        QVERIFY(QTest::qWaitFor([&] { return screen.owner.state().delivered >= 10; }));
+        const bool extended = qEnvironmentVariableIsSet("GCS_DIAGNOSTIC_BENCH");
+        for (const bool enabled : {false, true, true, false}) {
+            if (enabled != monitor->active())
+                monitor->toggleRequested();
+            const auto frames = screen.owner.state().delivered;
+            const auto cpu = std::clock();
+            QElapsedTimer timer;
+            timer.start();
+            QTest::qWait(extended ? 6000 : 1250);
+            const double seconds = static_cast<double>(timer.nsecsElapsed()) / 1e9;
+            const double process = static_cast<double>(std::clock() - cpu) / CLOCKS_PER_SEC;
+            const auto delivered = screen.owner.state().delivered - frames;
+            qInfo("monitor=%d seconds=%.3f core_pct=%.2f delivered=%llu fps=%.2f", int(enabled),
+                  seconds, process * 100 / seconds, static_cast<unsigned long long>(delivered),
+                  static_cast<double>(delivered) / seconds);
+            QVERIFY(delivered > 5);
+            if (enabled)
+                QVERIFY(monitor->reading()["count"].toInt() >= 2);
+        }
+    }
+
+    void engineeringPlayback()
+    {
+        const auto output = qEnvironmentVariable("GCS_DIAGNOSTIC_REPORT");
+        const auto path = qEnvironmentVariable("GCS_LIVE_FIXTURE", "fixture.mp4");
+        QTemporaryDir directory;
+        Screen screen({video::Clip{path.toStdString()}, directory.path()});
+        screen.owner.configure(Sampling::Manual);
+        QVERIFY(screen.show());
+        auto* monitor = screen.owner.model().diagnostics();
+        QVERIFY(QTest::qWaitFor([&] { return screen.owner.model().running(); }));
+        screen.click("liveMenu");
+        screen.click("openEngineering");
+        QVERIFY(QTest::qWaitFor([&] { return !monitor->collecting(); }));
+        QVERIFY(screen.owner.state().latest);
+        const auto decoder = QString::fromStdString(screen.owner.state().latest->format.decoder);
+        if (path == "fixture.mp4")
+            QCOMPARE(decoder, QString("openh264dec"));
+        QVERIFY(decoder == "openh264dec" || decoder == "vp8dec");
+        const auto details = monitor->reading()["details"].toList();
+        QVERIFY(std::any_of(details.cbegin(), details.cend(), [&](const QVariant& row) {
+            return row.toMap()["value"].toString().contains(decoder);
+        }));
+        if (!output.isEmpty()) {
+            // Extended local run with a long fixture in a private test directory.
+            screen.owner.configure(Sampling::OneSecond);
+            QTest::qWait(5500);
+            screen.click("engineeringRecord");
+            screen.click("confirmRecord");
+            QVERIFY(QTest::qWaitFor([&] { return screen.owner.model().recording(); }));
+            QTest::qWait(14000);
+            screen.click("diagnosticTab1");
+            screen.capture("playback-system");
+            screen.click("diagnosticTab0");
+            QTest::qWait(5000);
+            screen.capture("performance");
+            screen.click("engineeringRecord");
+            QVERIFY(QTest::qWaitFor([&] { return !screen.owner.model().busy(); }, 8000));
+            QVERIFY(!screen.owner.model().recordFailed());
+            QTest::qWait(1700);
+            screen.click("diagnosticTab2");
+            screen.capture("playback-events");
+            screen.click("toggleDiagnostics");
+            screen.click("exportDiagnostics");
+            QVERIFY(QTest::qWaitFor([&] { return !monitor->exporting(); }));
+            QVERIFY(QFile::copy(monitor->path(), output));
+        }
     }
 
     void controlsAndNavigation()
@@ -193,17 +400,172 @@ private slots:
         QVERIFY(model.recording());
         screen.click("liveRecord");
         QVERIFY(QTest::qWaitFor([&] { return !model.busy(); }, 8000));
-        QCOMPARE(model.clips().size(), 1);
+        QVERIFY(QTest::qWaitFor([&] { return model.library()->publications() == 1; }));
         QVERIFY(!model.recordFailed());
         QVERIFY(model.running());
         screen.click("openLibrary");
         screen.click("recentClip0");
         QVERIFY(QTest::qWaitFor([&] { return model.running() && screen.owner.state().id != id; }));
         QCOMPARE(model.sourceLabel(), QString("Playback"));
+        const auto run = screen.owner.state().id;
+        QVERIFY(model.library()->duration() > 1500);
+        QVERIFY(QTest::qWaitFor([&] { return screen.item("playbackSeek") != nullptr; }));
+        auto* endpoint = screen.window->findChild<video::Surface*>("liveSurface");
+        QVERIFY(endpoint);
+        const auto count = endpoint->textureCount();
+        QVERIFY(QTest::qWaitFor([&] { return endpoint->textureCount() > count + 1; }));
+        screen.capture("seek");
+        screen.click("playbackSeek");
+        QVERIFY(QTest::qWaitFor([&] { return screen.owner.state().id != run && model.running(); }));
+        QVERIFY(screen.owner.state().latest->pts.has_value());
+        const auto seek =
+            std::chrono::duration_cast<std::chrono::milliseconds>(*screen.owner.state().latest->pts)
+                .count();
+        QVERIFY(std::abs(seek - model.library()->duration() / 2) < 400);
+        const auto middle = screen.owner.state().id;
+        emit model.library()->seekRequested(100);
+        QVERIFY(
+            QTest::qWaitFor([&] { return screen.owner.state().id != middle && model.running(); }));
+        QVERIFY(screen.owner.state().latest->pts &&
+                *screen.owner.state().latest->pts < std::chrono::milliseconds(500));
+        screen.click("openLibrary");
+        QVERIFY(QTest::qWaitFor(
+            [&] { return !model.library()->busy() && model.library()->total() == 1; }));
+        emit model.library()->deleteConfirmed(
+            model.library()->items().first().toMap().value("key").toString());
+        QVERIFY(model.library()->failed());
+        QCOMPARE(QDir(dir.path()).entryList({"*.webm"}, QDir::Files).size(), 1);
+        screen.click("closeLibrary");
         screen.click("liveMenu");
         screen.click("patternSource");
         QVERIFY(QTest::qWaitFor(
             [&] { return model.running() && model.sourceLabel() == "Test pattern"; }));
+    }
+
+    void restartAndFileActions()
+    {
+        QTemporaryDir root, data, out;
+        const LiveOptions options{video::TestPattern{}, root.path(), false, data.path()};
+        QString videoName;
+        {
+            Screen first(options);
+            QVERIFY(first.show());
+            auto& model = first.owner.model();
+            QVERIFY(QTest::qWaitFor([&] { return model.running() && !model.space().isEmpty(); }));
+            first.click("liveRecord");
+            first.click("confirmRecord");
+            QVERIFY(QTest::qWaitFor([&] { return model.recording(); }));
+            first.click("openLibrary");
+            QVERIFY(QTest::qWaitFor([&] { return !model.library()->busy(); }));
+            QVERIFY(model.library()->items().isEmpty());
+            QVERIFY(!first.item("deleteClip"));
+            QVERIFY2(QTest::qWaitFor([&] { return model.timerText() == "00:00:02"; }),
+                     qPrintable(model.recordLabel() + " " + model.timerText() + " " +
+                                model.recordNotice()));
+            first.click("minimalStop");
+            QVERIFY(QTest::qWaitFor(
+                [&] { return model.library()->publications() == 1 && !model.library()->busy(); },
+                8000));
+            QCOMPARE(model.library()->total(), 1);
+            videoName = model.library()->items().first().toMap().value("name").toString();
+            QVERIFY(QFileInfo::exists(root.filePath(videoName)));
+        }
+        const auto fixture = qEnvironmentVariable("GCS_LIVE_FIXTURE");
+        if (!fixture.isEmpty())
+            QVERIFY(QFile::copy(fixture, root.filePath("Alpine lake.mp4")));
+        Screen screen(options);
+        QVERIFY(screen.show());
+        screen.window->resize(1280, 720);
+        auto& model = screen.owner.model();
+        auto* catalog = model.library();
+        screen.click("openLibrary", true);
+        QVERIFY(QTest::qWaitFor([&] { return !catalog->busy() && screen.item("recentClip0"); }));
+        QVERIFY(catalog->used() >= 0 && catalog->used() <= 1);
+        screen.capture("restart");
+        screen.click("sortLibrary");
+        screen.click("sortBy3");
+        auto* search = screen.item("librarySearch");
+        QVERIFY(search);
+        search->setProperty("text", videoName.left(12));
+        QVERIFY(QTest::qWaitFor([&] {
+            return !catalog->busy() && catalog->total() == 1 &&
+                   catalog->items().first().toMap().value("name").toString() == videoName;
+        }));
+        const auto row = catalog->items().first().toMap();
+        QVERIFY(row.value("owned").toBool());
+        QVERIFY(row.value("format").toString().contains("VP8"));
+        screen.click("clipOptions0");
+        screen.rendered();
+        screen.click("exportClip");
+        screen.rendered();
+        auto* destination = screen.item("exportFolder");
+        QVERIFY(destination);
+        destination->setProperty("text", out.path());
+        screen.click("exportClip");
+        QVERIFY(QTest::qWaitFor([&] { return !catalog->busy(); }));
+        QVERIFY2(!catalog->failed(), qPrintable(catalog->message()));
+        QCOMPARE(QFileInfo(out.filePath(videoName)).size(),
+                 QFileInfo(root.filePath(videoName)).size());
+        screen.click("clipOptions0");
+        screen.rendered();
+        screen.capture("actions");
+        screen.click("deleteClip");
+        screen.rendered();
+        auto* dialog = screen.window->findChild<QObject*>("deletionDialog");
+        QVERIFY(dialog);
+        QVERIFY(QTest::qWaitFor([&] { return dialog->property("opened").toBool(); }));
+        screen.capture("deletion");
+        QVERIFY(screen.item("confirmDeletion"));
+        screen.click("dialogClose");
+        QVERIFY(QFile::exists(root.filePath(videoName)));
+        screen.click("clipOptions0");
+        screen.rendered();
+        screen.click("deleteClip");
+        screen.rendered();
+        screen.click("confirmDeletion");
+        QVERIFY(QTest::qWaitFor([&] { return !catalog->busy(); }));
+        QVERIFY2(!catalog->failed(), qPrintable(catalog->message()));
+        QVERIFY(!QFile::exists(root.filePath(videoName)));
+        QVERIFY(QFile::exists(out.filePath(videoName)));
+        QCOMPARE(catalog->total(), 0);
+    }
+
+    void pagingAndRefresh()
+    {
+        QTemporaryDir root;
+        const auto fixture = QCoreApplication::applicationDirPath() + "/fixture.webm";
+        for (int i = 1; i <= 7; ++i)
+            QVERIFY(QFile::copy(fixture, root.filePath(QString("movie-%1.webm").arg(i))));
+        QFile corrupt(root.filePath("movie-8.webm"));
+        QVERIFY(corrupt.open(QIODevice::WriteOnly));
+        QCOMPARE(corrupt.write("broken"), 6);
+        corrupt.close();
+        Screen screen({video::TestPattern{}, root.path()});
+        QVERIFY(screen.show());
+        screen.window->resize(960, 540);
+        QVERIFY(QTest::qWaitFor([&] { return screen.item("pictureHost")->width() == 960; }));
+        auto* catalog = screen.owner.model().library();
+        screen.click("openLibrary");
+        QVERIFY(QTest::qWaitFor([&] { return !catalog->busy() && catalog->total() == 8; }));
+        QCOMPARE(catalog->items().size(), 6);
+        QCOMPARE(catalog->pages(), 2);
+        screen.click("sortLibrary");
+        screen.click("sortBy3");
+        QVERIFY(QTest::qWaitFor([&] { return !catalog->busy(); }));
+        screen.click("nextPage", true);
+        QVERIFY(QTest::qWaitFor([&] { return !catalog->busy() && catalog->page() == 1; }));
+        QCOMPARE(catalog->items().size(), 2);
+        QVERIFY(screen.item("recentClip0")->isEnabled());
+        QVERIFY(!screen.item("recentClip1")->isEnabled());
+        screen.capture("invalid");
+        QVERIFY(corrupt.remove());
+        screen.click("refreshLibrary");
+        QVERIFY(QTest::qWaitFor([&] { return !catalog->busy() && catalog->total() == 7; }));
+        QCOMPARE(catalog->page(), 0);
+        screen.click("clipOptions0");
+        screen.rendered();
+        QVERIFY(!screen.item("deleteClip"));
+        QVERIFY(screen.item("exportClip"));
     }
 
     void consentAndVolume()
@@ -215,6 +577,12 @@ private slots:
         auto& model = screen.owner.model();
         QVERIFY(QTest::qWaitFor([&] { return model.running() && !model.space().isEmpty(); }));
         QVERIFY(!QDir(folder).exists());
+        screen.click("openLibrary");
+        QVERIFY(QTest::qWaitFor([&] { return !model.library()->busy(); }));
+        QVERIFY(!model.library()->failed());
+        QCOMPARE(model.library()->total(), 0);
+        QVERIFY(!QDir(folder).exists());
+        screen.click("closeLibrary");
         screen.click("liveRecord");
         screen.click("dialogClose");
         QVERIFY(!model.busy());
@@ -225,7 +593,7 @@ private slots:
         QVERIFY(QDir(folder).exists());
         screen.owner.shutdown();
         QVERIFY(QTest::qWaitFor([&] { return !screen.owner.pending(); }, 8000));
-        QCOMPARE(model.clips().size(), 1);
+        QVERIFY(QTest::qWaitFor([&] { return model.library()->publications() == 1; }));
         QCOMPARE(QDir(folder).entryList({"*.webm"}, QDir::Files).size(), 1);
     }
 
@@ -248,7 +616,7 @@ private slots:
         screen.click("confirmRecord");
         QVERIFY(QTest::qWaitFor([&] { return model.recordFailed() && !model.busy(); }));
         QVERIFY(screen.item("videoNotice"));
-        QVERIFY(model.clips().isEmpty());
+        QCOMPARE(model.library()->publications(), 0);
         QVERIFY(model.running());
         const auto frames = screen.owner.state().delivered;
         QVERIFY(QTest::qWaitFor([&] { return screen.owner.state().delivered > frames; }));
@@ -295,7 +663,7 @@ private slots:
         QVERIFY(screen.item("overview"));
         screen.click("workspaceStop");
         QVERIFY(QTest::qWaitFor([&] { return !model.busy(); }, 8000));
-        QCOMPARE(model.clips().size(), 1);
+        QVERIFY(QTest::qWaitFor([&] { return model.library()->publications() == 1; }));
         auto* surface = screen.window->findChild<video::Surface*>("liveSurface");
         QVERIFY(surface);
         const auto hidden = surface->textureCount();

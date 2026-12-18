@@ -58,6 +58,7 @@ public:
 signals:
     void changed();
     void settled();
+    void positionChanged(qint64 milliseconds);
 
 private:
     void start(Source source);
@@ -72,6 +73,8 @@ private:
     Display display_;
     Recorder recorder_;
     bool displayFailed_{};
+    bool file_{};
+    qint64 position_{-1};
     Lifecycle lifecycle_;
     std::optional<Source> next_;
     std::shared_ptr<Inbox> inbox_;

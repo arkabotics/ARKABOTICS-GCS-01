@@ -82,6 +82,10 @@ Error FrameReader::submitSample(GstSample* sample, const char* decoder, const Su
                        stride, "BGRx", decoder, colors_},
                       {},
                       arrival};
+    // The adapter selects these exact software factories or receives raw video.
+    if (frame.format.decoder == "vp8dec" || frame.format.decoder == "openh264dec" ||
+        frame.format.decoder == "raw")
+        frame.format.hardwareDecodeUsed = false;
     const auto pts = GST_BUFFER_PTS(buffer);
     if (GST_CLOCK_TIME_IS_VALID(pts) && pts <= std::numeric_limits<std::int64_t>::max())
         frame.pts = std::chrono::nanoseconds(static_cast<std::int64_t>(pts));

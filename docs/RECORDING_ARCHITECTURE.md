@@ -4,7 +4,7 @@
 
 **M08 window client.** [Live View](DESIGN_SYSTEM.md#live-view) requires a positive confirmation of the lossy profile and destination. The default is the Qt Movies folder plus `Arkabotics`. Only this application-managed path can request creation on the output worker. Explicit `--video-dir` destinations and probe paths must exist. The advisory space reading probes the nearest existing parent for the managed path. It is refreshed on startup, return, manual request, settlement and every three seconds while busy with one query outstanding. Quota, access, reserve and verification remain writer decisions.
 
-All controls address the same owner. The screen can be hidden without closing or reopening the input. Stop remains available while capturing. Shutdown requests graceful completion. The in-memory library accepts one event per verified publication and retains 32, most recent first. Restart clears this list and leaves the files intact. Directory scanning, durable catalog recovery and interrupted-file repair remain open.
+All controls address the same owner. Hiding the screen preserves the recording. Shutdown requests graceful completion and waits for the publication job. M09 replaces the session list with a persistent [media index](MEDIA_LIBRARY.md). Index failures are independent of verified file success. Discovery alone never confers deletion authority. Interrupted-file repair remains open.
 
 ## Implemented path
 
@@ -115,6 +115,8 @@ sequenceDiagram
 
 ## Metadata and library
 
+**M09 status.** [Implemented storage policy](MEDIA_LIBRARY.md) and [ADR 0014](adr/0014-media-library.md) cover the versioned SQLite file, directory scope, six-row offset queries and worker ownership. The following schema expansion, keyset pagination and full crash recovery are future qualification goals.
+
 Persist a versioned row keyed by artifact ID with opaque volume and relative file key, created UTC, duration in a declared unit, bytes, representation, codec, container, dimensions, timing precision, recording mode, completeness, end reason and optional explicit telemetry association and signed offset. Keep sensitive source names, frames, precise positions and absolute paths out of logs and preferences. Never infer an offset from wall time.
 
 One SQLite connection owner checks schema version. The filesystem adapter rechecks volume and file identity at open. Use a uniqueness constraint, transactional updates, keyset paging by (UTC, ID), revisioned queries and a bounded queue. Migration, corruption or full index disables updates without deleting media. Rebuild only provable fields, leaving missing provenance unknown. Disable an invalid association. A selected item is revalidated before playback.
@@ -131,3 +133,7 @@ One SQLite connection owner checks schema version. The filesystem adapter rechec
 | Stop or shutdown overdue | Display the pending owner. Keep file state uncertain, prevent new attempts and fail qualification. No forced thread termination. See [shutdown](MEDIA_ARCHITECTURE.md#shutdown). |
 
 Use an external process supervisor and disposable test volumes to exercise every boundary. A graceful shutdown test alone provides no evidence of power-loss resilience. Container choice, fragmentation, approved destinations, storage endurance and platform-specific atomicity remain [review decisions](../DEVELOPMENT_PLAN.md#review-decisions).
+
+## Recording diagnostics
+
+The [engineering observer](DIAGNOSTICS.md) consumes published capture state and the worker's private-slot high water mark. Recording duration comes from accepted media timestamps. Only Saved carries a published byte count. Linux process write accounting includes unrelated writes and cannot confirm finalization. Stop run and Export JSON never call the recording commands.

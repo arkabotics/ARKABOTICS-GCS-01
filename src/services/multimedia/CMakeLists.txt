@@ -12,7 +12,7 @@ check_project_links(gcs_video gcs_application gcs_options)
 
 add_library(gcs_gstreamer STATIC
     sources/LocalSource.cpp backends/gstreamer/Backend.cpp backends/gstreamer/Frame.cpp
-    backends/gstreamer/Pipeline.cpp backends/gstreamer/WebmWriter.cpp
+    backends/gstreamer/Preview.cpp backends/gstreamer/Pipeline.cpp backends/gstreamer/WebmWriter.cpp
     backends/gstreamer/ValidateWebm.cpp)
 target_sources(gcs_gstreamer PUBLIC FILE_SET HEADERS BASE_DIRS include FILES include/gcs/media/GStreamer.h)
 target_include_directories(gcs_gstreamer PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")

@@ -61,6 +61,8 @@ add_subdirectory(src/app)
 
 if(GCS_MEDIA_GSTREAMER)
     add_subdirectory(src/services/multimedia)
+    add_subdirectory(src/services/media_library)
+    add_subdirectory(src/services/diagnostics)
     add_subdirectory(src/app/live)
     target_compile_definitions(gcs PRIVATE GCS_LIVE_VIEW)
     target_link_libraries(gcs PRIVATE gcs_live)

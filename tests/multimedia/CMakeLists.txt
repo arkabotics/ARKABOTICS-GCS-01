@@ -1,4 +1,8 @@
 find_program(GCS_FFMPEG ffmpeg REQUIRED)
+add_executable(diagnostics_test DiagnosticsTest.cpp)
+target_link_libraries(diagnostics_test PRIVATE gcs_options gcs_diagnostics Qt6::Test)
+add_test(NAME media.diagnostics COMMAND diagnostics_test)
+set_tests_properties(media.diagnostics PROPERTIES TIMEOUT 20)
 add_executable(video_test VideoTest.cpp)
 target_link_libraries(video_test PRIVATE gcs_options gcs_gstreamer gcs_video_surface Qt6::Test)
 
@@ -11,12 +15,17 @@ add_test(NAME media.mp4.fixture COMMAND "${GCS_FFMPEG}" -nostdin -v error -y -f 
 set_tests_properties(media.webm.fixture media.mp4.fixture PROPERTIES FIXTURES_SETUP clips TIMEOUT 20)
 add_test(NAME media.integration COMMAND video_test)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    add_executable(library_test LibraryTest.cpp)
+    target_link_libraries(library_test PRIVATE gcs_options gcs_library gcs_gstreamer Qt6::Test)
+    add_test(NAME media.library COMMAND library_test)
+    set_tests_properties(media.library PROPERTIES FIXTURES_REQUIRED clips TIMEOUT 90)
     add_executable(live_ui_test LiveUiTest.cpp)
     target_link_libraries(live_ui_test PRIVATE gcs_options gcs_bootstrap gcs_live Qt6::Test)
     add_test(NAME media.live_ui COMMAND live_ui_test)
     set_tests_properties(media.live_ui PROPERTIES TIMEOUT 75
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/config")
     add_test(NAME media.live_ui_scaled COMMAND live_ui_test)
+    set_tests_properties(media.live_ui media.live_ui_scaled PROPERTIES FIXTURES_REQUIRED clips)
     set_tests_properties(media.live_ui_scaled PROPERTIES TIMEOUT 45
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;QT_SCALE_FACTOR=1.5")
     add_executable(recording_test RecordingTest.cpp)

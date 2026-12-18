@@ -10,10 +10,11 @@ Popup {
     required property list<string> labels
     required property list<string> symbols
     signal navigate(int index)
+    signal engineering
     anchors.centerIn: Overlay.overlay
     modal: true
     focus: true
-    width: theme.px(760)
+    width: theme.px(854)
     padding: theme.xl
     background: Rectangle {
         color: menu.theme.canvas
@@ -74,11 +75,21 @@ Popup {
                 }
             }
             TouchButton {
+                objectName: "openEngineering"
+                label: qsTr("Engineering")
+                theme: menu.theme
+                symbol: menu.theme.icons.chip
+                onClicked: {
+                    menu.close();
+                    menu.engineering();
+                }
+            }
+            TouchButton {
                 objectName: "launchSource"
                 label: qsTr("Restart input")
                 theme: menu.theme
                 symbol: menu.theme.icons.refresh
-                enabled: !menu.model.busy
+                enabled: !menu.model.busy && !menu.model.library.busy
                 onClicked: {
                     menu.close();
                     menu.model.defaultRequested();
@@ -89,7 +100,7 @@ Popup {
                 label: qsTr("Test pattern")
                 theme: menu.theme
                 symbol: menu.theme.icons.camera
-                enabled: !menu.model.busy
+                enabled: !menu.model.busy && !menu.model.library.busy
                 onClicked: {
                     menu.close();
                     menu.model.patternRequested();

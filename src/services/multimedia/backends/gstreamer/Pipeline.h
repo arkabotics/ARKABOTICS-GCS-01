@@ -14,6 +14,7 @@ class Pipeline final
 public:
     explicit Pipeline(const Submit& submit);
     ~Pipeline();
+    [[nodiscard]] Preview preview(const Clip& clip);
     Pipeline(const Pipeline&) = delete;
     Pipeline& operator=(const Pipeline&) = delete;
     [[nodiscard]] Result execute(const Source& source, const std::stop_token& token);
@@ -29,5 +30,7 @@ private:
     SharedCallbacks callbacks_;
     LocalSource source_;
     GstElement* graph_{};
+    GstElement* sink_{}; // Borrowed from the graph.
+    std::chrono::milliseconds offset_{};
 };
 } // namespace gcs::video

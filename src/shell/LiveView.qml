@@ -6,11 +6,13 @@ Rectangle {
     id: view
     required property Theme theme
     required property LiveModel model
+    required property bool releasePosters
     required property bool full
     required property list<string> labels
     required property list<string> symbols
     property bool overlays: true
     property bool guides: false
+    property bool engineering: false
     readonly property bool chrome: overlays || !model.running
     signal navigate(int index)
     signal toggleFull
@@ -19,11 +21,18 @@ Rectangle {
     onVisibleChanged: if (visible)
         overlays = true
 
-    Item {
+    Rectangle {
+        id: picture
         objectName: "pictureHost"
-        anchors.fill: parent
+        color: "black"
+        visible: !library.visible
+        z: view.engineering ? 2 : 0
+        x: view.engineering ? view.theme.xl : 0
+        y: view.engineering ? view.theme.px(96) : 0
+        width: view.engineering ? Math.round(Math.min(view.width * 0.32, view.theme.px(430))) : view.width
+        height: view.engineering ? Math.round(Math.min(width * 9 / 16, view.height * 0.33)) : view.height
         TapHandler {
-            enabled: view.model.running
+            enabled: view.model.running && !view.engineering
             onTapped: view.overlays = !view.overlays
         }
     }
@@ -31,7 +40,9 @@ Rectangle {
         sequence: "Esc"
         enabled: view.visible && !menu.visible && !library.visible && !confirm.visible && !storage.visible
         onActivated: {
-            if (!view.chrome)
+            if (view.engineering)
+                view.engineering = false;
+            else if (!view.chrome)
                 view.overlays = true;
             else if (view.full)
                 view.toggleFull();
@@ -43,7 +54,7 @@ Rectangle {
         anchors.centerIn: parent
         width: Math.min(view.width, view.height * view.model.aspect)
         height: Math.min(view.height, view.width / view.model.aspect)
-        visible: view.chrome && view.guides && view.model.running
+        visible: !view.engineering && view.chrome && view.guides && view.model.running
         Repeater {
             model: 4
             delegate: Rectangle {
@@ -60,7 +71,7 @@ Rectangle {
 
     Column {
         objectName: "noVideo"
-        visible: !view.model.running
+        visible: !view.engineering && !view.model.running
         anchors.centerIn: parent
         spacing: view.theme.lg
         Glyph {
@@ -83,6 +94,7 @@ Rectangle {
             spacing: view.theme.md
             TouchButton {
                 objectName: "retryVideo"
+                enabled: !view.model.library.busy
                 label: view.model.sourceFault ? qsTr("Retry") : qsTr("Replay")
                 symbol: view.theme.icons.refresh
                 theme: view.theme
@@ -91,7 +103,7 @@ Rectangle {
             }
             TouchButton {
                 objectName: "useTestVideo"
-                enabled: !view.model.busy
+                enabled: !view.model.busy && !view.model.library.busy
                 label: qsTr("Use test pattern")
                 theme: view.theme
                 onClicked: view.model.patternRequested()
@@ -105,7 +117,7 @@ Rectangle {
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.margins: view.theme.xl
-        visible: view.chrome
+        visible: !view.engineering && view.chrome
         theme: view.theme
         model: view.model
         onMenu: menu.open()
@@ -118,7 +130,7 @@ Rectangle {
 
     CaptureStrip {
         objectName: "captureStatus"
-        visible: view.model.busy
+        visible: !view.engineering && view.model.busy
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
         anchors.topMargin: view.theme.xl
@@ -130,7 +142,7 @@ Rectangle {
 
     Column {
         id: tools
-        visible: view.chrome
+        visible: !view.engineering && view.chrome
         anchors.verticalCenter: parent.verticalCenter
         anchors.right: parent.right
         anchors.rightMargin: view.theme.xl
@@ -148,7 +160,7 @@ Rectangle {
         RecordButton {
             objectName: "liveRecord"
             theme: view.theme
-            enabled: stopping || (!view.model.busy && view.model.running && view.model.space !== "" && !view.model.storageMessage && !view.model.sourceMessage)
+            enabled: stopping || (!view.model.busy && !view.model.library.busy && view.model.running && view.model.space !== "" && !view.model.storageMessage && !view.model.sourceMessage)
             stopping: view.model.canStop
             finishing: view.model.busy && !stopping
             onClicked: {
@@ -169,6 +181,7 @@ Rectangle {
     }
 
     VideoFooter {
+        visible: !view.engineering
         anchors.fill: parent
         theme: view.theme
         model: view.model
@@ -178,6 +191,18 @@ Rectangle {
         onToggleFull: view.toggleFull()
     }
 
+    Loader {
+        z: 1
+        active: view.engineering
+        anchors.fill: parent
+        sourceComponent: EngineeringPage {
+            theme: view.theme
+            live: view.model
+            preview: picture
+            onBack: view.engineering = false
+            onRecord: confirm.open()
+        }
+    }
     LiveMenu {
         id: menu
         objectName: "workspaceMenu"
@@ -186,10 +211,16 @@ Rectangle {
         labels: view.labels
         symbols: view.symbols
         onNavigate: index => view.navigate(index)
+        onEngineering: {
+            view.engineering = true;
+            if (!view.model.diagnostics.active && !view.model.diagnostics.reading.count)
+                view.model.diagnostics.toggleRequested();
+        }
     }
     ClipLibrary {
         id: library
         objectName: "clipLibrary"
+        release: view.releasePosters
         theme: view.theme
         model: view.model
     }

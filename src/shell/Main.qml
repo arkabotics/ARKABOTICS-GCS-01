@@ -50,6 +50,7 @@ Window {
             model: root.live
             labels: root.labels
             symbols: root.symbols
+            releasePosters: root.settings !== null && !root.settings.keepPreview
             full: root.visibility === Window.FullScreen
             onNavigate: index => root.workspace = index
             onToggleFull: {

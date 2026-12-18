@@ -1,4 +1,5 @@
 #include <gcs/application/media/CapturePolicy.h>
+#include <gcs/media/FileIdentity.h>
 #include <gcs/media/RecordingPorts.h>
 
 #include <QtCore/QDir>
@@ -65,12 +66,17 @@ public:
     CaptureError seal(std::uint64_t& bytes) override;
     CaptureError publish() override;
     bool abandon() override;
+    std::string publishedIdentity() const override
+    {
+        return revision_;
+    }
 
 private:
     bool current() const;
     bool ownsStage() const;
     bool reconcile();
     CaptureError check();
+    std::string revision_;
     Fd dir_;
     Fd file_;
     QByteArray path_;
@@ -231,8 +237,12 @@ CaptureError LocalOutput::publish()
         now.st_mtim.tv_nsec != sealed_.st_mtim.tv_nsec || !file_.close() ||
         ::renameat2(dir_.value, stage_.c_str(), dir_.value, final_.c_str(), RENAME_NOREPLACE) ||
         ::fsync(dir_.value) || !current() ||
-        ::fstatat(dir_.value, final_.c_str(), &now, AT_SYMLINK_NOFOLLOW) || !same(now, sealed_))
+        ::fstatat(dir_.value, final_.c_str(), &now, AT_SYMLINK_NOFOLLOW) || !same(now, sealed_) ||
+        now.st_nlink != 1 || now.st_size != sealed_.st_size ||
+        now.st_mtim.tv_sec != sealed_.st_mtim.tv_sec ||
+        now.st_mtim.tv_nsec != sealed_.st_mtim.tv_nsec)
         return CaptureError::Publication;
+    revision_ = fileIdentity(now).toStdString();
     return CaptureError::None;
 }
 

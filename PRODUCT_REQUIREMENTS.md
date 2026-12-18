@@ -1,10 +1,20 @@
 # ARKABOTICS GCS-01 | Product requirements
 
-**Milestone 08 · Live View.** Live viewing is the primary workflow. An operator can see incoming video, start and stop a local recording without losing the picture, navigate by touch, and identify what was saved. An engineer can reproduce the workload offline and distinguish input loss, rendering delay, recorder pressure and unavailable diagnostics.
+**Milestone 10 · Multimedia engineering diagnostics.** Live viewing is the primary workflow. An operator can see incoming video, start and stop a local recording without losing the picture, navigate by touch, and identify what was saved. An engineer can reproduce the workload offline and distinguish input loss, rendering delay, recorder pressure and unavailable diagnostics.
 
-**Working baseline.** The [M03 session](docs/SESSION_DATA_FLOW.md) handles simulation and CSV telemetry replay. The [M04 shell](docs/DESIGN_SYSTEM.md) provides six destinations, themes and a partial View over a labeled static illustration. M05.1 added launch profiles and selective banner notifications. M05.2 adds [Setup → Performance & graphics](PERFORMANCE_CONFIGURATION.md), persistent preferences and measured device information. M06 demonstrates local file and synthetic live preview in an isolated [engineering probe](docs/MEDIA_FOUNDATION.md). M07 adds checked recording in this probe. M08 integrates the same engine with the optional Linux shell. The `--recording` CLI switch remains a CSV input.
+**Working baseline.** The [M03 session](docs/SESSION_DATA_FLOW.md) handles simulation and CSV telemetry replay. The [M04 shell](docs/DESIGN_SYSTEM.md) provides six destinations, themes and a partial View over a labeled static illustration. M05.1 added launch profiles and selective banner notifications. M05.2 adds [Setup → Performance & graphics](PERFORMANCE_CONFIGURATION.md), persistent preferences and measured device information. M06 demonstrates local file and synthetic live preview in an isolated [engineering probe](docs/MEDIA_FOUNDATION.md). M07 adds checked recording in this probe. M08 integrates the same engine with the optional Linux shell. M09 adds [local browsing and storage](docs/MEDIA_LIBRARY.md). The `--recording` CLI switch remains a CSV input.
 
 **Scope requested.** Incoming video, uninterrupted presentation during normal recording, responsive interaction, local resource management, recoverable failures and diagnostics. **Proposals for review** include one silent stream, file policies, formats, thresholds, UI placement, platform versions and the [delivery order](DEVELOPMENT_PLAN.md). Acceptance criteria below define future tests. No timing guarantee is implied.
+
+## M10 acceptance scope
+
+Observe the running source, Qt window and recorder from one [engineering workspace](docs/DIAGNOSTICS.md). Start disabled, collect while requested, stop independently of recording, and export a bounded local report. Show source format, measured delivery, estimated presentation, preview replacements, p50/p95/p99 and sample counts for frame cadence, processing and event response. Include CPU, RSS, GPU when supported, storage writes and space, decoder evidence, buffers, recording progress and structured failures.
+
+Verify the percentile algorithm against known data, distinct video swaps against overlay redraws, unavailable values against first samples, and the 60-point and 64-event bounds after overflow. Check export during navigation, source failure and retry, shutdown and operation at both Qt scales. Compare collection on and off using the same local source. Physical scanout, unsupported counters, target performance and recorder recovery remain open.
+
+## M09 acceptance scope
+
+Reopen a verified recording after restart with date, duration, size, codec and resolution. Browse six thumbnails at a time, search by filename or local date and sort deterministically. Play and seek through the same session. Export without replacing an existing file. Require explicit deletion confirmation tied to the current owned file. Reject changed files, external videos, partials and active operations. Surface permission, corruption, missing-file and indexing errors independently of recording success. Exercise 10,000 entries, cancellation, stale selection, navigation, current volume usage and restart with [media tests](TEST_STRATEGY.md#local-video-checks).
 
 ## M08 acceptance scope
 

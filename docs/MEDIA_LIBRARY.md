@@ -1,0 +1,36 @@
+# Media library and storage
+
+## Browse and play
+
+Build the Linux [media preset](../BUILD_GUIDE.md#live-view). Open the library below Record. Each page has six slots. Tap a preview to open its video in Live View. Use the timeline to seek by touch or mouse when a duration is available. Closing the library restores the same underlying session. Playing a different clip replaces the current input. Choose **ARKABOTICS → Restart input** to return to the launch source.
+
+Search a case-insensitive ASCII filename fragment or local calendar date (`YYYY-MM-DD`). The sort menu offers newest, oldest, largest and filename. Refresh after changing files externally. A page checks the current file revision before presenting any thumbnail. Changed rows need a refresh. A damaged or unreadable item shows a reason. No automatic repair or deletion occurs.
+
+- For new recordings the date is the recorder’s UTC attempt start converted to local time. Duration is the span of accepted media including the final frame period. Other videos use modification time and the container duration when available. Displayed duration uses whole seconds. The index stores milliseconds. Unknown duration disables seeking.
+- Open **… → Export**, enter an existing absolute destination directory and select **Save copy**. The default suggestion is Qt’s Downloads location. The copy keeps the original name, codec and bytes. No transcoding or replacement of existing files occurs. A successful export does not remove the original.
+- **… → Delete** opens a second confirmation naming the original. Closing the prompt cancels. Deletion is permanent. Switch away from the selected playback source first. Only files with a matching, verified publication receipt permit deletion. Earlier releases, probe output and externally copied files have no such receipt. They stay protected even if named like an Arkabotics recording.
+- Browsing during recording retains status and Stop. Playback changes, export and removal are locked until recording settles. Existing thumbnails can be reused and additional decoding is deferred. A completed recording triggers a catalog update even during orderly shutdown.
+
+## Storage locations
+
+| Data | Location and policy |
+| --- | --- |
+| Videos | Direct children of `--video-dir /absolute/path` or `QStandardPaths::MoviesLocation/Arkabotics`, typically `~/Videos/Arkabotics`. A custom folder must already exist. The default is created on the first confirmed recording. Use a trusted, dedicated, locally mounted directory. |
+| Output | The [recorder](RECORDING_ARCHITECTURE.md#implemented-path) stages `<uuid>.partial` and publishes `<uuid>.webm` only after validation. The 16 GiB directory quota, 512 MiB floor and closing reserve apply independently of the volume bar. Files in the folder count toward quota, including unrelated files. Avoid nested directories, symlinks and special entries because the recorder rejects them. |
+| Catalog | Qt AppLocalDataLocation, typically `$XDG_DATA_HOME/ARKABOTICS/ARKABOTICS GCS-01/recordings-v1.sqlite` with `~/.local/share` as the default base on Linux. One SQLite file per app user. A SHA-256 digest of the directory and the relative name form the key. Rows contain times, bytes, dimensions, codec, revision and ownership, never video payloads. Keep application data private and outside the media folder. |
+| Thumbnails | Memory only. At most 12 RGB32 previews of up to 384 × 216, about 3.8 MiB of image data before Qt scene resources. The current page can retain display textures. Qt image caching is disabled for this provider. A profile that releases previews clears this cache on close after worker settlement. |
+| Export | Use a different approved local directory with at least the file size plus 64 MiB available. A temporary file on the destination is written in chunks of at most 256 KiB, synchronized and renamed without replacement. An interrupted process can leave an export temporary file. |
+
+The free-space bar uses the selected filesystem’s total capacity and bytes available to this user. It is a snapshot taken when loading the page. It includes other applications’ storage use and reserved space. Refresh to resample. The writer still enforces its own admission policy. The current Linux allowlist is ext3, ext4, XFS, Btrfs, overlay, tmpfs and ZFS. A removable drive must use a supported local mount. FAT, exFAT, network mounts, remote URLs and recursive imports are unsupported.
+
+## Index, identity and recovery
+
+The [controller](../src/app/live/LibraryController.cpp) serializes jobs off the GUI thread. It coalesces pending page requests and gives a pending verified publication priority. Closing the workspace cancels a scan between items. Shutdown also cancels export between chunks and awaits any publication or confirmed deletion. A blocking driver call can still delay shutdown.
+
+The [catalog](../src/services/media_library/Catalog.cpp) uses short-lived worker-owned Qt SQL connections, prepared values and a bounded scan transaction. At most 10,000 direct file entries are scanned per folder and at most 10,000 rows across folders are retained. The database has a 30 MiB page limit and a 1 MiB requested page cache. Allow separate space for journals and temporary SQL files. The proposed 64 MiB total including those files requires target measurement. An overflow reports an error without committing a truncated scan. No automatic eviction of recordings occurs.
+
+Only visible-page videos need preroll. Direct, non-hidden, regular single-link WebM and MP4 files are considered. The existing engine supports VP8/WebM and compatible H.264/MP4 within its [input limits](MEDIA_FOUNDATION.md). Preroll is a first-frame check. A later damaged portion can still fail during replay. The writer’s independent full validation remains the only source of verified ownership. Refresh drops missing external rows and retains missing managed entries as unavailable. Restoring or replacing a file with a different revision makes it external. Keep the catalog backup together with any necessary operational records. Losing the index loses deletion authority. A corrupt database is reported and never automatically overwritten.
+
+Playback and mutation recheck the revision. On Linux it includes device, inode, length, nanosecond mtime and ctime. Removal additionally checks the canonical recording name, receipt, nonblocking writer directory lock and open descriptor. A no-replace move to a random `.removing` name precedes an inode check and unlink. A failed check attempts restoration without overwrite. After an unclean shutdown inspect unresolved temporary files manually. Never assume that a file should be deleted because of its extension. The dedicated directory and SQLite store assume trusted local ownership and cooperating writers. This is not a sandbox for hostile media or concurrent malicious filesystem changes.
+
+File publication and SQLite commit are separate. An indexing error warns the operator and leaves the video intact. Discovery can expose such a clip as external after the database is usable again. The application never grants ownership by scanning. Power-loss repair, automatic recovery of uncertain files, cross-volume migration and storage qualification remain open. See [ADR 0014](adr/0014-media-library.md).

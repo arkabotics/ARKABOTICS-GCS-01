@@ -98,3 +98,48 @@ During a separate full-suite run the same 20-click test measured p95 of 8.056 ms
 Use `ctest --test-dir build/media -V -R '^media[.]live_ui$'`. For each click, arm a `frameSwapped` observer, start a monotonic clock, locate and click the control, check its state changed and wait for the next observed swap. Pause 80 ms before the next iteration. Read sample 19 in ascending order for nearest-rank p95. The 500 ms test guard detects stalled event handling. It is separate from the interaction budget. Counts refer to the session delivery counter. The footer shows negotiated format.
 
 The timing includes event dispatch and may include a swap already scheduled for video. It cannot establish visible pixel change, physical touch latency or sustained throughput. The small difference between modes does not establish a speed advantage. Recheck P08–P12 and the [embedded gates](../PERFORMANCE_BUDGET.md#embedded-gates) with marked moving footage, hardware input, real presentation feedback and long thermal runs. The review screenshots used a separate, temporary 12-second H.264 file made from the existing still illustration. No camera or hardware codec was verified.
+
+## M09 media library
+
+The Debian 13 x86-64 Release build used GCC 14.2, Qt 6.8.2 with the QSQLITE driver and GStreamer 1.26.2. Run `ctest --test-dir build/media -V -R '^media[.]library$'` to measure a fresh temporary catalog. The timer starts after fixture generation. It includes opening the database, indexing 10,000 WebM names and loading the first six rows. One file contains seven invalid bytes and the rest are empty. The first isolated run took **300 ms**, an earlier release suite measured **352 ms** and the final suite measured **324 ms** after the full-index replacement fix. This exercises filesystem and index costs. It does not estimate the time to decode 10,000 videos.
+
+| Resource | Bound or observation |
+| --- | --- |
+| GUI metadata | Six rows per page, one replaceable pending query. Additional selection tokens identify immutable revisions. |
+| Thumbnail work | One worker. Up to six visible-page preroll requests, one at a time. 12 cached posters × 384 × 216 × 4 bytes is at most 3,981,312 bytes of pixel data before textures and decoder allocations. |
+| Disk work | One connection per job, 10,000 rows, 30 MiB database page cap. The scan temporarily holds up to 10,000 names and revisions. One export uses a 256 KiB copy buffer and checks a 64 MiB free-space margin. |
+| Preview interaction | In an isolated window run the M08 grid check observed p95 of 8.895 ms in preview and 7.667 ms while recording. The full release suite saw 38.239 and 13.436 ms. At 150% scaling it saw 42.789 and 8.558 ms. The final repeat at 100% saw 43.861 and 7.009 ms, with one preview sample reaching 121.887 ms. The 150% repeat saw 11.652 and 12.145 ms. These 20-click samples show variance and cannot establish a performance advantage. |
+
+The integrated tests exercise loaded pages and real thumbnails separately. The UI timing samples use the same 720p30 pattern and click-to-swap path as M08 while the library is closed. They do not measure physical touch, scan latency on removable media, concurrent library interaction or process memory. Measure sustained playback, cold seeking, peak resident memory and storage fault recovery on a physical target before qualification.
+
+## M10 engineering
+
+Short observations on Debian 13 x86-64, four CPU equivalents in the cloud cgroup, GCC 14.2, Release, Qt 6.8.2 offscreen software scene graph, GStreamer 1.26.2, 1280 × 720 window. The [workspace](DIAGNOSTICS.md) and the tests use actual application callbacks. Test inputs are artificial. These runs exercise neither a physical camera nor display. The Qt Test event pump, software renderer, shared-host load and screenshots can affect timing.
+
+Run the following separately from builds and other traces after warming the registry. The extended window test holds the full-size test pattern constant, including the same 30 fps format and window. It opens no graph page. Only observer collection at 1 s cadence and its status label change. Process CPU time is measured across all threads with `std::clock` on Linux and divided by actual elapsed monotonic time. Delivery counts refer to GUI lifecycle acceptance.
+
+```sh
+QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software GCS_DIAGNOSTIC_BENCH=1 \
+  build/media/tests/multimedia/live_ui_test diagnosticCost
+```
+
+| Collection | Seconds | CPU % of one core | Delivered frames | Delivered fps |
+| --- | --- | --- | --- | --- |
+| Off | 6.060 | 28.67 | 172 | 28.38 |
+| On | 6.001 | 23.29 | 172 | 28.66 |
+| On | 6.000 | 35.58 | 169 | 28.17 |
+| Off | 6.001 | 19.80 | 179 | 29.83 |
+
+Simple means of the two intervals per state were 24.24% off and 29.44% on, a difference of +5.20 percentage points of one core. Mean delivered rate changed from 29.11 to 28.42 fps. The variation within a state exceeds the difference between means. Isolating the cost of observation requires more repetitions on a quiet target, including a separate comparison with the graphs visible. Treat these as samples only.
+
+A separate **27.0 s** Engineering run played a local 720p30 baseline H.264 fixture generated from project art. It used `openh264dec` and recorded VP8/WebM for part of the run. There were 28 sample points, seven lifecycle observations, 19 inbox replacements across 811 receives since source open, and no missed render hooks. The last sample reported 779 swaps with a fresh texture since observation started and 805 total swaps. The writer published 8,452,221 bytes after verifying 576 accepted frames spanning 19.2 s. Private raw slots peaked at 18,432,000 bytes. Highest sampled process RSS was 146,116 KiB. GPU busy, physical display and decoder loss counters were unavailable.
+
+| Final rolling window | n | p50 ms | p95 ms | p99 ms |
+| --- | --- | --- | --- | --- |
+| Window swap interval | 804 | 31.33 | 45.96 | 85.56 |
+| Appsink reader to GUI submit | 791 | 5.95 | 12.76 | 49.23 |
+| Press to subsequent synchronized swap | 4 | 8.16 | 17.32 | 17.32 |
+
+One additional press was coalesced. Four responses are insufficient for a tail-latency conclusion. Compare [timing definitions](DIAGNOSTICS.md#measurement-boundaries) before using the data. None of these intervals qualifies capture-to-display latency or continuous 60 Hz motion.
+
+**Recording stress observation.** One extra Release suite run with UI screenshot output enabled, overlapping part of the sanitizer and analysis work, failed two existing recording assertions. The scaled library workflow did not reach its expected timer reading and a repeated capture ended Incomplete. The recorder test does not use the workspace. The original run did not retain a specific capture error. A subsequent isolated run passed all 27 tests. The timing and resource cause remains unconfirmed. Record the attempt error and raw-slot peak on a recurrence. Preserve the recorder's integrity checks and repeat under controlled CPU and storage pressure before qualification.

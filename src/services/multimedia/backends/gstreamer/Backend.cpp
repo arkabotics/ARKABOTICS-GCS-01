@@ -32,6 +32,20 @@ public:
         info.engine = version;
         g_free(version);
         info.initialized = true;
+        auto* tracers = gst_tracing_get_active_tracers();
+        for (auto* it = tracers; it && info.activeTracers.size() < 200; it = it->next) {
+            if (!info.activeTracers.empty())
+                info.activeTracers += ", ";
+            info.activeTracers += G_OBJECT_TYPE_NAME(it->data);
+        }
+        g_list_free_full(tracers, gst_object_unref);
+        auto* factories = gst_element_factory_list_get_elements(
+            GST_ELEMENT_FACTORY_TYPE_DECODER | GST_ELEMENT_FACTORY_TYPE_MEDIA_VIDEO, GST_RANK_NONE);
+        for (auto* it = factories; it; it = it->next)
+            if (gst_element_factory_list_is_type(GST_ELEMENT_FACTORY(it->data),
+                                                 GST_ELEMENT_FACTORY_TYPE_HARDWARE))
+                ++info.hardwareDecoderFactories;
+        gst_plugin_feature_list_free(factories);
         if (std::endian::native != std::endian::little || !has({"appsink", "videoconvert"}))
             return info;
         info.pattern = has({"videotestsrc"});
@@ -42,6 +56,13 @@ public:
         info.cameraAdapter = has({"v4l2src"});
 #endif
         return info;
+    }
+
+    Preview preview(const Clip& clip) const override
+    {
+        if (!valid(clip) || !gst_init_check(nullptr, nullptr, nullptr))
+            return {};
+        return Pipeline({}).preview(clip);
     }
 
     Result run(const Source& source, const Submit& submit, std::stop_token stop) const override

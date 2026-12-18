@@ -83,10 +83,10 @@ jobs:
             gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad
           cmake -S . -B build/media -G Ninja -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DGCS_MEDIA_GSTREAMER=ON
-          cmake --build build/media --parallel 3 --target gcs_media_probe video_test video_lifecycle_test video_frame_test recording_test live_ui_test gcs
+          cmake --build build/media --parallel 3 --target gcs_media_probe video_test video_lifecycle_test video_frame_test recording_test library_test live_ui_test diagnostics_test gcs
           ctest --test-dir build/media -R '^media[.]' --no-tests=error --output-on-failure
-          find src/services/multimedia src/app/media src/app/live -name '*.cpp' -print0 |
-            xargs -0 clang-tidy-19 -p build/media tests/multimedia/VideoTest.cpp tests/multimedia/FrameTest.cpp tests/multimedia/RecordingTest.cpp tests/multimedia/LiveUiTest.cpp
+          find src/services/diagnostics src/services/multimedia src/services/media_library src/app/media src/app/live -name '*.cpp' -print0 |
+            xargs -0 clang-tidy-19 -p build/media tests/multimedia/DiagnosticsTest.cpp tests/multimedia/VideoTest.cpp tests/multimedia/FrameTest.cpp tests/multimedia/RecordingTest.cpp tests/multimedia/LiveUiTest.cpp tests/multimedia/LibraryTest.cpp
 
       - name: Stage executable
         if: matrix.preset == 'release'

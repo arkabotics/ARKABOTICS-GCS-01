@@ -1,4 +1,5 @@
 #include "LocalSource.h"
+#include <gcs/media/FileIdentity.h>
 
 #include <QtCore/QFileInfo>
 #include <QtCore/QStorageInfo>
@@ -57,6 +58,9 @@ Error LocalSource::open(const Source& source)
     if (::fstat(fd, &opened) || !S_ISREG(opened.st_mode) ||
         QFileInfo(QStringLiteral("/proc/self/fd/%1").arg(fd)).canonicalFilePath() != path ||
         !localVolume(path))
+        return Error::SourceUnavailable;
+    const auto& expected = std::get<Clip>(source).identity;
+    if (!expected.empty() && fileIdentity(opened).toStdString() != expected)
         return Error::SourceUnavailable;
     length_ = opened.st_size;
     modifiedNs_ = opened.st_mtim.tv_nsec;

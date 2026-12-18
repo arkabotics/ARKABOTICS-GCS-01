@@ -1,6 +1,12 @@
 # ARKABOTICS GCS-01 | System architecture
 
-**M08 · Live View and independent recording.** Names describe contracts and responsibilities. They do not require a class, thread or library for each row. Introduce each boundary with its first consumer. The [requirements](PRODUCT_REQUIREMENTS.md) define product behavior and the [plan](DEVELOPMENT_PLAN.md) identifies decision points.
+**M10 · Engineering diagnostics.** Names describe contracts and responsibilities. They do not require a class, thread or library for each row. Introduce each boundary with its first consumer. The [requirements](PRODUCT_REQUIREMENTS.md) define product behavior and the [plan](DEVELOPMENT_PLAN.md) identifies decision points.
+
+## Engineering observation
+
+In the optional media composition, `gcs_live` adds [DiagnosticsController](src/app/live/DiagnosticsController.cpp) → `gcs_diagnostics` → `gcs_domain` and Qt Core. The controller also updates the GUI-owned [DiagnosticsModel](src/presentation/include/gcs/presentation/DiagnosticsModel.h) through the existing presentation target. The telemetry-only build stays free of multimedia SDKs. No polling thread, database or graph library is added.
+
+The window and surface own their rendering objects. Direct callbacks retain only shared counter state. Bounded summaries cross into QML on a profile-controlled timer or explicit request. Lifecycle edges travel separately. Shutdown disconnects producers before session retirement and waits for outstanding probe and export operations. See [ADR 0015](docs/adr/0015-engineering-observation.md) and the [measurement contract](docs/DIAGNOSTICS.md). The product event store and persistent logs below remain separate proposals.
 
 ## Implemented through M04
 
@@ -13,6 +19,8 @@ The [M04 shell](docs/DESIGN_SYSTEM.md) consumes a typed, C++-owned `SessionModel
 The [M06 engineering path](docs/MEDIA_FOUNDATION.md#implemented-path) adds a Qt-free video lifecycle and source types alongside telemetry. The separate `gcs_media_probe` root injects the existing settings controller, `gcs_gstreamer` backend, `gcs_video` session and `gcs_video_surface` endpoint. The private service contract permits only a mapped CPU image for this experiment. No SDK types enter the policy layer. [ADR 0011](docs/adr/0011-local-video-prototype.md) explains the boundary. M07 adds [recording commands](src/contracts/include/gcs/contracts/VideoRecording.h), a domain snapshot and a Qt-free admission policy. `Session` implements these commands, owns a recorder and injects independent [output and writer ports](src/services/multimedia/include/gcs/media/RecordingPorts.h). This extends the existing target graph. The optional Linux storage adapter owns directory and file descriptors. The GStreamer adapter borrows the file only until NULL. The binding is detachable and the session remains the shutdown owner. [ADR 0012](docs/adr/0012-verified-local-recording.md) and the [actual data flow](docs/MEDIA_FOUNDATION.md#implemented-path) distinguish this subset from the production diagrams below.
 
 The optional Linux `gcs` composition root links `gcs_live`. [LiveController](src/app/live/LiveController.cpp) connects the same ports to a [LiveModel](src/presentation/include/gcs/presentation/LiveModel.h) and a window-owned native output. The video item stays mounted across workspace changes. QML requests actions and projects state. No pixels, SDK handles or file validation cross into QML. Storage and settings use short worker jobs while the preview owns a dedicated, single-slot executor. Close waits asynchronously for settings, telemetry, storage and media settlement. See [ADR 0013](docs/adr/0013-live-view-binding.md).
+
+M09 adds `gcs_library` as a sibling service in the media build. The [controller](src/app/live/LibraryController.cpp) receives verified publications, serializes Qt Concurrent jobs and connects a GUI-owned `LibraryModel`, a bounded image provider and the current playback owner. The worker handles Qt SQL, directory and file checks and GStreamer preroll. There is no second player. [ADR 0014](docs/adr/0014-media-library.md) defines authority and seek behavior.
 
 ## Embedded execution policy
 
@@ -28,7 +36,7 @@ The [settings flow](PERFORMANCE_CONFIGURATION.md#architecture-and-ownership) use
 
 ## Repository review
 
-The M05 review below examined baseline `2c7d23e` with 81 tracked files. The tables below preserve the design review from that milestone. M05.1 added launch profiles and a twelfth test. M05.2 added persistent configuration, runtime preferences and three further CTest entries. M06 added one backend-free test and six optional checks. M07 added the recording test. M08 adds two integrated window checks for a total of 25 with the media preset. The [implementation map](docs/MEDIA_ARCHITECTURE.md#module-layout) shows how to add media without relocating working code.
+The M05 review below examined baseline `2c7d23e` with 81 tracked files. The tables below preserve the design review from that milestone. M05.1 added launch profiles and a twelfth test. M05.2 added persistent configuration, runtime preferences and three further CTest entries. M06 added one backend-free test and six optional checks. M07 added the recording test. M08 adds two integrated window checks for a total of 25 with the media preset. M09 adds the library service test for 26. The [implementation map](docs/MEDIA_ARCHITECTURE.md#module-layout) shows how to add media without relocating working code.
 
 | Area inspected | Retain | Extend or revise and why |
 | --- | --- | --- |

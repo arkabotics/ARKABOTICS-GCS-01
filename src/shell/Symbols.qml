@@ -2,6 +2,11 @@ import QtQml
 
 // Original line symbols on a 24 x 24 grid. Use one stroke weight throughout the shell.
 QtObject {
+    readonly property string back: "M15 5L8 12L15 19"
+    readonly property string forward: "M9 5L16 12L9 19"
+    readonly property string sort: "M3 6H21 M3 12H16 M3 18H11"
+    readonly property string exportFile: "M12 15V3 M7 8L12 3L17 8 M4 13V21H20V13"
+    readonly property string trash: "M3 6H21 M9 6V3H15V6 M6 7L7 21H17L18 7 M10 10V17 M14 10V17"
     readonly property string menu: "M3 6H21 M3 12H21 M3 18H21"
     readonly property string storage: "M4 21V8L10 2H19Q20 2 20 3V21Z M10 6V9 M13 6V9 M16 6V9 M8 16H16"
     readonly property string guides: "M3 3H21V21H3Z M9 3V21 M15 3V21 M3 9H21 M3 15H21"

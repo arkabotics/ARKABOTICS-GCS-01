@@ -6,6 +6,7 @@
 #include <QtCore/QCommandLineParser>
 #include <QtCore/QDir>
 #include <QtCore/QStandardPaths>
+#include <QtQml/QQmlEngine>
 #include <QtQuick/QQuickWindow>
 
 namespace gcs
@@ -50,16 +51,22 @@ std::optional<LiveOptions> videoOptions(const QCommandLineParser& parser)
 
 LiveController::LiveController(LiveOptions options)
     : options_(std::move(options)), source_(options_.input), backend_(video::makeGStreamer()),
-      session_(backend_, {}, {video::localOutput, video::webmWriter}, &playback_)
+      library_(*model_.library(), options_.directory, options_.catalogData, options_.createFolder,
+               backend_),
+      session_(backend_, {}, {video::localOutput, video::webmWriter}, &playback_),
+      diagnostics_(model_, session_, options_.directory, options_.createFolder,
+                   options_.catalogData)
 {
     // The long-lived preview wait must not starve the shared Qt pool on one-core devices.
     playback_.setMaxThreadCount(1);
+    connect(&diagnostics_, &DiagnosticsController::settled, this, &LiveController::checkShutdown);
     diskTimer_.setInterval(3000);
     connect(&diskTimer_, &QTimer::timeout, this, &LiveController::refresh);
     connect(&model_, &LiveModel::refreshRequested, this, &LiveController::refresh);
     connect(&inspection_, &QFutureWatcher<Inspection>::finished, this, [this] {
         inspecting_ = false;
         const auto result = inspection_.result();
+        diagnostics_.backend(result.capabilities);
         writer_ = result.writer;
         const bool low =
             result.bytes >= 0 && video::admit(static_cast<std::uint64_t>(result.bytes), 0,
@@ -71,11 +78,12 @@ LiveController::LiveController(LiveOptions options)
     connect(&session_, &video::Session::settled, this, &LiveController::checkShutdown);
     auto& recorder = session_.recorder();
     connect(&recorder, &video::Recorder::changed, this, &LiveController::updateCapture);
-    connect(&recorder, &video::Recorder::published, &model_, &LiveModel::published);
+    connect(&recorder, &video::Recorder::published, &library_, &LibraryController::publish);
     connect(&recorder, &video::Recorder::settled, this, &LiveController::refresh);
     connect(&model_, &LiveModel::startRequested, this, [this] {
-        if (closing_ || !model_.running() || session_.recordingBusy() || !writer_.value_or(false) ||
-            !model_.storageMessage().isEmpty() || !model_.sourceMessage().isEmpty())
+        if (closing_ || library_.changingFiles() || !model_.running() || session_.recordingBusy() ||
+            !writer_.value_or(false) || !model_.storageMessage().isEmpty() ||
+            !model_.sourceMessage().isEmpty())
             return;
         if (!session_.startRecording(
                 {options_.directory.toStdString(), video::Profile::WebmVp8, options_.createFolder}))
@@ -86,15 +94,38 @@ LiveController::LiveController(LiveOptions options)
         if (session_.displayFailed()) {
             bind();
             present();
-        } else if (model_.canRetry())
-            select(source_);
+        } else if (model_.canRetry()) {
+            auto input = source_;
+            if (auto* file = std::get_if<video::Clip>(&input))
+                file->offset = {};
+            select(std::move(input), model_.library()->duration());
+        }
     });
     connect(&model_, &LiveModel::patternRequested, this, [this] { select(video::TestPattern{}); });
     connect(&model_, &LiveModel::defaultRequested, this, [this] { select(options_.input); });
-    connect(&model_, &LiveModel::playRequested, this, [this](int index) {
-        const auto id = model_.clipId(index);
-        if (!id.isEmpty())
-            select(video::Clip{QDir(options_.directory).filePath(id + ".webm").toStdString()});
+    connect(&library_, &LibraryController::openClip, this,
+            [this](const video::Clip& clip, qint64 duration) {
+                if (select(clip, duration))
+                    emit model_.library()->playing();
+                else
+                    model_.library()->notify(
+                        tr("Playback unavailable while the source is changing."), true);
+            });
+    connect(&library_, &LibraryController::settled, this, &LiveController::checkShutdown);
+    connect(&library_, &LibraryController::volumeChanged, this, &LiveController::refresh);
+    connect(&session_, &video::Session::positionChanged, this, [this](qint64 ms) {
+        auto* browser = model_.library();
+        if (browser->duration() > 0)
+            browser->timeline(browser->duration(), ms);
+    });
+    connect(model_.library(), &LibraryModel::seekRequested, this, [this](qint64 position) {
+        const auto duration = model_.library()->duration();
+        const auto* selected = std::get_if<video::Clip>(&source_);
+        if (!selected || session_.recordingBusy() || position < 0 || position >= duration)
+            return;
+        auto clip = *selected;
+        clip.offset = std::chrono::milliseconds(position);
+        select(std::move(clip), duration);
     });
     updateCapture();
 }
@@ -104,8 +135,13 @@ bool LiveController::attach(QQuickWindow& window)
     auto* host = window.findChild<QQuickItem*>("pictureHost");
     if (!host || surface_)
         return false;
+    auto* engine = qmlEngine(host);
+    if (!engine)
+        return false;
+    library_.attach(*engine);
     auto* surface = new video::Surface(host);
     surface_ = surface;
+    diagnostics_.attach(window, *surface);
     surface->setObjectName("liveSurface");
     const auto fit = [host, surface] { surface->setSize(host->size()); };
     fit();
@@ -135,20 +171,26 @@ void LiveController::bind()
         else if (surface_->isVisible()) {
             const auto& f = session_.state().latest->format;
             surface_->submit(std::move(image), f.aspectWidth, f.aspectHeight);
+            diagnostics_.submitted(session_.state().latest->arrival);
         }
     });
 }
 
-void LiveController::select(video::Source source)
+bool LiveController::select(video::Source source, qint64 duration)
 {
-    if (closing_ || session_.recordingBusy())
-        return;
+    if (closing_ || session_.recordingBusy() || library_.changingFiles())
+        return false;
     if (session_.displayFailed())
         bind();
     if (session_.select(source)) {
         source_ = std::move(source);
+        library_.viewing(source_);
+        const auto* clip = std::get_if<video::Clip>(&source_);
+        model_.library()->timeline(duration, clip ? clip->offset.count() : 0);
         present();
+        return true;
     }
+    return false;
 }
 
 void LiveController::present()
@@ -160,6 +202,7 @@ void LiveController::present()
 
 void LiveController::updateCapture()
 {
+    library_.recording(session_.recordingBusy());
     model_.capture(session_.recordingState(), session_.recordingBusy());
     if (!closing_ && session_.recordingBusy()) {
         if (!diskTimer_.isActive())
@@ -176,9 +219,10 @@ void LiveController::refresh()
     inspection_.setFuture(
         QtConcurrent::run([backend = backend_, options = options_, writer = writer_] {
             try {
-                const bool available = writer ? *writer : backend->inspect().webmRecording;
-                return Inspection{available,
-                                  video::diskAvailable(options.directory, options.createFolder)};
+                auto capabilities = writer ? video::Capabilities{} : backend->inspect();
+                return Inspection{writer.value_or(capabilities.webmRecording),
+                                  video::diskAvailable(options.directory, options.createFolder),
+                                  std::move(capabilities)};
             } catch (...) {
                 return Inspection{};
             }
@@ -189,6 +233,8 @@ void LiveController::shutdown()
 {
     closing_ = true;
     diskTimer_.stop();
+    diagnostics_.shutdown();
+    library_.shutdown();
     session_.stop();
     checkShutdown();
 }

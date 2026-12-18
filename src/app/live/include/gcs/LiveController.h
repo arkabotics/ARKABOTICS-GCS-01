@@ -1,5 +1,7 @@
 #pragma once
 
+#include <gcs/DiagnosticsController.h>
+#include <gcs/LibraryController.h>
 #include <gcs/media/Session.h>
 #include <gcs/media/Surface.h>
 #include <gcs/presentation/LiveModel.h>
@@ -14,6 +16,7 @@ struct LiveOptions {
     video::Source input{video::TestPattern{}};
     QString directory;
     bool createFolder{};
+    QString catalogData{};
 };
 void addVideoOptions(QCommandLineParser& parser);
 [[nodiscard]] std::optional<LiveOptions> videoOptions(const QCommandLineParser& parser);
@@ -30,10 +33,14 @@ public:
         return model_;
     }
     [[nodiscard]] bool attach(QQuickWindow& window);
+    void configure(Sampling sampling)
+    {
+        diagnostics_.configure(sampling);
+    }
     void shutdown();
     [[nodiscard]] bool pending() const
     {
-        return session_.active() || inspecting_;
+        return session_.active() || inspecting_ || library_.pending() || diagnostics_.pending();
     }
     [[nodiscard]] const video::Snapshot& state() const
     {
@@ -47,9 +54,10 @@ private:
     struct Inspection {
         bool writer{};
         qint64 bytes{-1};
+        video::Capabilities capabilities{};
     };
     void bind();
-    void select(video::Source source);
+    bool select(video::Source source, qint64 duration = 0);
     void refresh();
     void present();
     void updateCapture();
@@ -59,8 +67,10 @@ private:
     video::Source source_;
     LiveModel model_;
     std::shared_ptr<const video::Backend> backend_;
+    LibraryController library_;
     QThreadPool playback_;
     video::Session session_;
+    DiagnosticsController diagnostics_;
     QPointer<video::Surface> surface_;
     QFutureWatcher<Inspection> inspection_;
     QTimer diskTimer_;

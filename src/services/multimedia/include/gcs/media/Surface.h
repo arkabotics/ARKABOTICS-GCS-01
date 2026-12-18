@@ -4,6 +4,7 @@
 #include <QtQuick/QQuickItem>
 
 #include <atomic>
+#include <memory>
 
 namespace gcs::video
 {
@@ -16,7 +17,12 @@ public:
     void submit(QImage image, int aspectWidth = 1, int aspectHeight = 1);
     [[nodiscard]] quint64 textureCount() const
     {
-        return textures_.load();
+        return textures_->load();
+    }
+    // A render callback may finish after the GUI disconnects the observer.
+    [[nodiscard]] std::shared_ptr<const std::atomic<quint64>> textureCounter() const
+    {
+        return textures_;
     }
 signals:
     void outputFailed();
@@ -28,6 +34,6 @@ protected:
 private:
     QImage latest_;
     QSizeF displaySize_;
-    std::atomic<quint64> textures_{};
+    std::shared_ptr<std::atomic<quint64>> textures_ = std::make_shared<std::atomic<quint64>>(0);
 };
 } // namespace gcs::video

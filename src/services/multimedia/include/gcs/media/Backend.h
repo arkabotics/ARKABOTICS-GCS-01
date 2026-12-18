@@ -26,12 +26,27 @@ struct Capabilities {
     bool mp4H264{};
     bool cameraAdapter{};
     bool webmRecording{};
+    int hardwareDecoderFactories{};
+    std::string activeTracers{};
 };
 
+struct Preview {
+    QImage image;
+    std::chrono::milliseconds duration{};
+    int width{};
+    int height{};
+    QString codec;
+    Error error{Error::UnsupportedFormat};
+};
 class Backend
 {
 public:
     virtual ~Backend() = default;
+    // Bounded, worker-only metadata and thumbnail request.
+    [[nodiscard]] virtual Preview preview(const Clip&) const
+    {
+        return {};
+    }
     // Both operations run outside the GUI event loop.
     [[nodiscard]] virtual Capabilities inspect() const = 0;
     [[nodiscard]] virtual Result run(const Source& source, const Submit& submit,

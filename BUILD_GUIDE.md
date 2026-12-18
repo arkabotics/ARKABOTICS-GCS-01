@@ -4,7 +4,7 @@ The SDK-free build starts with the [telemetry shell](docs/DESIGN_SYSTEM.md), det
 
 ## Toolchain
 
-| Requirement | Reason | Linux cloud kit used for M06–M08 |
+| Requirement | Reason | Linux cloud kit used for M06–M10 |
 | --- | --- | --- |
 | C++20 compiler and standard library | Standard C++ without language extensions | GCC 14.2.0 on Debian 13 x86-64 |
 | CMake ≥ 3.25 and CTest | Preset schema 6, header file sets, test inventory and JUnit output | 3.31.6 |
@@ -17,7 +17,7 @@ Use the same Qt kit for CMake, runtime libraries, QML imports and platform plugi
 
 ## Live View
 
-On Linux, install the base Qt kit below and the [GStreamer packages and FFmpeg fixture tools](docs/MEDIA_FOUNDATION.md#reproduce-the-prototype). In the prepared cloud workspace source `/workspace/.gcs-tools/activate.sh` and then `/workspace/.gcs-tools/gst-1.26.2/activate.sh`. The `media` preset uses Release, tests and `GCS_MEDIA_GSTREAMER=ON`.
+On Linux, install the base Qt kit below and the [GStreamer packages and FFmpeg fixture tools](docs/MEDIA_FOUNDATION.md#reproduce-the-prototype). In the prepared cloud workspace source `/workspace/.gcs-tools/activate.sh` and then `/workspace/.gcs-tools/gst-1.26.2/activate.sh`. The `media` preset uses Release, tests and `GCS_MEDIA_GSTREAMER=ON`. M09 needs Qt SQL and the matching QSQLITE plugin (Debian `qt6-base-dev` and `libqt6sql6-sqlite`). The base presets require neither. See [library storage and use](docs/MEDIA_LIBRARY.md).
 
 ```sh
 cmake --preset media
@@ -31,6 +31,8 @@ Use one input per launch. With no video option the paced GStreamer test pattern 
 
 Select an existing dedicated output folder with `--video-dir /absolute/path`. Otherwise the app uses Arkabotics under the Qt Movies location. It creates that folder on the first confirmed attempt. Review [volume and format limits](docs/RECORDING_ARCHITECTURE.md#implemented-path) before capturing. `--recording` still selects telemetry CSV. The probe remains separate. See [the Live View controls](docs/DESIGN_SYSTEM.md#live-view).
 
+The [Engineering workspace](docs/DIAGNOSTICS.md) is part of the same media executable. No extra runtime SDK is needed. The tests use a writable temporary directory. `GCS_QML_PROFILING` defaults to OFF. Use a separate local build for [developer traces](DEBUGGING_GUIDE.md#engineering-traces) and never ship a build with QML debugging enabled.
+
 ## Base installation
 
 ### Debian 13
@@ -39,7 +41,7 @@ On a normal Debian development machine with installation privileges, install the
 
 ```sh
 sudo apt-get update
-sudo apt-get install build-essential cmake ninja-build qt6-base-dev qt6-declarative-dev \
+sudo apt-get install build-essential cmake ninja-build qt6-base-dev libqt6sql6-sqlite qt6-declarative-dev \
   qt6-base-dev-tools qt6-declarative-dev-tools qt6-qpa-plugins libxkbcommon-dev \
   qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtqml \
   qml6-module-qtqml-models qml6-module-qtqml-workerscript qml6-module-qttest \

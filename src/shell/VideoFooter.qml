@@ -10,7 +10,7 @@ Item {
     required property bool chrome
     signal hideControls
     signal toggleFull
-    readonly property string warning: model.recordFailed || model.busy || saved.running ? model.recordNotice : (model.storageMessage || (model.running ? model.sourceMessage : ""))
+    readonly property string warning: model.recordFailed || model.busy ? model.recordNotice : model.library.busy ? qsTr("Updating media library…") : model.library.indexWarning || (saved.running ? model.recordNotice : model.storageMessage || (model.running ? model.sourceMessage : ""))
     Rectangle {
         visible: footer.chrome && footer.model.running
         anchors.left: parent.left
@@ -80,17 +80,26 @@ Item {
         }
     }
 
+    PlaybackSeek {
+        id: timeline
+        theme: footer.theme
+        library: footer.model.library
+        visible: footer.chrome && !footer.model.sourceFault && !library.busy && library.duration > 0 && !footer.model.busy && (footer.model.running || footer.model.canRetry)
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: footer.theme.xl
+    }
     Rectangle {
         id: feedback
         objectName: "videoNotice"
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: footer.theme.xl
+        anchors.bottomMargin: footer.theme.xl + (timeline.visible ? footer.theme.target + footer.theme.sm : 0)
         height: Math.max(footer.theme.target, alert.implicitHeight + footer.theme.md)
         width: Math.min(footer.width - footer.theme.px(548), Math.max(alert.implicitWidth, footer.theme.target) + 2 * footer.theme.lg)
         color: footer.theme.videoPlate
         radius: footer.theme.radius
-        visible: footer.warning !== "" && (footer.model.recordFailed || footer.model.busy || footer.model.storageMessage !== "" || footer.model.sourceMessage !== "" || saved.running)
+        visible: footer.warning !== ""
         Text {
             id: alert
             width: parent.width - 2 * footer.theme.lg
@@ -109,6 +118,9 @@ Item {
         }
         Connections {
             target: footer.model
+            function onSourceChanged() {
+                saved.stop();
+            }
             function onRecordingChanged() {
                 if (!footer.model.busy && !footer.model.recordFailed && footer.model.recordNotice)
                     saved.restart();

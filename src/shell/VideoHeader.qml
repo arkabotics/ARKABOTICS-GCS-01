@@ -61,7 +61,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 Text {
-                    text: bar.model.sourceLabel
+                    text: bar.model.sourceLabel + (bar.model.diagnostics.active ? "  •  DIAG" : "")
                     font.family: bar.theme.family
                     font.pixelSize: bar.theme.body
                     font.weight: Font.Medium

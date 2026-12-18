@@ -71,6 +71,7 @@ Error Pipeline::build(const Source& source)
     if (!graph_)
         return Error::BackendUnavailable;
     auto* sink = add("appsink");
+    sink_ = sink;
     auto* convert = add("videoconvert");
     if (!sink || !convert)
         return Error::MissingPlugin;
@@ -157,6 +158,10 @@ Error Pipeline::build(const Source& source)
 
 namespace
 {
+// GStreamer takes a bitmask. Flush discards queued output and accurate seek
+// decodes from the preceding keyframe to the requested stream time.
+constexpr auto seekFlags = static_cast<GstSeekFlags>(GST_SEEK_FLAG_FLUSH | GST_SEEK_FLAG_ACCURATE);
+
 struct BusState {
     bool ended{};
     Failure failure;
@@ -215,7 +220,15 @@ Failure Pipeline::watch(const std::stop_token& token)
     {
         // A wakeup interrupts blocking context iteration even with a silent source.
         std::stop_callback interrupt(token, [context] { g_main_context_wakeup(context); });
-        if (gst_element_set_state(graph_, GST_STATE_PLAYING) == GST_STATE_CHANGE_FAILURE) {
+        if (offset_.count() &&
+            (gst_element_set_state(graph_, GST_STATE_PAUSED) == GST_STATE_CHANGE_FAILURE ||
+             gst_element_get_state(graph_, nullptr, nullptr, 2 * GST_SECOND) !=
+                 GST_STATE_CHANGE_SUCCESS ||
+             !gst_element_seek_simple(
+                 graph_, GST_FORMAT_TIME, seekFlags,
+                 std::chrono::duration_cast<std::chrono::nanoseconds>(offset_).count()))) {
+            state.failure = {Error::UnsupportedFormat, Stage::Decode};
+        } else if (gst_element_set_state(graph_, GST_STATE_PLAYING) == GST_STATE_CHANGE_FAILURE) {
             state.failure = {Error::SourceUnavailable, Stage::Input};
         } else {
             while (!token.stop_requested() && !state.ended)
@@ -242,6 +255,8 @@ Result Pipeline::execute(const Source& source, const std::stop_token& token)
         return {{error, Stage::Input}};
     if (token.stop_requested())
         return {};
+    if (const auto* clip = std::get_if<Clip>(&source))
+        offset_ = clip->offset;
     auto failure = watch(token);
     // NULL retires streaming tasks before callback data and the open descriptor are destroyed.
     const auto result = gst_element_set_state(graph_, GST_STATE_NULL);

@@ -8,7 +8,7 @@ Check `build/media/bin/gcs --help` for `--video-file`. An idle telemetry screen 
 
 Run `ctest --test-dir build/media -V -R '^media[.]live_ui'`. To capture real window states, create an empty directory and set `GCS_LIVE_CAPTURE` to its absolute path for a single `media.live_ui` run. Optionally set `GCS_LIVE_FIXTURE` to a trusted, supported local video several seconds long. Use synthetic fixtures and inspect captures before sharing. They can contain video, path names and storage information.
 
-If recording is disabled, check the storage button, available writer plugins, negotiated format and the current source. Refresh after restoring a volume. During finalization wait for a verified clip or a fault. The in-memory library clears on exit. A missing entry never authorizes deleting files.
+If recording is disabled, check the storage button, available writer plugins, negotiated format and the current source. Refresh after restoring a volume. During finalization wait for a verified clip or a fault. The [SQLite catalog](docs/MEDIA_LIBRARY.md#storage-locations) survives exit. Check the active video directory, Qt SQL plugin, data permissions, mounted volume and file revision. Refresh to reconcile changes. Use `ctest --test-dir build/media -V -R "^media[.]library$"` to reproduce storage checks in temporary directories. A missing entry never authorizes deleting files.
 
 ## Recording faults
 
@@ -89,3 +89,34 @@ On Linux, isolate a test by setting `XDG_CONFIG_HOME` to an empty temporary dire
 Run `build/media/bin/gcs_media_probe --capabilities` in the same runtime environment as the failing source. Inspect `gst-inspect-1.0` for the factories named in the [compatibility report](docs/MEDIA_COMPATIBILITY.md#m06-prototype). Check `QSG_INFO=1` on an actual window. A software renderer, a registry match and a hardware decoder are three separate observations.
 
 For `source-unavailable` inspect local volume, file identity, file permissions or the explicit V4L2 device. For `unsupported-format` confirm the codec, upright progressive SDR format, dimensions and frame rate using a trusted fixture. For `source-interrupted` compare the last accepted PTS with the source timeline and re-open only after retirement. An overdue release blocks replacement. Capture owner thread stacks without destroying native buffers. Use `GST_DEBUG=2` only during a controlled diagnosis. Native logs may contain paths, so sanitize them before sharing. No per-frame tracing is needed for the [short benchmark](docs/PERFORMANCE_BUDGET.md#m06-short-runs).
+
+## Engineering traces
+
+Use [Engineering](docs/DIAGNOSTICS.md) first. Compare the nominal rate with inbox and estimated presentation rates, then inspect source state, preview replacements, frame age and missed hooks. Make two samples in Manual mode. Use the event tab to locate recording transitions. Export only from a controlled run. Protect external profiler output separately because it can identify files, system resources and object addresses.
+
+### GStreamer
+
+Use a test-only working folder with spare space. The standard stats and resource-usage tracers are opt-in at process launch. The standalone probe and the application inspect registered active tracers through `gst_tracing_get_active_tracers()`. Prefer the bounded probe for troubleshooting. Use an absolute output filename for each process.
+
+```sh
+gst-inspect-1.0 coretracers
+GST_TRACERS='stats;rusage' build/media/bin/gcs_media_probe --capabilities
+GST_TRACERS='stats;rusage' GST_DEBUG_NO_COLOR=1 GST_DEBUG=GST_TRACER:7 \
+  GST_DEBUG_FILE="$PWD/build/media/engineering-trace.log" \
+  timeout 10s build/media/bin/gcs_media_probe --duration-ms 800
+```
+
+Inspect buffer, thread and process records with the matching GStreamer tools, or review the text log. High-volume native logs can change frame timing and fill storage. Leave all tracer variables unset in deployment. Debian 13 GStreamer 1.26.2 produced stats and resource records for both a local MP4 and a test pattern here. Its optional `latency` tracer timed out before normal completion, also with standalone `gst-launch-1.0` on a test pattern. Avoid that tracer on this kit. The application timing windows work without it.
+
+### Qt Quick and QML
+
+```sh
+QSG_INFO=1 QSG_RENDER_TIMING=1 build/media/bin/gcs --smoke-test
+cmake -S . -B build/qml-profile -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+  -DGCS_MEDIA_GSTREAMER=ON -DGCS_QML_PROFILING=ON -DBUILD_TESTING=OFF
+cmake --build build/qml-profile --target gcs --parallel 3
+qmlprofiler --include scenegraph,creating,binding -o build/qml-profile/startup.qtd \
+  "$PWD/build/qml-profile/bin/gcs" --smoke-test
+```
+
+The QML connector grants powerful debugging access. Use only on a trusted local machine. Launch through the local profiler and avoid exposing a TCP port. Omit `--smoke-test` for an interactive session and close the window to finish. Open the QTD trace in Qt Creator. Compare binding evaluation, object creation and scene graph activity while navigating. Renderer logging and timing detail vary by backend. The offscreen software run reported the backend only. Neither the connector nor disk tracing is necessary to collect a JSON report.

@@ -14,6 +14,9 @@
 #include <QtCore/QTimer>
 #include <QtGui/QGuiApplication>
 #include <QtQml/QQmlApplicationEngine>
+#ifdef QT_QML_DEBUG
+#include <QtQml/QQmlDebuggingEnabler>
+#endif
 #include <QtQuick/QQuickWindow>
 
 #include <chrono>
@@ -128,6 +131,9 @@ int main(int argc, char* argv[])
         }
         settings.observeWindow(*window);
 #ifdef GCS_LIVE_VIEW
+        live.configure(settings.effective().sampling);
+        QObject::connect(&settings, &gcs::SettingsController::configurationChanged, &live,
+                         [&] { live.configure(settings.effective().sampling); });
         if (!live.attach(*window)) {
             qCritical("Live View endpoint is missing");
             app.exit(EXIT_FAILURE);

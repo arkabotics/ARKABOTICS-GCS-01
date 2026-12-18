@@ -1,9 +1,10 @@
 #pragma once
 
 #include <QtCore/QObject>
-#include <QtCore/QStringList>
 #include <QtQml/qqmlregistration.h>
 #include <gcs/domain/media/Capture.h>
+#include <gcs/presentation/DiagnosticsModel.h>
+#include <gcs/presentation/LibraryModel.h>
 
 namespace gcs
 {
@@ -32,8 +33,13 @@ class LiveModel : public QObject
     Q_PROPERTY(QString space READ space NOTIFY storageChanged FINAL)
     Q_PROPERTY(QString storageMessage READ storageMessage NOTIFY storageChanged FINAL)
     Q_PROPERTY(QString directory READ directory NOTIFY storageChanged FINAL)
-    Q_PROPERTY(QStringList clips READ clips NOTIFY libraryChanged FINAL)
+    Q_PROPERTY(gcs::LibraryModel* library READ library CONSTANT FINAL)
+    Q_PROPERTY(gcs::DiagnosticsModel* diagnostics READ diagnostics CONSTANT FINAL)
 public:
+    [[nodiscard]] DiagnosticsModel* diagnostics()
+    {
+        return &diagnostics_;
+    }
     [[nodiscard]] double aspect() const
     {
         return aspect_;
@@ -110,16 +116,14 @@ public:
     {
         return directory_;
     }
-    [[nodiscard]] QStringList clips() const
+    [[nodiscard]] LibraryModel* library()
     {
-        return clips_;
+        return &library_;
     }
     void present(const video::Source& source, const video::Snapshot& snapshot, bool displayFailed,
                  bool encodable);
     void capture(const video::CaptureState& state, bool busy);
     void storage(const QString& directory, qint64 bytes, bool writerAvailable, bool low);
-    void published(const video::Artifact& file);
-    [[nodiscard]] QString clipId(int index) const;
 
 signals:
     void startRequested();
@@ -127,12 +131,10 @@ signals:
     void retryRequested();
     void defaultRequested();
     void patternRequested();
-    void playRequested(int index);
     void refreshRequested();
     void sourceChanged();
     void recordingChanged();
     void storageChanged();
-    void libraryChanged();
 
 private:
     double aspect_{1.0};
@@ -154,7 +156,7 @@ private:
     QString space_{};
     QString storageMessage_{};
     QString directory_{};
-    QStringList clips_{};
-    QStringList ids_;
+    LibraryModel library_;
+    DiagnosticsModel diagnostics_;
 };
 } // namespace gcs

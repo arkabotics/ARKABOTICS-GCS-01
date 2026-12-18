@@ -16,6 +16,8 @@ struct TestPattern {
 };
 struct Clip {
     std::string localPath;
+    std::string identity{};
+    std::chrono::milliseconds offset{};
 };
 struct Camera {
     unsigned index{};
@@ -65,6 +67,8 @@ struct Format {
     std::string layout;
     std::string decoder;
     std::string colorimetry;
+    // Known only when the backend can identify the path that produced the frame.
+    std::optional<bool> hardwareDecodeUsed{};
     bool operator==(const Format&) const = default;
 };
 

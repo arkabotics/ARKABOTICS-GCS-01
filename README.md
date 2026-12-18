@@ -2,7 +2,7 @@
 
 Native C++20 and Qt Quick touchscreen research application. The optional Linux build opens [Live View](docs/DESIGN_SYSTEM.md#live-view). The SDK-free build opens telemetry. Both work offline. Map, Health, Inputs and Logs are incomplete. There are no aircraft connections or control functions.
 
-**Milestone 08 · Live View.** With the [Qt and GStreamer prerequisites](BUILD_GUIDE.md#live-view) installed, run the following.
+**Milestone 10 · [Multimedia engineering diagnostics](docs/DIAGNOSTICS.md).** With the [Qt and GStreamer prerequisites](BUILD_GUIDE.md#live-view) installed, run the following.
 
 ```sh
 cmake --preset media
@@ -11,7 +11,9 @@ ctest --preset media
 build/media/bin/gcs
 ```
 
-The default source is a live test pattern. Try `--video-file /absolute/path/clip.webm` for playback. Tap the picture to hide or restore controls. Select the red button to review the recording format and folder. The library lists up to 32 verified clips from this run. Open the Arkabotics menu for telemetry or the gear for Setup. See [window and recording ownership](docs/adr/0013-live-view-binding.md) and [UI timings](docs/PERFORMANCE_BUDGET.md#m08-live-view).
+Select **ARKABOTICS → Engineering** to start observation. Use **Sample** for manual readings, **Stop run** to freeze and **Export JSON** to save a report. Return to Live View to measure the full picture. See [measurement boundaries](docs/DIAGNOSTICS.md#measurement-boundaries), [developer traces](DEBUGGING_GUIDE.md#engineering-traces) and [media library and storage](docs/MEDIA_LIBRARY.md).
+
+The default source is a live test pattern. Try `--video-file /absolute/path/clip.webm` for playback. Tap the picture to hide or restore controls. Select the red button to review the recording format and folder. Open the library below Record to browse, sort, search, play, seek and export videos. Only recordings whose verified publication still matches the file can be deleted. Open the Arkabotics menu for telemetry or the gear for Setup. See [window and recording ownership](docs/adr/0013-live-view-binding.md) and [UI timings](docs/PERFORMANCE_BUDGET.md#m08-live-view).
 
 **Milestone 07 adds [independent local recording](docs/MEDIA_FOUNDATION.md#record-a-local-clip).** The optional Linux harness records video-only VP8/WebM on explicit request. It verifies the staged file before publication and reports the library event in JSON. See [limits](docs/RECORDING_ARCHITECTURE.md#implemented-path) and [concurrent measurements](docs/PERFORMANCE_BUDGET.md#m07-concurrent-recording).
 

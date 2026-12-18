@@ -42,6 +42,7 @@ struct Destination {
 struct Artifact {
     std::string id;
     std::string createdUtc;
+    std::string identity{};
     std::uint64_t sessionId{};
     std::uint64_t bytes{};
     std::uint64_t frames{};
