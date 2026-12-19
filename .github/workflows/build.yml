@@ -50,7 +50,25 @@ jobs:
       - name: Build
         run: cmake --build --preset ${{ matrix.preset }} --parallel 3
       - name: Test
+        id: tests
         run: ctest --preset ${{ matrix.preset }} --output-junit "${{ github.workspace }}/results.xml"
+
+      - name: Annotate failed tests
+        if: failure() && steps.tests.outcome == 'failure'
+        shell: python
+        run: |
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          if Path("results.xml").is_file():
+              for case in ET.parse("results.xml").iter("testcase"):
+                  if case.find("failure") is None and case.find("error") is None:
+                      continue
+                  lines = case.findtext("system-out", "").splitlines()
+                  start = next((i for i, line in enumerate(lines)
+                                if "FAIL!" in line or "QFATAL" in line), max(0, len(lines) - 8))
+                  message = case.get("name") + ": " + " ".join(lines[start:start + 5])
+                  print("::error::" + message[:1500].replace("%", "%25"))
 
       - name: Verify expected tests ran
         shell: python
@@ -66,15 +84,42 @@ jobs:
           if missing:
               raise SystemExit(f"Missing or skipped tests: {sorted(missing)}")
 
-      - name: Check source quality
+      - name: Install source quality tools
         if: runner.os == 'Linux' && matrix.preset == 'debug'
         run: |
           sudo apt-get update
           sudo apt-get install -y clang-format-19 clang-tidy-19
+
+      - name: Check C++ formatting
+        if: runner.os == 'Linux' && matrix.preset == 'debug'
+        run: |
           find src tests benchmarks -type f \( -name '*.h' -o -name '*.cpp' \) -print0 |
             xargs -0 clang-format-19 --dry-run --Werror
-          clang-tidy-19 -p build/debug src/*/*.cpp tests/*.cpp src/domain/media/*.cpp src/application/media/*.cpp tests/multimedia/LifecycleTest.cpp
-          cmake --build --preset debug --target check-qml
+
+      - name: Analyze desktop C++
+        id: analysis
+        shell: bash
+        if: runner.os == 'Linux' && matrix.preset == 'debug'
+        run: |
+          clang-tidy-19 -p build/debug src/*/*.cpp tests/*.cpp src/domain/media/*.cpp \
+            src/application/media/*.cpp tests/multimedia/LifecycleTest.cpp 2>&1 | tee tidy.log
+
+      - name: Lint QML
+        id: lint
+        shell: bash
+        if: runner.os == 'Linux' && matrix.preset == 'debug'
+        run: cmake --build --preset debug --target check-qml 2>&1 | tee lint.log
+
+      - name: Annotate analysis failures
+        if: failure() && (steps.analysis.outcome == 'failure' || steps.lint.outcome == 'failure')
+        shell: python
+        run: |
+          from pathlib import Path
+          log = Path("lint.log") if Path("lint.log").exists() else Path("tidy.log")
+          lines = log.read_text(errors="replace").splitlines()
+          errors = [line for line in lines if "error:" in line or "Warning:" in line or "Error while processing" in line]
+          for line in (errors or lines[-5:])[:8]:
+              print("::error::" + line[:1000].replace("%", "%25"))
 
       - name: Build and test optional local video harness
         if: runner.os == 'Linux' && matrix.preset == 'debug'
