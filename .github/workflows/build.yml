@@ -49,6 +49,15 @@ jobs:
         run: cmake --preset ${{ matrix.preset }}
       - name: Build
         run: cmake --build --preset ${{ matrix.preset }} --parallel 3
+
+      - name: Locate system fonts for offscreen Qt tests
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $fonts = Join-Path $env:WINDIR 'Fonts'
+          if (!(Test-Path $fonts -PathType Container)) { throw "Missing Windows font directory: $fonts" }
+          "QT_QPA_FONTDIR=$fonts" >> $env:GITHUB_ENV
+
       - name: Test
         id: tests
         run: ctest --preset ${{ matrix.preset }} --output-junit "${{ github.workspace }}/results.xml"

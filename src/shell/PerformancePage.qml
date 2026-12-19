@@ -35,8 +35,8 @@ Item {
                 Layout.fillWidth: true
             }
             Rectangle {
-                width: page.theme.px(8)
-                height: width
+                implicitWidth: page.theme.px(8)
+                implicitHeight: implicitWidth
                 radius: width / 2
                 color: page.theme.good
             }

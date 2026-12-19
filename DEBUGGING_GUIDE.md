@@ -36,6 +36,8 @@ Read `build/debug/Testing/Temporary/LastTest.log` immediately after a failing ru
 | --- | --- |
 | Qt6 or a component is missing | Check `CMAKE_PREFIX_PATH`, compiler architecture and Qt development packages. Inspect `Qt6_DIR` in the cache. Use a fresh build tree after changing kits. |
 | No display, platform plugin failure or missing import | For headless runs use both offscreen settings below. Check the loaded platform, QML search paths and plugin dependencies. Never mix plugin versions. |
+| Windows offscreen tests report `QFontDatabase: Cannot find font directory` | The Qt kit omits fonts. In PowerShell, run `$env:QT_QPA_FONTDIR = Join-Path $env:WINDIR 'Fonts'` before CTest, as CI does. Fix this warning first because `workspace.integration` treats warnings as failures. |
+| QML lint reports `Quick.layout-positioning` | A layout controls its children's geometry. Use implicit sizes or `Layout.preferredWidth` and `Layout.preferredHeight` for a child's requested size. |
 | Root creation fails | Break in `gcs::loadMainWindow`. Check the required application name, module URI, generated `build/debug/qml/Arkabotics/Shell/qmldir` and static plugin link. Read the original QML diagnostic before the bootstrap error. |
 | Smoke test times out | Check the first swap, initial source result, queued callback and last-window close. A CTest timeout without the 15-second diagnostic may indicate a blocked GUI event loop. |
 | Staged executable fails only after installation | Check native library resolution, Qt platform plugins and Qt Quick runtime modules. A staged binary can still depend on the development kit. |
