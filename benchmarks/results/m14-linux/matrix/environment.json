@@ -1,0 +1,78 @@
+{
+  "gitBase": "87bbfbf84a3fb5418e63b3f029d7737b50237522",
+  "os": "Debian GNU/Linux 13 (trixie)",
+  "kernel": "6.18.64",
+  "arch": "x86_64",
+  "allowedCPUs": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "model": "AMD EPYC 9V74 80-Core Processor",
+  "cpuMax": "400000 100000",
+  "memoryMax": "34359738368",
+  "disk": "overlayfs",
+  "cameras": [],
+  "renderNodes": [],
+  "toolVersions": {
+    "c++": "c++ (Debian 14.2.0-19) 14.2.0",
+    "cmake": "cmake version 3.31.6",
+    "ninja": "1.12.1",
+    "ffmpeg": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+    "qmlprofiler": "qmlprofiler 6.8.2",
+    "gst-launch-1.0": "gst-launch-1.0 version 1.26.2"
+  },
+  "python": "3.12.14",
+  "build": [
+    "CMAKE_BUILD_TYPE:STRING=Release",
+    "CMAKE_CXX_FLAGS_RELEASE:STRING=-O3 -DNDEBUG",
+    "GCS_MEDIA_GSTREAMER:BOOL=ON",
+    "GCS_QML_PROFILING:BOOL=OFF"
+  ],
+  "qtPlatform": "offscreen",
+  "qtBackend": "software",
+  "requestedRhi": null,
+  "capabilities": {
+    "acceleration": "unverified",
+    "activeTracers": "",
+    "engine": "GStreamer 1.26.2",
+    "hardwareDecoderFactories": 0,
+    "mp4H264Factories": true,
+    "patternFactory": true,
+    "qt": "6.8.2",
+    "v4l2Factory": true,
+    "webmRecordingFactories": true,
+    "webmVp8Factories": true
+  },
+  "probeSha256": "bb45110dda06dab60d47933dc3b485fcec455c38f39d4767be0d54b6be11a4e8",
+  "uiSha256": "72ede77a93448f5a20e63acb5eef7d76554d28c41944cd5f741070906d82f94b",
+  "planSha256": "8812fb8a80b875008bf1b9559b8c5081d29640793eeb8e64ef9a13405e622f91",
+  "files": [
+    {
+      "name": "vp8.webm",
+      "width": 1280,
+      "height": 720,
+      "rate": 30,
+      "sha256": "e8cb34429219dd32646dc4fb527ce82d6908b665efb6ef630b6dc5895c4b3178",
+      "bytes": 3761265
+    },
+    {
+      "name": "avc.mp4",
+      "width": 1920,
+      "height": 1080,
+      "rate": 30,
+      "sha256": "2b9b24e1d7258a40cb98ca984d6924a6c019dac3db38f8dbbf3d61503532d499",
+      "bytes": 8527581
+    },
+    {
+      "name": "fast.mp4",
+      "width": 1280,
+      "height": 720,
+      "rate": 60,
+      "sha256": "958bd991e9a673a556135789d5fa5156a57d7fce29c63920e4bf68de2af362f9",
+      "bytes": 5853351
+    }
+  ]
+}

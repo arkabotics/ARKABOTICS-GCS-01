@@ -82,13 +82,16 @@ jobs:
       - name: Verify expected tests ran
         shell: python
         run: |
+          import sys
           import xml.etree.ElementTree as ET
           cases = ET.parse("results.xml").findall(".//testcase")
           passed = {case.get("name") for case in cases if case.get("status") == "run"}
-          expected = {"bootstrap.unit", "shell.quick", "app.smoke", "profile.cli", "sources.unit",
+          expected = {"bootstrap.unit", "shell.quick", "app.smoke", "app.fullscreen", "profile.cli", "sources.unit",
                       "session.unit", "session.integration", "simulation.smoke",
                       "recording.smoke", "recording.corrupt", "shell.integration", "shell.scaled",
                       "media.lifecycle", "performance.unit", "settings.integration", "settings.scaled", "workspace.integration"}
+          if sys.platform == "linux":
+              expected.add("app.version")
           missing = expected - passed
           if missing:
               raise SystemExit(f"Missing or skipped tests: {sorted(missing)}")
@@ -140,6 +143,8 @@ jobs:
           cmake --build build/media --parallel 3 --target gcs_media_probe video_test video_lifecycle_test video_frame_test recording_test library_test live_ui_test diagnostics_test gcs
           cmake --build build/media --parallel 3 --target gcs_bench_ui gcs_bench_copy gcs_bench_profile
           python3 -B benchmarks/scripts/test_benchmarks.py
+          cpack --config build/media/CPackConfig.cmake -B build/packages
+          sh cmake/verify-linux-package.sh build/packages/*.tar.gz 0.15.0-research.1
           ctest --test-dir build/media -R '^media[.]' --no-tests=error --output-on-failure
           find benchmarks src/services/diagnostics src/services/multimedia src/services/media_library src/app/media src/app/live -name '*.cpp' -print0 |
             xargs -0 clang-tidy-19 -p build/media tests/multimedia/DiagnosticsTest.cpp tests/multimedia/VideoTest.cpp tests/multimedia/FrameTest.cpp tests/multimedia/RecordingTest.cpp tests/multimedia/LiveUiTest.cpp tests/multimedia/LibraryTest.cpp
@@ -156,14 +161,15 @@ jobs:
           QT_QUICK_BACKEND: software
         run: ./gcs --smoke-test --scenario normal --seed 42
 
-      - name: Deploy Qt and smoke test the staged Windows executable
+      - name: Package and test the extracted Windows telemetry edition
         if: runner.os == 'Windows' && matrix.preset == 'release'
         shell: pwsh
-        env:
-          QT_QPA_PLATFORM: offscreen
-          QT_QUICK_BACKEND: software
-        run: |
-          windeployqt --release --qmldir src/shell --include-plugins qoffscreen build/stage/bin/gcs.exe
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $process = Start-Process -FilePath (Resolve-Path build/stage/bin/gcs.exe) -ArgumentList '--smoke-test', '--scenario', 'normal', '--seed', '42' -WorkingDirectory build/stage/bin -Wait -PassThru
-          exit $process.ExitCode
+        run: ./packaging/windows-portable.ps1
+
+      - name: Save the tested Windows archive for review
+        if: runner.os == 'Windows' && matrix.preset == 'release' && github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64-telemetry
+          path: dist/*-windows-x64-telemetry.zip*
+          if-no-files-found: error

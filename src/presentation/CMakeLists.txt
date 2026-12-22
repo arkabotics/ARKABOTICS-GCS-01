@@ -19,4 +19,4 @@ target_sources(gcs_presentation PUBLIC FILE_SET HEADERS BASE_DIRS include FILES
 # The generated registrar includes the exported header by its file name.
 target_include_directories(gcs_presentation PRIVATE include/gcs/presentation)
 target_link_libraries(gcs_presentation PUBLIC Qt6::Core Qt6::Gui Qt6::Qml gcs_contracts PRIVATE gcs_options)
-target_compile_definitions(gcs_presentation PRIVATE GCS_VERSION="${PROJECT_VERSION}")
+target_compile_definitions(gcs_presentation PRIVATE GCS_VERSION="${GCS_RELEASE_VERSION}")

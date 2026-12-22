@@ -2,11 +2,11 @@
 
 import argparse
 import json
-import os
 from pathlib import Path
 import subprocess
 import tempfile
 
+from display import add_display, check_display, environment_for
 from observe import observe
 
 PLAN = Path(__file__).resolve().parents[1] / "workloads/linux.json"
@@ -39,33 +39,53 @@ def check_output(folder, row):
     row["partialFiles"] = len(list(folder.glob("*.partial")))
 
 
+def completed(row):
+    value = row["result"]
+    camera = row["workload"] == "camera"
+    if (row["exit"] or row["timeout"] or not row["displayMatched"]
+            or not value.get("durationReached") or value.get("error") != "none"
+            or value.get("source") != ("camera" if camera else "synthetic")
+            or value.get("phase") != "idle" or value.get("overdue", True)
+            or value.get("cleanupFailed", True) or value.get("displayFailed", True)
+            or not value.get("textures") or not value.get("delivered")):
+        return False
+    capture = value.get("recording", {})
+    return camera or (row["verification"]["match"] and row["partialFiles"] == 0
+                      and capture.get("libraryNotifications") == 1
+                      and not capture.get("overdue", True) and not capture.get("cleanupFailed", True)
+                      and not capture.get("frameLimitReached", True))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("probe", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--camera", type=int, choices=range(256), metavar="INDEX")
+    add_display(parser)
     args = parser.parse_args()
     camera = args.camera is not None
     plan = json.loads(PLAN.read_text())["camera" if camera else "extended"]
     seconds = plan["seconds"]
     with args.output.open("x") as target, tempfile.TemporaryDirectory() as folder:
         root = Path(folder)
-        env = dict(os.environ, QT_QPA_PLATFORM="offscreen", QT_QUICK_BACKEND="software",
-                   XDG_CONFIG_HOME=folder)
+        env = environment_for(folder, args.display)
         command = [args.probe, "--profile", "efficiency", "--duration-ms", str(seconds * 1000)]
+        if args.display:
+            command.append("--fullscreen")
         if camera:
             command += ["--camera", str(args.camera)]
         else:
             command += ["--record-dir", root, "--record-format", "webm-vp8",
                         "--record-ms", str(plan["recordSeconds"] * 1000)]
         row = observe(command, env, seconds + 45, plan.get("sampleSeconds", 1))
+        check_display(row, env)
         row["workload"] = "camera" if camera else "extended"
         row["plan"] = plan
         if not camera:
             check_output(root, row)
+        row["passed"] = completed(row)
         print(json.dumps(row, indent=2), file=target)
-        if row["exit"] or not row["result"].get("textures") or (
-                not camera and not row["verification"]["match"]):
+        if not row["passed"]:
             raise SystemExit("Workload did not pass. Inspect the retained measurements.")
 
 

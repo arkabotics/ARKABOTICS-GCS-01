@@ -1,5 +1,13 @@
 # ARKABOTICS-GCS-01
 
+**[ARM64 Debian package](docs/release/RELEASE_NOTES.md)** · [Installation and operation](USER_GUIDE.md) · [Distribution build](docs/release/DISTRIBUTION.md). The ARM64 release was exercised under emulation. Hardware deployment and Windows packaging are pending.
+
+**[0.15.0-research.1 · Linux research prototype](RELEASE.md)** · [Run locally](docs/release/README.md) · [Results and limits](docs/release/VERIFICATION.md) · [Portfolio](docs/release/PORTFOLIO.md)
+
+![Live View with a local procedural video](docs/release/screenshots/live.png)
+
+**Milestone 14 · [Embedded Linux deployment](docs/EMBEDDED_LINUX.md).** Native ARM64 build procedure, fullscreen startup, video smoke checks and [device workload instructions](benchmarks/README.md#fullscreen-device-runs). [Host results](benchmarks/results/m14-linux/README.md) are separate from pending board qualification.
+
 Native C++20 and Qt Quick touchscreen research application. The optional Linux build opens [Live View](docs/DESIGN_SYSTEM.md#live-view). The SDK-free build opens telemetry. Both work offline. Map, Health, Inputs and Logs use local data. There are no aircraft connections or control functions.
 
 **Milestone 12 · [Supporting workspaces](docs/WORKSPACES.md).** Use the ARKABOTICS menu in Live View or the lower navigation bar in the base build. Start simulation or open a telemetry CSV to review positions on a synthetic offline map. Inspect device and service health, local input, event history and Setup → About. See the [regression measurements](benchmarks/results/m12-linux/README.md).

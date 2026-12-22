@@ -1,0 +1,29 @@
+{
+  "Alpine.webm": {
+    "codec": "vp8",
+    "width": 1280,
+    "height": 720,
+    "frames": 360,
+    "lastPtsSeconds": 11.967,
+    "bytes": 6014723,
+    "smoke": "passed"
+  },
+  "Motion.mp4": {
+    "codec": "h264",
+    "width": 1920,
+    "height": 1080,
+    "frames": 240,
+    "lastPtsSeconds": 7.966667,
+    "bytes": 6820600,
+    "smoke": "passed"
+  },
+  "Recorded.webm": {
+    "codec": "vp8",
+    "width": 1280,
+    "height": 720,
+    "frames": 183,
+    "lastPtsSeconds": 6.067,
+    "bytes": 4620330,
+    "smoke": "passed"
+  }
+}

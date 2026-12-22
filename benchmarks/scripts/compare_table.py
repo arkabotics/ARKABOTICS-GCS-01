@@ -2,10 +2,10 @@
 
 import argparse
 import json
-import os
 from pathlib import Path
 import tempfile
 
+from display import check_display, environment_for
 from observe import observe
 from suite import digest, passed
 from trace_summary import profile
@@ -23,8 +23,7 @@ def main():
         for variant in ("before", "after", "after", "before"):
             binary = getattr(args, variant).resolve()
             with tempfile.TemporaryDirectory() as folder:
-                env = dict(os.environ, QT_QPA_PLATFORM="offscreen", QT_QUICK_BACKEND="software",
-                           XDG_CONFIG_HOME=folder, XDG_DATA_HOME=folder, GCS_BENCH_DIR=folder,
+                env = dict(environment_for(folder, None), GCS_BENCH_DIR=folder,
                            GCS_BENCH_CASE="engineering", GCS_BENCH_SECONDS="8")
                 if args.profile:
                     data = profile(binary, "engineering", Path(folder), env)
@@ -33,6 +32,7 @@ def main():
                 else:
                     row = observe([binary], env, 45, 0.5)
                 row.update(workload="engineering", variant=variant, sha256=digest(binary))
+                check_display(row, env)
                 row["passed"] = passed(row)
                 failed |= not row["passed"]
                 print(json.dumps(row, separators=(",", ":")), file=target, flush=True)

@@ -1,0 +1,266 @@
+{
+  "media": [
+    {
+      "name": "bootstrap.unit",
+      "passed": true,
+      "seconds": 0.448292
+    },
+    {
+      "name": "shell.quick",
+      "passed": true,
+      "seconds": 1.19822
+    },
+    {
+      "name": "app.smoke",
+      "passed": true,
+      "seconds": 0.155663
+    },
+    {
+      "name": "app.fullscreen",
+      "passed": true,
+      "seconds": 0.14074
+    },
+    {
+      "name": "profile.cli",
+      "passed": true,
+      "seconds": 1.44187
+    },
+    {
+      "name": "sources.unit",
+      "passed": true,
+      "seconds": 0.0348112
+    },
+    {
+      "name": "session.unit",
+      "passed": true,
+      "seconds": 0.00665815
+    },
+    {
+      "name": "session.integration",
+      "passed": true,
+      "seconds": 0.314996
+    },
+    {
+      "name": "simulation.smoke",
+      "passed": true,
+      "seconds": 0.15666
+    },
+    {
+      "name": "recording.smoke",
+      "passed": true,
+      "seconds": 0.159964
+    },
+    {
+      "name": "recording.corrupt",
+      "passed": true,
+      "seconds": 0.188356
+    },
+    {
+      "name": "shell.integration",
+      "passed": true,
+      "seconds": 0.764654
+    },
+    {
+      "name": "shell.scaled",
+      "passed": true,
+      "seconds": 1.30615
+    },
+    {
+      "name": "performance.unit",
+      "passed": true,
+      "seconds": 1.30165
+    },
+    {
+      "name": "settings.integration",
+      "passed": true,
+      "seconds": 0.739196
+    },
+    {
+      "name": "settings.scaled",
+      "passed": true,
+      "seconds": 1.09158
+    },
+    {
+      "name": "media.lifecycle",
+      "passed": true,
+      "seconds": 0.00876026
+    },
+    {
+      "name": "workspace.integration",
+      "passed": true,
+      "seconds": 0.472492
+    },
+    {
+      "name": "app.version",
+      "passed": true,
+      "seconds": 0.050592
+    },
+    {
+      "name": "media.diagnostics",
+      "passed": true,
+      "seconds": 0.013325
+    },
+    {
+      "name": "media.webm.fixture",
+      "passed": true,
+      "seconds": 0.102022
+    },
+    {
+      "name": "media.mp4.fixture",
+      "passed": true,
+      "seconds": 0.204019
+    },
+    {
+      "name": "media.integration",
+      "passed": true,
+      "seconds": 4.56754
+    },
+    {
+      "name": "media.library",
+      "passed": true,
+      "seconds": 1.25618
+    },
+    {
+      "name": "media.live_ui",
+      "passed": true,
+      "seconds": 16.6503
+    },
+    {
+      "name": "media.live_ui_scaled",
+      "passed": true,
+      "seconds": 17.0071
+    },
+    {
+      "name": "media.recording",
+      "passed": true,
+      "seconds": 5.82569
+    },
+    {
+      "name": "media.live",
+      "passed": true,
+      "seconds": 0.633084
+    },
+    {
+      "name": "media.startup",
+      "passed": true,
+      "seconds": 0.167296
+    },
+    {
+      "name": "media.startup_errors",
+      "passed": true,
+      "seconds": 0.473812
+    },
+    {
+      "name": "media.fullscreen",
+      "passed": true,
+      "seconds": 0.617444
+    },
+    {
+      "name": "media.inventory",
+      "passed": true,
+      "seconds": 0.0525434
+    },
+    {
+      "name": "media.frame",
+      "passed": true,
+      "seconds": 0.0223585
+    }
+  ],
+  "debug": [
+    {
+      "name": "bootstrap.unit",
+      "passed": true,
+      "seconds": 0.370878
+    },
+    {
+      "name": "shell.quick",
+      "passed": true,
+      "seconds": 1.2228
+    },
+    {
+      "name": "app.smoke",
+      "passed": true,
+      "seconds": 0.139897
+    },
+    {
+      "name": "app.fullscreen",
+      "passed": true,
+      "seconds": 0.166306
+    },
+    {
+      "name": "profile.cli",
+      "passed": true,
+      "seconds": 1.01094
+    },
+    {
+      "name": "sources.unit",
+      "passed": true,
+      "seconds": 0.135696
+    },
+    {
+      "name": "session.unit",
+      "passed": true,
+      "seconds": 0.0074225
+    },
+    {
+      "name": "session.integration",
+      "passed": true,
+      "seconds": 0.297665
+    },
+    {
+      "name": "simulation.smoke",
+      "passed": true,
+      "seconds": 0.144389
+    },
+    {
+      "name": "recording.smoke",
+      "passed": true,
+      "seconds": 0.154519
+    },
+    {
+      "name": "recording.corrupt",
+      "passed": true,
+      "seconds": 0.170858
+    },
+    {
+      "name": "shell.integration",
+      "passed": true,
+      "seconds": 0.619591
+    },
+    {
+      "name": "shell.scaled",
+      "passed": true,
+      "seconds": 1.39043
+    },
+    {
+      "name": "performance.unit",
+      "passed": true,
+      "seconds": 1.22362
+    },
+    {
+      "name": "settings.integration",
+      "passed": true,
+      "seconds": 0.784018
+    },
+    {
+      "name": "settings.scaled",
+      "passed": true,
+      "seconds": 0.748431
+    },
+    {
+      "name": "media.lifecycle",
+      "passed": true,
+      "seconds": 0.00745934
+    },
+    {
+      "name": "workspace.integration",
+      "passed": true,
+      "seconds": 0.645681
+    },
+    {
+      "name": "app.version",
+      "passed": true,
+      "seconds": 0.0697559
+    }
+  ]
+}

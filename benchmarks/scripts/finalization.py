@@ -2,10 +2,10 @@
 
 import argparse
 import json
-import os
 from pathlib import Path
 import tempfile
 
+from display import add_display, environment_for
 from stages import run
 from suite import digest, output, passed, shell_trial
 
@@ -15,15 +15,14 @@ def main():
     parser.add_argument("build", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--seconds", type=int, choices=(30, 120), default=30)
+    add_display(parser)
     args = parser.parse_args()
     with args.output.open("x") as target, tempfile.TemporaryDirectory() as folder:
-        env = dict(os.environ, QT_QPA_PLATFORM="offscreen", QT_QUICK_BACKEND="software",
-                   XDG_CONFIG_HOME=folder, XDG_DATA_HOME=folder)
+        env = environment_for(folder, args.display)
         root = Path(folder)
         row = shell_trial(args.build, root, "capture", args.seconds, env)
         row["requestedSeconds"] = args.seconds
         row["capturePassed"] = passed(row)
-        row["stopWithin3s"] = row["capturePassed"] and row["result"]["stopToLibraryMs"] <= 3000
         try:
             if not row["capturePassed"]:
                 raise SystemExit("Capture failed")

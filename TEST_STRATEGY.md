@@ -1,5 +1,9 @@
 # Verification strategy
 
+[Package checks](docs/release/DISTRIBUTION.md) cover the exact extracted binaries, metadata, target architecture, version and startup errors. Keep emulator results separate from physical target, input, latency and performance evidence.
+
+**M15 · [Release checks](docs/release/VERIFICATION.md).** The Linux base now has 19 tests, including a version check. The optional media configuration runs 33 in total. Validate the extracted runtime separately and compare the demo recording against an independent FFprobe decode. Treat a deadline miss as a failure even when the file decodes.
+
 **M12 · Workspace and regression checks.** Run the seventeen base checks and eleven additional checks in the optional Linux build with the [build guide](BUILD_GUIDE.md). The [product requirements](PRODUCT_REQUIREMENTS.md) and [architecture](ARCHITECTURE.md) define the full acceptance plan.
 
 ## Supporting workspaces
@@ -39,8 +43,12 @@ The release gate still needs unplug and permission-denied hardware, source mutat
 
 ## Embedded regression checks
 
-| CTest entry | M05.2 coverage | Pass condition |
+Use [M14 deployment checks](docs/EMBEDDED_LINUX.md) and repeat the [benchmark matrix](benchmarks/README.md#fullscreen-device-runs) twice on the board with separate software and panel results. Offscreen CTest verifies the following structural checks. Real contacts, scanout, hardware use, throughput and thermal stability require target evidence. A matching QPA name alone cannot close these gates.
+
+| CTest entry | Coverage | Pass condition |
 | --- | --- | --- |
+| `app.fullscreen` | Efficiency override and fullscreen launch | Qt reports FullScreen at the smoke check and the process closes successfully. |
+| `media.fullscreen`, `media.startup`, `media.startup_errors` | Probe pattern, generated local file, missing file, malformed file and isolated empty plugin registry | Fullscreen texture and shutdown succeed for valid sources. Each failure exits with the media fault diagnostic. |
 | `bootstrap.unit` | Default and explicit profiles, hide and restore | Verify motion and persistence settings. Expose and hide twice per profile. Check `QSGRendererInterface::Software` after exposure on the software runner. Verify actual reclamation separately. |
 | `profile.cli` | All five profiles and the legacy alias with the same simulation, unknown and duplicate choices | Healthy processes complete a smoke check. Invalid values return failure and a diagnostic where stderr is available. |
 | `performance.unit` | Pure policy, low-resource and unknown hosts, store and GUI-thread coordination | Exercise distinct recommendation reasons, unavailable rendering, draft vs active, schema validation and migration, backup and reset, read-only newer settings, external conflict, restart and bounded refresh. |
@@ -109,7 +117,7 @@ Inspect Idle, View, Map, Day, Details and Interrupted frames for legibility, rea
 
 ## Acceptance traceability
 
-Test IDs identify planned verification groups. The final column is the first milestone that must demonstrate the complete behavior. Earlier slices test their own subset. Re-run desktop acceptance in M14 and device qualification in M15. T27–T29 begin with M05.1 and require target evidence for closure. M03 and M04 tests cover earlier slices of these behaviors.
+Test IDs identify planned verification groups. The final column is the first milestone that must demonstrate the complete behavior. Earlier slices test their own subset. Desktop acceptance and physical device qualification remain independent gates after the M15 research handoff. T27–T29 begin with M05.1 and require target evidence for closure. M03 and M04 tests cover earlier slices of these behaviors.
 
 | Group | Requirement | Evidence and discriminating cases | Gate |
 | --- | --- | --- | --- |
@@ -139,9 +147,9 @@ Test IDs identify planned verification groups. The final column is the first mil
 | T24 | FR-18 | Induce a known loss at each stage and simultaneous notices. Verify independent counters, source labels, redaction, unavailable metrics, notification rates and persistent Stop. | M13 |
 | T25 | FR-19 | Exercise every lifecycle pair reachable during suspend and close. Test delayed release, duplicate end, stuck calls and interrupted publication under supervision. Check P12 and no obsolete state. | M14 |
 | T26 | FR-20 | Configure without either SDK. In a packaged media build remove one required runtime component in a disposable deployment. Verify explicit unavailability, shell navigation and existing telemetry suite. | M08 |
-| T27 | NFR-07 | Compare idle and sustained active power, thread count, CPU, GPU, RSS, clocks and temperature. Verify E01–E03, E10–E11, unavailable sensors and release after 100 cycles. | M15 |
-| T28 | NFR-08 | Run identical inputs and actions in every profile. Check visible state, fidelity, errors, hidden resources, E05–E09 and actual backend evidence. Reject unsupported combinations explicitly. | M15 |
-| T29 | NFR-09 | On a clean image measure E04 and E09, check package contents, rotate logs at capacity and simulate full, removed and replaced external storage during recording and publication. | M15 |
+| T27 | NFR-07 | Compare idle and sustained active power, thread count, CPU, GPU, RSS, clocks and temperature. Verify E01–E03, E10–E11, unavailable sensors and release after 100 cycles. | Device qualification |
+| T28 | NFR-08 | Run identical inputs and actions in every profile. Check visible state, fidelity, errors, hidden resources, E05–E09 and actual backend evidence. Reject unsupported combinations explicitly. | Device qualification |
+| T29 | NFR-09 | On a clean image measure E04 and E09, check package contents, rotate logs at capacity and simulate full, removed and replaced external storage during recording and publication. | Device qualification |
 
 ## Planned media verification
 

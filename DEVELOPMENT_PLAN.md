@@ -1,5 +1,9 @@
 # Development plan and review agenda
 
+**M15 · [Research prototype](RELEASE.md).** This assignment moves physical qualification to a separate gate. The host release does not close that gate. Prioritize the [audit](docs/M13_RELIABILITY_AUDIT.md) recording failures before expanding deployment.
+
+**Milestone 14 · [Embedded Linux deployment](docs/EMBEDDED_LINUX.md).** Prepare a native build, stage the fullscreen application and reproduce the desktop controls before collecting a second series on the device. [Host measurements](benchmarks/results/m14-linux/README.md) cannot establish ARM readiness. Carry the [M13 audit findings](docs/M13_RELIABILITY_AUDIT.md), operations tests and both desktop release gates forward.
+
 **Milestone 12 · [Supporting workspaces](docs/WORKSPACES.md).** The assigned scope combines local history, offline map, health, input visualization and device information. Interactive paired video review and release qualification remain future work. See [measurement evidence](benchmarks/results/m12-linux/README.md).
 
 **Milestone 11 · [Multimedia performance engineering](benchmarks/results/m11-linux/README.md).** The assigned benchmark work moves telemetry and paired review to a separate follow-up. Prioritize the recording deadline investigation. Request design review before changing validation or pipeline ownership. Keep device and physical-camera qualification open.
@@ -49,9 +53,11 @@ Deliver one runnable slice at a time. Build only modules used by that slice. Pro
 | M11 · Multimedia performance engineering | M10 | Preserve reproducible media, UI, library and sustained baselines. Compare approved changes one at a time. Track overdue publication and unavailable devices. |
 | Paired review · proposed follow-up | M11 | Complete interactive simulation, CSV import, source selection, seek and paired video. Verify FR-02 through FR-05 including offsets, superseded seeks and P05–P06. |
 | M12 · Supporting workspaces | M11 | Exercise local map, history, device and source health, inputs, About and settings. Verify scoped observation, independent event storage, navigation and continued recording. |
-| M13 · Operations and preferences | M12 | Qualify physical input, health failures, preferences and recovery. Verify FR-01, FR-07, FR-08, FR-10, FR-11 and FR-18. |
-| M14 · Desktop qualification | M13 | Verify recording recovery, FR-12, FR-15 through FR-17, FR-19 and all NFRs with packaged Windows and Linux builds. Run T01–T29 and P01–P12 on each claimed profile. Resolve or record defects and unsupported paths. |
-| M15 · Embedded qualification | M14 and board selection | Cross-build and run on a named board and panel. Measure display, decoder, memory, storage, power and thermal behavior. Revisit limits with a separate device budget. |
+| M13 · Independent reliability audit | M12 | Review architecture, exercise failures and prioritize risks. Physical input, health, preferences and recovery still need qualification. |
+| M14 · Embedded Linux deployment | M13 | Native ARM64 staging, fullscreen media smoke, peripherals and matched benchmark runs. Record the board, image and actual paths. Hardware execution remains open. |
+| Desktop release gate | M13 | Verify recovery, operations and all NFRs on packaged Windows and Linux builds for each claimed feature. Retain T01–T29 and P01–P12, including unsupported paths. |
+| M15 · Research prototype | M14 host work | Clean-build, package, document and verify the local demo and disclose incomplete qualification. |
+| Embedded qualification | M14 and board selection | Resolve recording blockers. Measure display, decoder, memory, storage, power and thermal behavior on the chosen board and panel before release. |
 
 Bring timing hooks and error reporting into the slice introducing each capability. Check board feasibility early when a kit becomes available. The sequence above proposes delivery order, without committing to an engine or requiring a source-tree move.
 
@@ -70,8 +76,9 @@ Each subsystem must consume the existing effective configuration, document which
 | Paired review | Measure maximum CSV import, paired playback, seek bursts and cancellation. |
 | M12 | Check trail eviction, stale data, input lifetime, journal bounds, startup recovery and recording during a tour of all workspaces. |
 | M13 | Check idle wakeups, diagnostic sampling, persisted preferences, unavailable probes, log retention and redaction. |
-| M14 | Verify P01–P12, package inventory and regressions on both desktops. Exercise portable parts of T27–T29. Desktop results cannot close ARM gates. |
-| M15 | Complete T27–T29 and E01–E11 with measured thermals, energy, screen, storage and media path. Requalify each shipped hardware configuration. |
+| M14 | Inspect package inventory and regressions, run the Linux control, then collect T27–T29 evidence on hardware. Keep P01–P12 and desktop packaging open until tested. Desktop results cannot close ARM gates. |
+| M15 | Record runtime archive size, offline CPU and memory, decoder selection and independent recording checks. |
+| Embedded qualification | Complete T27–T29 and E01–E11 with measured thermals, energy, screen, storage and media path. Requalify each shipped hardware configuration. |
 
 ## Media qualification gate
 

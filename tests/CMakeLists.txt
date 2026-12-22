@@ -7,6 +7,7 @@ target_link_libraries(shell_test PRIVATE gcs_options gcs_shellplugin Qt6::QuickT
 add_test(NAME bootstrap.unit COMMAND bootstrap_test)
 add_test(NAME shell.quick COMMAND shell_test -input "${CMAKE_CURRENT_SOURCE_DIR}/qml")
 add_test(NAME app.smoke COMMAND gcs --smoke-test)
+add_test(NAME app.fullscreen COMMAND gcs --fullscreen --profile efficiency --smoke-test)
 add_test(NAME profile.cli COMMAND "${CMAKE_COMMAND}" "-DGCS=$<TARGET_FILE:gcs>"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/ProfileCli.cmake")
 set_tests_properties(profile.cli PROPERTIES
@@ -14,7 +15,7 @@ set_tests_properties(profile.cli PROPERTIES
     TIMEOUT 60
 )
 
-set_tests_properties(bootstrap.unit shell.quick app.smoke PROPERTIES
+set_tests_properties(bootstrap.unit shell.quick app.smoke app.fullscreen PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software"
     TIMEOUT 20
 )
@@ -87,3 +88,10 @@ target_link_libraries(workspace_test PRIVATE gcs_options gcs_bootstrap gcs_servi
 add_test(NAME workspace.integration COMMAND workspace_test)
 set_tests_properties(workspace.integration PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software" TIMEOUT 30)
+
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    add_test(NAME app.version COMMAND "${CMAKE_COMMAND}" "-DGCS=$<TARGET_FILE:gcs>"
+        "-DEXPECTED=${GCS_RELEASE_VERSION}" -P "${CMAKE_CURRENT_SOURCE_DIR}/CheckVersion.cmake")
+    set_tests_properties(app.version PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software" TIMEOUT 15)
+endif()

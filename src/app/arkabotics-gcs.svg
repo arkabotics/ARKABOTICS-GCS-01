@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 32 32">
+  <title>Arkabotics GCS-01</title>
+  <rect width="32" height="32" rx="7" fill="#151515"/>
+  <!-- Same 24-unit mark as Symbols.brand. -->
+  <path transform="translate(4 4)" fill="#E8C547"
+        d="M1 21 L10.5 3 H14 L5 21 Z M15.1 6 L23 21 H18.9 L13.1 9.8 Z M8 21 L12 13.5 L16 21 L12 19 Z"/>
+</svg>

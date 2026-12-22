@@ -1,6 +1,6 @@
 # Embedded optimization guide
 
-**M09 · Applies to every remaining milestone.** Start from the smallest supported workload, measure it, then add one cost at a time. Use [embedded targets and results](PERFORMANCE_BUDGET.md#embedded-gates), [verification](TEST_STRATEGY.md#embedded-regression-checks) and [ADR 0009](docs/adr/0009-resource-profiles.md) together. The executable remains a telemetry shell. M06 measures a separate [local media prototype](docs/MEDIA_FOUNDATION.md). Target-specific paths and recording are still proposed work.
+**M14 · Applies to every remaining milestone.** Start from the smallest supported workload, measure it, then add one cost at a time. Use [embedded targets and results](PERFORMANCE_BUDGET.md#embedded-gates), [verification](TEST_STRATEGY.md#embedded-regression-checks) and [ADR 0009](docs/adr/0009-resource-profiles.md) together. The [Linux media build](docs/EMBEDDED_LINUX.md) opens Live View and supports opt-in VP8 recording. The separate [local media probe](docs/MEDIA_FOUNDATION.md) exercises the same pipeline. Board qualification remains open.
 
 ## Reference and evidence
 

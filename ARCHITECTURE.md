@@ -1,5 +1,7 @@
 # ARKABOTICS GCS-01 | System architecture
 
+**M14 · [Embedded deployment](docs/EMBEDDED_LINUX.md).** The composition root requests fullscreen after configuring the window and attaching Live View. Display selection remains with Qt and the operating system. The media smoke check reads the existing surface counter on the GUI thread after a swap notification and follows the ordinary close path. External benchmark processes own hardware sampling. Domain, service ports, frame ownership, codecs and recording limits are unchanged.
+
 **M12 · Supporting workspaces.** See [ADR 0016](docs/adr/0016-supporting-workspaces.md) and the [implemented resource boundaries](docs/WORKSPACES.md). SessionRunner hands off an immutable Timeline from the loaded source. HistoryModel projects a bounded path or one history page for a loaded view. The window-local InputMonitor observes active input. Health and About consume existing models. EventJournal subscribes to lifecycle changes and batches writes through an independent EventStore port. The media controller remains in the composition root.
 
 **Engineering diagnostics.** Names describe contracts and responsibilities. They do not require a class, thread or library for each row. Introduce each boundary with its first consumer. The [requirements](PRODUCT_REQUIREMENTS.md) define product behavior and the [plan](DEVELOPMENT_PLAN.md) identifies decision points.

@@ -1,0 +1,18 @@
+# Debian x86-64 host tools and Debian ARM64 target libraries must stay separate.
+set(CMAKE_SYSTEM_NAME Linux)
+set(CMAKE_SYSTEM_PROCESSOR aarch64)
+set(CMAKE_CXX_COMPILER aarch64-linux-gnu-g++-14)
+set(CMAKE_SYSROOT "$ENV{ARM_SYSROOT}")
+if(NOT IS_DIRECTORY "${CMAKE_SYSROOT}/usr/lib/aarch64-linux-gnu/cmake/Qt6"
+   OR NOT IS_DIRECTORY "$ENV{QT_HOST_PATH}/lib/x86_64-linux-gnu/cmake/Qt6")
+    message(FATAL_ERROR "Set ARM_SYSROOT and QT_HOST_PATH to matching Debian Qt kits")
+endif()
+set(CMAKE_FIND_ROOT_PATH "${CMAKE_SYSROOT}")
+set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
+set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
+set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
+set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)
+set(QT_HOST_PATH "$ENV{QT_HOST_PATH}" CACHE PATH "")
+set(QT_HOST_PATH_CMAKE_DIR "${QT_HOST_PATH}/lib/x86_64-linux-gnu/cmake" CACHE PATH "")
+set(Qt6_DIR "${CMAKE_SYSROOT}/usr/lib/aarch64-linux-gnu/cmake/Qt6" CACHE PATH "")
+find_program(CMAKE_STRIP aarch64-linux-gnu-strip REQUIRED)

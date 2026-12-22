@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Arkabotics GCS-01
+Comment=Open fullscreen Live View
+TryExec=gcs
+Exec=gcs --fullscreen
+Icon=arkabotics-gcs
+Terminal=false
+Categories=AudioVideo;Video;

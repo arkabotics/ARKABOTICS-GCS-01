@@ -1,0 +1,40 @@
+{
+  "exit": 1,
+  "timeout": false,
+  "seconds": 0.0646,
+  "cpuCorePct": 89.697,
+  "cpuSeconds": 0.0579,
+  "rssPeakMiB": null,
+  "rssMedianMiB": null,
+  "threadSampleSeconds": {},
+  "process": [],
+  "result": {
+    "cleanupFailed": false,
+    "delivered": 0,
+    "displayFailed": false,
+    "durationReached": false,
+    "error": "source-unavailable",
+    "fullscreen": false,
+    "id": 1,
+    "overdue": false,
+    "phase": "unavailable",
+    "platform": "offscreen",
+    "profile": "Efficiency",
+    "received": 0,
+    "renderer": "Software",
+    "replaced": 0,
+    "retryable": true,
+    "source": "camera",
+    "stage": "admission",
+    "textures": 0,
+    "windowHeight": 720,
+    "windowWidth": 1280
+  },
+  "requestedPlatform": "offscreen",
+  "displayMatched": true,
+  "workload": "camera",
+  "plan": {
+    "seconds": 15
+  },
+  "passed": false
+}

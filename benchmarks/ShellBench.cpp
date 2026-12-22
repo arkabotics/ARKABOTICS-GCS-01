@@ -79,16 +79,38 @@ public:
     void run(const QString& mode, int seconds, QJsonObject& result)
     {
         require(window_ && live_.attach(*window_), "window creation failed");
-        window_->show();
+        const bool fullscreen = qEnvironmentVariableIntValue("GCS_BENCH_FULLSCREEN") == 1;
+        if (fullscreen)
+            window_->showFullScreen();
+        else
+            window_->show();
         auto& model = live_.model();
         auto* surface = window_->findChild<video::Surface*>("liveSurface");
         require(surface && QTest::qWaitForWindowExposed(window_) && QTest::qWaitFor([&] {
                     return surface->textureCount() >= 30 && !model.space().isEmpty();
                 }),
                 "source or storage not ready");
-        require(window_->rendererInterface()->graphicsApi() == QSGRendererInterface::Software,
-                "expected the software benchmark backend");
-        result["renderer"] = "Software";
+        const auto api = window_->rendererInterface()->graphicsApi();
+        result["platform"] = QGuiApplication::platformName();
+        result["fullscreen"] = window_->visibility() == QWindow::FullScreen;
+        if (fullscreen)
+            require(result["fullscreen"].toBool(), "fullscreen request failed");
+        else
+            require(api == QSGRendererInterface::Software,
+                    "expected the software benchmark backend");
+        switch (api) {
+        case QSGRendererInterface::Software:
+            result["renderer"] = "Software";
+            break;
+        case QSGRendererInterface::OpenGL:
+            result["renderer"] = "OpenGL";
+            break;
+        case QSGRendererInterface::Vulkan:
+            result["renderer"] = "Vulkan";
+            break;
+        default:
+            throw std::runtime_error("unrecognized Linux scene graph API");
+        }
         result["windowWidth"] = window_->width();
         result["windowHeight"] = window_->height();
         auto* monitor = model.diagnostics();
@@ -157,6 +179,12 @@ public:
                     "publication failed");
             result["stopToLibraryMs"] = diag::milliseconds(Clock::now() - stop);
             result["publications"] = model.library()->publications();
+            const auto& saved = live_.recordingState();
+            result["acceptedFrames"] = qint64(saved.artifact.frames);
+            result["recordingOverdue"] = saved.overdue;
+            require(saved.phase == video::CapturePhase::Saved && !saved.cleanupFailed &&
+                        !saved.artifact.limitReached,
+                    "recording incomplete");
         }
         if (monitor->active()) {
             require(result["diagnosticPoints"].toInt() >= 2, "diagnostics did not sample");

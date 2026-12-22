@@ -8,6 +8,8 @@ If Map is empty, check the header source and clock, validity, coverage and the T
 
 ## Live View
 
+For a staged Linux binary, run `QSG_INFO=1 ./gcs --fullscreen --media-smoke-test --video-file /absolute/test.webm` in the intended display session. A shell smoke pass alone says nothing about video. For dispatch errors inspect `QT_DEBUG_PLUGINS=1` on a separate launch, then compare actual QPA, scene graph and decoder with the [board inventory](docs/EMBEDDED_LINUX.md). Remove tracing before timing.
+
 Check `build/media/bin/gcs --help` for `--video-file`. An idle telemetry screen on launch usually means the SDK-free preset is running. On the media build, start without video arguments to isolate the source using the local pattern. Compare it with the same file in the probe. Only a running camera receives a live camera label. The lower left shows the negotiated source rate. For delivery counts inspect the test output.
 
 Run `ctest --test-dir build/media -V -R '^media[.]live_ui'`. To capture real window states, create an empty directory and set `GCS_LIVE_CAPTURE` to its absolute path for a single `media.live_ui` run. Optionally set `GCS_LIVE_FIXTURE` to a trusted, supported local video several seconds long. Use synthetic fixtures and inspect captures before sharing. They can contain video, path names and storage information.

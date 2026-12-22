@@ -83,3 +83,52 @@ python3 benchmarks/scripts/workspaces.py build/media "$out/workspaces.jsonl" --b
 ```
 
 For each of off, capture and navigation, run M11, M12, M12, M11 for six seconds apiece following the existing warm-up. For those identical scenarios the optional telemetry runner, settings controller, discovery and event store are absent in both builds. Two additional M12-only runs exercise the session runner, simulation playing from 90 s, event journal in temporary storage and live capture. Device discovery is omitted in this controlled harness. Each six-second tour visits Map, Health, Inputs, Logs, Setup and View twice. Use the same one-second diagnostic sampling configuration with Engineering collection off. Each dwell is scheduled for 500 ms. Stop and session identity must survive the tour. Navigation timings start just before the tab click, after opening the Live menu if needed. Verify a single publication and independently decode the output. See [measurements](results/m12-linux/README.md).
+
+## Fullscreen device runs
+
+Follow the [native preparation steps](../docs/EMBEDDED_LINUX.md). Run as the graphical session user. Keep a separate result directory for each board, image and revision. Start with a disposable persistent filesystem on the intended volume, at least 2 GiB free and additional headroom for real recordings. Do not benchmark a RAM-backed temp directory as flash. Check the resolved device with `findmnt`. These examples use the home volume. Change the parent if necessary.
+
+```sh
+umask 077
+export TMPDIR="$(mktemp -d "$HOME/gcs-scratch.XXXXXX")"
+out="$(mktemp -d "$HOME/gcs-results.XXXXXX")"
+findmnt -T "$TMPDIR"
+export GST_REGISTRY="$TMPDIR/registry.bin" PYTHONDONTWRITEBYTECODE=1
+unset QT_QUICK_BACKEND QMLSCENE_DEVICE QSG_RHI_BACKEND QT_SCALE_FACTOR
+unset GST_DEBUG GST_TRACERS GST_DEBUG_FILE QSG_INFO
+lab=benchmarks/scripts
+probe=build/media/bin/gcs_media_probe
+python3 "$lab/device.py" "$TMPDIR" > "$out/board.json"
+QT_QPA_PLATFORM=offscreen "$probe" --capabilities > "$out/factories.json"
+python3 "$lab/device.py" "$TMPDIR" --sync-write > "$out/storage.json"
+```
+
+The inventory lists node names without opening cameras or reading input events. The optional storage test writes **32 MiB** in a new temporary file, syncing after each 1 MiB block. It reports all write-plus-fdatasync intervals and total MiB divided by their summed monotonic durations. Data generation, open and cleanup are outside the measurement. It respects a 2 GiB initial free-space floor. Check the slowest interval and repeat on each candidate volume. This is a short filesystem screen. Cache effects, sustained bandwidth, wear, power-loss durability and the 10-minute E09 gate require separate evidence.
+
+Run each line independently and keep failed runs. Start with the original 1280 × 720 offscreen software control. Then exercise fullscreen on the real display. Select one of `wayland`, `xcb` or `eglfs` explicitly. Ensure the version of the board's FFmpeg includes the requested encoders. The profiler is optional for this matrix. The dedicated trace tool still requires it.
+
+```sh
+python3 "$lab/suite.py" build/media "$out/control"
+python3 "$lab/workspaces.py" build/media "$out/control-tour.jsonl"
+python3 "$lab/long_run.py" "$probe" "$out/control-extended.json"
+python3 "$lab/finalization.py" build/media "$out/control-stop.json" --seconds 120
+
+panel=wayland
+python3 "$lab/suite.py" build/media "$out/panel" --display "$panel"
+python3 "$lab/workspaces.py" build/media "$out/panel-tour.jsonl" --display "$panel"
+python3 "$lab/long_run.py" "$probe" "$out/panel-extended.json" --display "$panel"
+python3 "$lab/finalization.py" build/media "$out/panel-stop.json" --seconds 120 --display "$panel"
+```
+
+Only when authorized and the raw V4L2 capture index has been positively identified, replace 0 below with that index. Check the camera on both paths. The separate pattern workload never substitutes for a missing camera.
+
+```sh
+python3 "$lab/long_run.py" "$probe" "$out/control-camera.json" --camera 0
+python3 "$lab/long_run.py" "$probe" "$out/panel-camera.json" --camera 0 --display "$panel"
+```
+
+- Compare the control first against the [M14 host](results/m14-linux/README.md) and [M11 results](results/m11-linux/README.md). Check Git revision plus local changes, file and plan hashes, active decoder, renderer, geometry and capture mode. Report per-workload median CPU differences in percentage points, peak RSS differences in MiB, actual counts and worst gaps. If fixture hashes differ, describe each result separately or transfer identical trusted fixtures for a matched run. The panel run also changes the display stack and may change resolution.
+- A device run clears headless Qt Quick overrides and requests fullscreen. The tools retain actual QPA, logical dimensions and scene graph API. `displayMatched` checks QPA, fullscreen state and a recognized renderer. A software-rendered window can satisfy these checks. Verify physical display, acceleration and power separately. The media probe uses Efficiency. The scripted UI retains the earlier Balanced settings for comparison.
+- During device runs, the external observer samples readable Linux thermal zones (millidegrees Celsius), cpufreq policies (scaling kHz) and DRM `gpu_busy_percent` (device-wide percent where exposed) at most once a second. Missing interfaces yield no series and unreadable or invalid readings are null. Identify the correct sensor, driver semantics and throttle indicators independently. A frequency change alone does not prove throttling. No sysfs controls are written.
+- Review `passed` and `stopWithin3s` separately on UI recordings. A deadline miss returns a failing suite status even when publication succeeds. Current UI trials require the accepted count to match FFprobe exactly, zero partial files, and for workspace tours all 12 steps ending in Live View. An explicitly supplied M11 baseline lacks accepted counts and platform reporting. Treat it as historical comparison only. Counts alone cannot prove sequence identity. Use uniquely marked qualification clips. Extended and camera trials require the duration timer to fire, successful cleanup and real frame delivery. The scripts use disposable test output, never the user's library. Retain the JSON evidence before archiving the trial.
+- Use the [sustained workload definitions](../docs/PERFORMANCE_BUDGET.md#workload-definitions) separately. Do not count repeated short application launches as a single process soak.

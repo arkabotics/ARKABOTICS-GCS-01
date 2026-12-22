@@ -1,5 +1,7 @@
 # ARKABOTICS GCS-01 | Product requirements
 
+**Research release scope.** [0.15.0-research.1](RELEASE.md) covers trusted offline demonstrations on Linux. The requirements below include future qualification goals. Use the [verification record](docs/release/VERIFICATION.md) to distinguish exercised paths from proposed functionality and unresolved risks.
+
 **Milestone 12 · Supporting workspaces.** [Local review and monitoring](docs/WORKSPACES.md) support FR-06 through FR-10. Synthetic terrain is explicitly labeled. Local input is observational. Changing workspaces must preserve source identity, continuous recording and Stop access. User map imports, physical touch qualification, configurable display units and longer-term event archives remain open.
 
 **Multimedia engineering diagnostics.** Live viewing is the primary workflow. An operator can see incoming video, start and stop a local recording without losing the picture, navigate by touch, and identify what was saved. An engineer can reproduce the workload offline and distinguish input loss, rendering delay, recorder pressure and unavailable diagnostics.

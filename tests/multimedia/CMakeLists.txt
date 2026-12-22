@@ -35,8 +35,17 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
 endif()
 set_tests_properties(media.integration PROPERTIES FIXTURES_REQUIRED clips)
 add_test(NAME media.live COMMAND gcs_media_probe --duration-ms 500)
+add_test(NAME media.startup COMMAND gcs --fullscreen --profile efficiency --media-smoke-test
+    --video-file "${CMAKE_CURRENT_BINARY_DIR}/fixture.webm")
+set_tests_properties(media.startup PROPERTIES FIXTURES_REQUIRED clips)
+add_test(NAME media.startup_errors COMMAND "${CMAKE_COMMAND}" "-DGCS=$<TARGET_FILE:gcs>"
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/RejectVideo.cmake")
+set_tests_properties(media.startup media.startup_errors PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/config;XDG_DATA_HOME=${CMAKE_CURRENT_BINARY_DIR}/data"
+    TIMEOUT 60)
+add_test(NAME media.fullscreen COMMAND gcs_media_probe --fullscreen --duration-ms 500)
 add_test(NAME media.inventory COMMAND gcs_media_probe --capabilities)
-set_tests_properties(media.integration media.live media.inventory PROPERTIES
+set_tests_properties(media.integration media.live media.fullscreen media.inventory PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/config"
     TIMEOUT 60)
 

@@ -2,10 +2,10 @@
 
 import argparse
 import json
-import os
 from pathlib import Path
 import tempfile
 
+from display import add_display, environment_for
 from suite import digest, passed, shell_trial
 
 
@@ -14,7 +14,10 @@ def main():
     parser.add_argument("build", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--baseline", type=Path, help="saved gcs_bench_ui executable from M11")
+    add_display(parser)
     args = parser.parse_args()
+    if args.baseline and args.display:
+        parser.error("the legacy M11 executable only supports offscreen software")
     failed = False
     with tempfile.TemporaryDirectory() as tmp, args.output.open("x") as target:
         baseline = Path(tmp) / "baseline"
@@ -28,13 +31,16 @@ def main():
         runs.extend([(args.build, "workspaces")] * 2)
         for build, mode in runs:
             with tempfile.TemporaryDirectory() as folder:
-                env = dict(os.environ, QT_QPA_PLATFORM="offscreen", QT_QUICK_BACKEND="software",
-                           XDG_CONFIG_HOME=folder, XDG_DATA_HOME=folder)
+                env = environment_for(folder, args.display)
                 row = shell_trial(build, Path(folder), mode, 6, env)
+                legacy = build == baseline and "platform" not in row["result"]
+                if legacy:
+                    # M11 asserted Software but did not emit QPA or accepted frame counts.
+                    row.pop("displayMatched")
                 row.update(variant="baseline" if build == baseline else "current",
                            sha256=digest(build / "benchmarks/gcs_bench_ui"))
-                row["passed"] = passed(row)
-                failed |= not row["passed"]
+                row["passed"] = passed(row, legacy=legacy)
+                failed |= not row["passed"] or not row.get("stopWithin3s", True)
                 print(json.dumps(row, separators=(",", ":")), file=target, flush=True)
                 print(row["variant"], mode, row["passed"], row["result"].get("error", ""),
                       flush=True)

@@ -7,6 +7,7 @@ target_sources(gcs_bootstrap PUBLIC FILE_SET HEADERS
 target_link_libraries(gcs_bootstrap PUBLIC Qt6::Quick gcs_application gcs_presentation PRIVATE Qt6::Concurrent gcs_options gcs_shellplugin)
 
 qt_add_executable(gcs main.cpp)
+target_compile_definitions(gcs PRIVATE GCS_VERSION="${GCS_RELEASE_VERSION}")
 option(GCS_QML_PROFILING "Enable the Qt QML debug connector for local development only" OFF)
 if(GCS_QML_PROFILING)
     target_compile_definitions(gcs PRIVATE QT_QML_DEBUG)
@@ -17,3 +18,7 @@ set_target_properties(gcs PROPERTIES
     WIN32_EXECUTABLE TRUE
 )
 install(TARGETS gcs RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+if(GCS_MEDIA_GSTREAMER AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    install(FILES arkabotics-gcs.desktop DESTINATION "${CMAKE_INSTALL_DATADIR}/applications")
+    install(FILES arkabotics-gcs.svg DESTINATION "${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps")
+endif()

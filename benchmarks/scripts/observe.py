@@ -10,6 +10,8 @@ import subprocess
 import tempfile
 import time
 
+from device import counters, sample
+
 TICKS = os.sysconf("SC_CLK_TCK")
 
 
@@ -57,6 +59,9 @@ def observe(command, env, timeout, period=1):
     samples = []
     ticks = defaultdict(int)
     previous = {}
+    # Only device runs read sysfs. Keep all sensors out of the application.
+    sensors = counters() if env.get("GCS_BENCH_FULLSCREEN") == "1" else None
+    next_read = 0
     before = cpu()
     started = time.monotonic()
     expired = False
@@ -81,7 +86,11 @@ def observe(command, env, timeout, period=1):
                     for ident, (name, value) in tasks.items():
                         ticks[name] += max(0, value - previous.get(ident, 0))
                     previous = {ident: value for ident, (_, value) in tasks.items()}
-                    point["s"] = round(time.monotonic() - started, 3)
+                    elapsed = time.monotonic() - started
+                    point["s"] = round(elapsed, 3)
+                    if sensors is not None and elapsed >= next_read:
+                        point["device"] = sample(sensors)
+                        next_read = elapsed + 1
                     samples.append(point)
             except BaseException:
                 child.kill()

@@ -111,6 +111,7 @@ int main(int argc, char** argv)
     args.addOptions({{"file", "Trusted local VP8/WebM or H.264/MP4 fixture.", "path"},
                      {"camera", "Linux V4L2 raw camera index.", "index"},
                      {"capabilities", "Report factory inventory without opening a source."},
+                     {"fullscreen", "Show the video probe fullscreen."},
                      {"duration-ms", "Stop after this many milliseconds of playback.", "ms"},
                      {"record-dir", "Dedicated existing local directory (absolute path).", "path"},
                      {"record-format", "Opt into lossy WebM/VP8 transcoding (webm-vp8).", "format"},
@@ -166,6 +167,7 @@ int main(int argc, char** argv)
     std::unique_ptr<Session> session;
     QTimer limit;
     limit.setSingleShot(true);
+    bool durationReached = false;
     limit.setTimerType(Qt::PreciseTimer);
     QTimer recordingLimit;
     recordingLimit.setSingleShot(true);
@@ -211,7 +213,10 @@ int main(int argc, char** argv)
                          });
         QObject::connect(surface, &Surface::outputFailed, session.get(), &Session::outputFailed,
                          Qt::QueuedConnection);
-        QObject::connect(&limit, &QTimer::timeout, session.get(), &Session::stop);
+        QObject::connect(&limit, &QTimer::timeout, session.get(), [&] {
+            durationReached = true;
+            session->stop();
+        });
         QObject::connect(&app, &QGuiApplication::lastWindowClosed, session.get(), &Session::stop);
         QObject::connect(
             session.get(), &Session::changed, window.get(), [&, timed = false]() mutable {
@@ -243,6 +248,11 @@ int main(int argc, char** argv)
                                                                          : "synthetic";
             output["textures"] = qint64(surface->textureCount());
             output["renderer"] = settings.model().hardware().value(3);
+            output["platform"] = app.platformName();
+            output["durationReached"] = durationReached;
+            output["fullscreen"] = window->visibility() == QWindow::FullScreen;
+            output["windowWidth"] = window->width();
+            output["windowHeight"] = window->height();
             output["profile"] = settings.model().activeName();
             const auto& capture = session->recordingState();
             if (record)
@@ -252,13 +262,17 @@ int main(int argc, char** argv)
             settings.shutdown();
             const bool saved =
                 capture.phase == CapturePhase::Saved && notifications == 1 && !capture.overdue;
-            app.exit((!record || saved) && !session->displayFailed() &&
+            const bool shown = !args.isSet("fullscreen") || output["fullscreen"].toBool();
+            app.exit(shown && (!record || saved) && !session->displayFailed() &&
                              state.failure.code == Error::None && !state.overdue &&
                              surface->textureCount()
                          ? 0
                          : 1);
         });
-        window->show();
+        if (args.isSet("fullscreen"))
+            window->showFullScreen();
+        else
+            window->show();
         if (!session->select(*source))
             app.exit(2);
     });

@@ -46,6 +46,15 @@ public:
     {
         return session_.state();
     }
+    [[nodiscard]] const video::CaptureState& recordingState() const
+    {
+        return session_.recordingState();
+    }
+    // Startup evidence for the initial source, before any navigation or replacement.
+    [[nodiscard]] bool hasVideoTexture() const
+    {
+        return surface_ && surface_->textureCount() != 0;
+    }
 
 signals:
     void settled();

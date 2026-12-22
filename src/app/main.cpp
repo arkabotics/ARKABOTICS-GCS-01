@@ -56,11 +56,14 @@ int main(int argc, char* argv[])
     app.setQuitOnLastWindowClosed(false);
     QCoreApplication::setOrganizationName(QStringLiteral("ARKABOTICS"));
     QCoreApplication::setApplicationName(QStringLiteral("ARKABOTICS GCS-01"));
+    QCoreApplication::setApplicationVersion(QStringLiteral(GCS_VERSION));
 
     QCommandLineParser parser;
     parser.addHelpOption();
+    parser.addVersionOption();
     parser.addOptions(
         {{"smoke-test", "Close after the first frame and any requested initial observation."},
+         {"fullscreen", "Start in fullscreen mode on the selected Qt display."},
          {"profile",
           "Override saved profile: auto, efficiency, balanced, high-performance or custom.",
           "name"},
@@ -70,6 +73,7 @@ int main(int argc, char* argv[])
          {"recording", "Play a trusted local CSV v1 recording.", "file"}});
 #ifdef GCS_LIVE_VIEW
     gcs::addVideoOptions(parser);
+    parser.addOption({"media-smoke-test", "Require a Live View texture before closing."});
 #endif
     parser.process(app);
     const auto profile = gcs::parseProfile(parser.value("profile"));
@@ -77,7 +81,13 @@ int main(int argc, char* argv[])
         qCritical("Select one profile: auto, efficiency, balanced, high-performance or custom");
         return EXIT_FAILURE;
     }
-    const bool smoke = parser.isSet("smoke-test");
+#ifdef GCS_LIVE_VIEW
+    const bool mediaSmoke = parser.isSet("media-smoke-test");
+#else
+    constexpr bool mediaSmoke = false;
+#endif
+    const bool smoke = parser.isSet("smoke-test") || mediaSmoke;
+    const bool fullscreen = parser.isSet("fullscreen");
     const bool requested =
         parser.isSet("scenario") || parser.isSet("recording") || parser.isSet("seed");
     auto source = requested ? selectedSource(parser) : nullptr;
@@ -116,6 +126,11 @@ int main(int argc, char* argv[])
 #ifdef GCS_LIVE_VIEW
         if (live.pending())
             return;
+        if (mediaSmoke && outcome == EXIT_SUCCESS &&
+            (live.state().cleanupFailed || live.state().overdue || live.model().sourceFault())) {
+            qCritical("Media smoke failed during presentation or shutdown");
+            outcome = EXIT_FAILURE;
+        }
 #endif
         journal.shutdown();
         if (!journal.pending())
@@ -151,7 +166,22 @@ int main(int argc, char* argv[])
 #endif
         const auto finishSmoke = [&, window] {
             if (smoke && frameSeen && (!requested || runner.snapshot().sample) && !closing) {
-                smokeReady = true;
+#ifdef GCS_LIVE_VIEW
+                if (mediaSmoke) {
+                    if (live.model().sourceFault()) {
+                        qCritical().noquote()
+                            << "Media smoke failed:" << live.model().sourceMessage();
+                        outcome = EXIT_FAILURE;
+                        window->close();
+                        return;
+                    }
+                    if (!live.hasVideoTexture())
+                        return;
+                }
+#endif
+                smokeReady = !fullscreen || window->visibility() == QWindow::FullScreen;
+                if (!smokeReady)
+                    qCritical("Qt did not enter fullscreen mode");
                 window->close();
             }
         };
@@ -209,7 +239,9 @@ int main(int argc, char* argv[])
             app.exit(EXIT_FAILURE);
             return;
         }
-        if (smoke) {
+        if (fullscreen) {
+            window->showFullScreen();
+        } else if (smoke) {
             window->show();
         } else {
             window->showMaximized();

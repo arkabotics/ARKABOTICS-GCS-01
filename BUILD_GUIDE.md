@@ -1,5 +1,11 @@
 # Building ARKABOTICS GCS-01
 
+For Debian ARM64 and the Windows telemetry edition follow the [distribution procedures](docs/release/DISTRIBUTION.md). Deployment instructions are in [USER_GUIDE.md](USER_GUIDE.md).
+
+**M15 research package.** Follow the [clean build and CPack procedure](docs/release/VERIFICATION.md) for a versioned Linux multimedia archive. [Runtime prerequisites](docs/release/README.md) apply after extraction.
+
+For native ARM64 Linux use the [board bring-up and deployment procedure](docs/EMBEDDED_LINUX.md). The standard media preset builds the same application on both architectures. Pass `--fullscreen` to request fullscreen instead of maximized startup. The media build adds `--media-smoke-test` to require a video texture and clean settlement. The original `--smoke-test` checks the shell and any requested telemetry only.
+
 The SDK-free build starts with the [telemetry shell](docs/DESIGN_SYSTEM.md), deterministic simulation and CSV playback. The two telemetry fixtures are under `tests/fixtures`. The optional Linux build opens [Live View](#live-view). Run commands at the repository root.
 
 ## Toolchain
@@ -159,13 +165,13 @@ QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software ./build/stage/bin/gcs --smok
 
 The smoke option waits for Qt Quick's first frame swap and the first sample when a source is selected. It closes the window through the GUI event loop and waits for shutdown. A missing root, premature exit or 15-second deadline fails the check. This short run does not reach later simulation faults. A CTest timeout also catches a blocked event loop. Software rendering does not qualify physical display performance.
 
-The install rule stages the executable with its embedded application QML. Linux needs compatible Qt libraries, QML imports and platform plugins on the host. On Windows, after the same install step, run `windeployqt --release --qmldir src/shell --include-plugins qoffscreen build/stage/bin/gcs.exe` from the kit. Validate runtime dependencies and licensing on a clean target before distribution. No standalone installer is produced.
+The install rule stages the executable with its embedded application QML. Linux needs compatible Qt libraries, QML imports and platform plugins on the host. The Linux media build also installs a fullscreen desktop entry under `share/applications` and requires the media plugins and QSQLITE. On Windows, after the same install step, run `windeployqt --release --qmldir src/shell --include-plugins qoffscreen build/stage/bin/gcs.exe` from the kit. Validate runtime dependencies and licensing on a clean target before distribution. No standalone installer is produced.
 
 ## Pipeline
 
 1. CMake configures C++20, target-local warning and sanitizer options, and checks direct project links. `qt_add_qml_module` registers the C++ presentation model in `Arkabotics.Presentation` and embeds `Arkabotics.Shell` with the local preview art. Qt links both static plugins. The Qt runtime itself is shared.
 2. `gcs_bootstrap` links the shell plugin privately and dispatches source requests through Qt Concurrent. `gcs` selects the provider, loads per-user preferences asynchronously, injects the session and settings models and loads `Main` by module name. The shell is embedded. A relative telemetry CSV path resolves from the launch directory. The optional media build supplies a LiveModel and attaches one video surface after loading Main.
 3. CTest runs [three foundation checks](TEST_STRATEGY.md#milestone-02-executable-checks), [six session checks](TEST_STRATEGY.md#milestone-03-session-checks), [shell checks](TEST_STRATEGY.md#milestone-04-shell-checks) and [profile checks](TEST_STRATEGY.md#embedded-regression-checks). Run the [quality commands](CODING_STANDARD.md#checks) after a Debug build.
-4. [GitHub Actions](.github/workflows/build.yml) runs on pushes, pull requests and manual dispatch. The matrix covers Ubuntu 24.04 and Windows Server 2022 with Qt 6.8.2 across the three standard presets, plus a Linux sanitizer job. It builds the Qt-free core separately on Linux Debug, verifies JUnit test names and execution, runs static checks on Linux Debug and launches the staged Release executable on both systems. A Linux Debug follow-up builds the optional video targets in a separate directory, runs the media cases and checks the nested source files. The workflow does not publish releases.
+4. [GitHub Actions](.github/workflows/build.yml) runs on pushes, pull requests and manual dispatch. The matrix covers Ubuntu 24.04 and Windows Server 2022 with Qt 6.8.2 across the three standard presets, plus a Linux sanitizer job. It builds the Qt-free core separately on Linux Debug, verifies JUnit test names and execution, runs static checks on Linux Debug and launches the staged Release executable on both systems. A Linux Debug follow-up builds the optional video targets in a separate directory, packages and smoke-tests the Linux archive, runs the media cases and checks the nested source files. The workflow does not publish releases.
 
 Record the exact revision, OS, kit, compiler, preset and test output when reporting build issues. A hosted CI image and its package updates can change independently of the repository.

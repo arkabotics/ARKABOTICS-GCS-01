@@ -1,0 +1,18 @@
+Package: arkabotics-gcs
+Version: 0.15.0~research.1-1
+Architecture: arm64
+Section: video
+Priority: optional
+Maintainer: Arkabotics <arkabotics@users.noreply.github.com>
+Depends: libc6 (>= 2.41), libgcc-s1, libstdc++6 (>= 14), libglib2.0-0t64,
+ libqt6core6t64 (>= 6.8.2), libqt6gui6 (>= 6.8.2), libqt6qml6 (>= 6.8.2),
+ libqt6quick6 (>= 6.8.2), libqt6concurrent6, libqt6sql6, libqt6sql6-sqlite, qt6-qpa-plugins,
+ qml6-module-qtqml, qml6-module-qtqml-models, qml6-module-qtqml-workerscript,
+ qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-templates,
+ qml6-module-qtquick-layouts, qml6-module-qtquick-window, qml6-module-qtquick-shapes,
+ libgstreamer1.0-0 (>= 1.22), libgstreamer-plugins-base1.0-0 (>= 1.22),
+ gstreamer1.0-plugins-base, gstreamer1.0-plugins-good, gstreamer1.0-plugins-bad, fonts-dejavu-core
+Recommends: qt6-wayland, hicolor-icon-theme, librsvg2-common
+Description: Arkabotics GCS-01 local multimedia touchscreen research prototype
+ Fullscreen Qt Quick viewer for trusted local inputs with bounded VP8 recording,
+ an offline library and engineering diagnostics. No aircraft connectivity.

@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 3.25)
-project(ArkaboticsGCS VERSION 0.1.0 LANGUAGES CXX)
+project(ArkaboticsGCS VERSION 0.15.0 LANGUAGES CXX)
+set(GCS_RELEASE_VERSION "${PROJECT_VERSION}-research.1")
 
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR)
     message(FATAL_ERROR "Use an out-of-source build, for example cmake --preset debug")
@@ -81,3 +82,20 @@ check_project_links(gcs_presentation gcs_contracts gcs_options)
 check_project_links(gcs_shell gcs_presentationplugin)
 check_project_links(gcs_bootstrap gcs_options gcs_shellplugin gcs_application gcs_presentation)
 check_project_links(gcs gcs_options gcs_bootstrap gcs_services gcs_files gcs_live)
+
+# Ship only the standard, dynamically linked Linux media build. Staging the
+# telemetry-only desktop builds remains independent of this package.
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND GCS_MEDIA_GSTREAMER AND
+   CMAKE_BUILD_TYPE STREQUAL "Release" AND NOT GCS_QML_PROFILING AND
+   NOT GCS_ENABLE_ASAN AND NOT GCS_ENABLE_UBSAN)
+    install(FILES docs/release/README.md docs/release/THIRD_PARTY.md
+            DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/arkabotics-gcs")
+    install(DIRECTORY docs/release/licenses DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/arkabotics-gcs")
+    set(CPACK_GENERATOR TGZ)
+    set(CPACK_PACKAGE_NAME "arkabotics-gcs")
+    set(CPACK_PACKAGE_VERSION "${GCS_RELEASE_VERSION}")
+    set(CPACK_PACKAGE_FILE_NAME "${CPACK_PACKAGE_NAME}-${CPACK_PACKAGE_VERSION}-linux-${CMAKE_SYSTEM_PROCESSOR}")
+    set(CPACK_STRIP_FILES ON)
+    set(CPACK_PACKAGE_CHECKSUM SHA256)
+    include(CPack)
+endif()
