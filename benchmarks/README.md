@@ -1,5 +1,7 @@
 # Multimedia performance lab
 
+See [the 0.15.1 desktop playback and recording comparison](results/m151-linux/README.md) for the short Linux probe, methods and measurement limits.
+
 These are local Linux experiments on the M10 media path. [Recorded results and findings](results/m11-linux/README.md) belong to the hardware and build described in that directory. The [qualification protocol](../docs/PERFORMANCE_BUDGET.md) remains separate.
 
 ## Reproduce

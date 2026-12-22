@@ -1,5 +1,7 @@
 # Verification strategy
 
+The [desktop qualification matrix](PLATFORM_COMPATIBILITY.md) requires preview geometry at four sizes and fractional scaling, keyboard navigation, mouse and touch, rejected launch combinations, desktop multimedia sessions, restart, independent recording and clean package tests. Run both native Linux presets serially on a quiet host. Record overloads even if a rerun passes.
+
 [Package checks](docs/release/DISTRIBUTION.md) cover the exact extracted binaries, metadata, target architecture, version and startup errors. Keep emulator results separate from physical target, input, latency and performance evidence.
 
 **M15 · [Release checks](docs/release/VERIFICATION.md).** The Linux base now has 19 tests, including a version check. The optional media configuration runs 33 in total. Validate the extracted runtime separately and compare the demo recording against an independent FFprobe decode. Treat a deadline miss as a failure even when the file decodes.
@@ -192,3 +194,7 @@ QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software GCS_LIVE_FIXTURE="$work/loca
 ```
 
 Check the exported session ID, negotiated geometry, sample order, nonnegative intervals, unavailable counters, recorded timeline and the Saved event. Compare with a test pattern and a failed open. Use the [paired workload](docs/PERFORMANCE_BUDGET.md#m10-engineering) separately from the capture run. Verify the GPU probe and press-to-photon boundary independently on target hardware.
+
+### Desktop multimedia scheduling
+
+The recording and Live View integration cases require exclusive execution within their CTest invocation. CTest RUN_SERIAL prevents an unrelated parallel test from consuming their CPU budget. Do not run a second suite, analyzer or compiler on the same constrained worker during these cases. The recorder still uses its ordinary queue and deadlines. A genuine overload must surface as incomplete. Screenshot collection is opt-in and retains at most three in-recording images until shutdown for PNG encoding. Normal application builds never use this capture helper.

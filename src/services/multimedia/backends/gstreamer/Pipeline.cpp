@@ -86,10 +86,18 @@ Error Pipeline::build(const Source& source)
         break;
     }
     case Input::Camera:
+#ifdef Q_OS_WIN
+        raw = add("mfvideosrc");
+        if (!raw)
+            return Error::MissingPlugin;
+        g_object_set(raw, "device-index", static_cast<int>(std::get<Camera>(source).index),
+                     nullptr);
+#else
         raw = add("v4l2src");
         if (!raw)
             return Error::MissingPlugin;
         g_object_set(raw, "device", source_.device().toUtf8().constData(), nullptr);
+#endif
         break;
     case Input::WebM:
     case Input::Mp4: {

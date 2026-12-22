@@ -50,6 +50,12 @@ TestCase {
                 h: 1080
             },
             {
+                tag: "controller", w: 800, h: 480
+            },
+            {
+                tag: "tablet", w: 1024, h: 600
+            },
+            {
                 tag: "compact",
                 w: 960,
                 h: 540

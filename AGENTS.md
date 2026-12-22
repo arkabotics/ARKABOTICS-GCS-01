@@ -1,5 +1,10 @@
 # ARKABOTICS GCS-01 engineering rules
 
+## Desktop and embedded parity
+
+- Follow [desktop development](DESKTOP_DEVELOPMENT_GUIDE.md) and the [compatibility matrix](PLATFORM_COMPATIBILITY.md). Keep window policies opt-in and retain the same QML modules, recording lifetime and performance profiles. Exercise 800×480 through 1920×1080, mouse, touch, keyboard and focus loss. Keep the original SDK-free presets usable.
+- Keep native device and storage operations in adapters. Validate each kit, graphics API, plugin set and file publication protocol on its target. Test packages with developer paths removed. Distinguish CI, emulation, desktop previews and physical hardware. Never mark an unbuilt installer as shipped.
+
 ## Scope and process
 
 - Build a video-first native touchscreen application for Windows, Linux and future ARM Linux. Prioritize responsive live presentation and independent, user-initiated local recording. Preserve synthetic and CSV telemetry and the existing design system. Exercise input with trusted local fixtures. External transport, wireless links, upstream encoding and aircraft control are outside this application.

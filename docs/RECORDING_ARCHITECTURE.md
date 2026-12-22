@@ -1,5 +1,7 @@
 # Local video recording
 
+See [Windows recording boundaries](../PLATFORM_COMPATIBILITY.md#capability-and-ownership-boundaries) for the experimental NTFS implementation. Linux filesystem guarantees below are platform specific.
+
 **M07 · Optional Linux implementation.** [Run the probe](MEDIA_FOUNDATION.md#record-a-local-clip) with a dedicated directory and an explicit output profile. In the SDK-free shell `--recording` reads telemetry CSV. [ADR 0012](adr/0012-verified-local-recording.md) records the decision.
 
 **M08 window client.** [Live View](DESIGN_SYSTEM.md#live-view) requires a positive confirmation of the lossy profile and destination. The default is the Qt Movies folder plus `Arkabotics`. Only this application-managed path can request creation on the output worker. Explicit `--video-dir` destinations and probe paths must exist. The advisory space reading probes the nearest existing parent for the managed path. It is refreshed on startup, return, manual request, settlement and every three seconds while busy with one query outstanding. Quota, access, reserve and verification remain writer decisions.

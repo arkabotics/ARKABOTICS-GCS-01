@@ -49,11 +49,15 @@ public:
         if (std::endian::native != std::endian::little || !has({"appsink", "videoconvert"}))
             return info;
         info.pattern = has({"videotestsrc"});
-#ifdef Q_OS_LINUX
+#if defined(Q_OS_LINUX) || defined(Q_OS_WIN)
         info.webmVp8 = has({"fdsrc", "matroskademux", "vp8dec"});
         info.mp4H264 = has({"fdsrc", "qtdemux", "h264parse", "openh264dec"});
         info.webmRecording = info.webmVp8 && has({"appsrc", "vp8enc", "webmmux", "fdsink"});
+#ifdef Q_OS_WIN
+        info.cameraAdapter = has({"mfvideosrc"});
+#else
         info.cameraAdapter = has({"v4l2src"});
+#endif
 #endif
         return info;
     }

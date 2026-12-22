@@ -1,5 +1,7 @@
 # ARKABOTICS GCS-01 | Product requirements
 
+**Desktop development.** Inspect the controller at 800×480, 1024×600, 1280×720 and 1920×1080 without a board. Preserve the same multimedia session and profile behavior. See [platform scope](PLATFORM_COMPATIBILITY.md).
+
 **Research release scope.** [0.15.0-research.1](RELEASE.md) covers trusted offline demonstrations on Linux. The requirements below include future qualification goals. Use the [verification record](docs/release/VERIFICATION.md) to distinguish exercised paths from proposed functionality and unresolved risks.
 
 **Milestone 12 · Supporting workspaces.** [Local review and monitoring](docs/WORKSPACES.md) support FR-06 through FR-10. Synthetic terrain is explicitly labeled. Local input is observational. Changing workspaces must preserve source identity, continuous recording and Stop access. User map imports, physical touch qualification, configurable display units and longer-term event archives remain open.

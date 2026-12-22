@@ -1,5 +1,8 @@
 #include "LocalSource.h"
 #include <gcs/media/FileIdentity.h>
+#ifdef Q_OS_WIN
+#include <gcs/media/WindowsFile.h>
+#endif
 
 #include <QtCore/QFileInfo>
 #include <QtCore/QStorageInfo>
@@ -65,10 +68,30 @@ Error LocalSource::open(const Source& source)
     length_ = opened.st_size;
     modifiedNs_ = opened.st_mtim.tv_nsec;
     modifiedSeconds_ = opened.st_mtim.tv_sec;
+#elif defined(Q_OS_WIN)
+    if (std::holds_alternative<Camera>(source)) {
+        input_ = Input::Camera;
+        return Error::None;
+    }
+    const auto& clip = std::get<Clip>(source);
+    const auto path = QFileInfo(QString::fromStdString(clip.localPath)).absoluteFilePath();
+    if (!win::open(file_, path, win::Access::Read))
+        return Error::SourceUnavailable;
+    const auto id = win::identity(file_.handle());
+    if (id.isEmpty() || (!clip.identity.empty() && id.toStdString() != clip.identity))
+        return Error::SourceUnavailable;
+    length_ = file_.size();
+#else
+    return Error::BackendUnavailable;
+#endif
     if (length_ < 12 || length_ > 16LL * 1024 * 1024 * 1024)
         return Error::UnsupportedFormat;
     char prefix[12]{};
+#ifdef Q_OS_LINUX
     if (::pread(fd, prefix, sizeof(prefix), 0) != sizeof(prefix))
+#else
+    if (file_.read(prefix, sizeof(prefix)) != sizeof(prefix) || !file_.seek(0))
+#endif
         return Error::SourceUnavailable;
     const QByteArrayView bytes(prefix, sizeof(prefix));
     if (bytes.startsWith("\x1a\x45\xdf\xa3")) {
@@ -79,9 +102,6 @@ Error LocalSource::open(const Source& source)
         return Error::UnsupportedFormat;
     }
     return Error::None;
-#else
-    return Error::BackendUnavailable;
-#endif
 }
 
 bool LocalSource::unchanged() const
@@ -92,6 +112,10 @@ bool LocalSource::unchanged() const
         return !::fstat(descriptor(), &current) && current.st_size == length_ &&
                current.st_mtim.tv_sec == modifiedSeconds_ && current.st_mtim.tv_nsec == modifiedNs_;
     }
+#elif defined(Q_OS_WIN)
+    // The handle denies writes and deletes for the lifetime of the graph.
+    if (file_.isOpen())
+        return file_.size() == length_ && !win::identity(descriptor()).isEmpty();
 #endif
     return true;
 }

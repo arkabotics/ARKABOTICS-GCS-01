@@ -20,9 +20,13 @@ bool valid(const Source& source)
     if (clip.offset.count() < 0 || clip.offset > std::chrono::hours(24 * 365))
         return false;
     const auto& path = clip.localPath;
+    // A normalized drive prefix is the only permitted colon. Providers enforce
+    // platform-specific local volume and open-handle restrictions.
+    const bool drive = path.size() > 3 && path[3] != '/' && path[1] == ':' && path[2] == '/' &&
+                       ((path[0] >= 'A' && path[0] <= 'Z') || (path[0] >= 'a' && path[0] <= 'z'));
     return !path.empty() && path.size() <= 4096 && path.find('\0') == std::string::npos &&
-           path.find(':') == std::string::npos && path.find('\\') == std::string::npos &&
-           !path.starts_with("//");
+           path.find(':', drive ? 2 : 0) == std::string::npos &&
+           path.find('\\') == std::string::npos && !path.starts_with("//");
 }
 
 const char* name(Phase phase)

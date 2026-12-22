@@ -1,5 +1,7 @@
 # Distribution build and verification · 0.15.0-research.1
 
+This page records 0.15.0. Use the [0.15.1 desktop procedures](../../DESKTOP_DEVELOPMENT_GUIDE.md) and [current user guide](../../USER_GUIDE.md) with the current scripts. Debian packages now use 0.15.1~research.1-1.
+
 This packaging revision preserves the application version. The Debian control version is `0.15.0~research.1-1`. The tilde sorts the research build before a final 0.15.0. The original M15 host archive and measurements remain historical evidence. See [release notes](RELEASE_NOTES.md) for the current assets and [user guide](../../USER_GUIDE.md) for installation.
 
 ## Debian 13 ARM64

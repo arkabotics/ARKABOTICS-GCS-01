@@ -7,7 +7,7 @@ case "$host" in
     -*|*[!a-zA-Z0-9._-]*) echo 'Expected a hostname or IPv4 address in UNO_HOST' >&2; exit 1;;
 esac
 target="arduino@$host"
-deb=arkabotics-gcs_0.15.0~research.1-1_arm64.deb
+deb=arkabotics-gcs_0.15.1~research.1-1_arm64.deb
 digest=$(sha256sum "$deb" | cut -d' ' -f1)
 test "$(cat "$deb.sha256")" = "$digest  $deb" || { echo 'Package digest mismatch' >&2; exit 1; }
 
@@ -33,7 +33,7 @@ ssh -t -o BatchMode=yes -o StrictHostKeyChecking=yes "$target" "
     dpkg-query -W arkabotics-gcs
     export XDG_CONFIG_HOME=\$PWD/config XDG_DATA_HOME=\$PWD/data XDG_CACHE_HOME=\$PWD/cache
     export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software
-    test \"\$(/usr/bin/gcs --version)\" = 'ARKABOTICS GCS-01 0.15.0-research.1'
+    test \"\$(/usr/bin/gcs --version)\" = 'ARKABOTICS GCS-01 0.15.1-research.1'
     timeout 60 /usr/bin/gcs --media-smoke-test --fullscreen
     echo 'Offscreen startup and shutdown passed. Check the physical screen from the desktop.'
 "

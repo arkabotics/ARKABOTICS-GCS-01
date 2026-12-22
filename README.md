@@ -1,5 +1,7 @@
 # ARKABOTICS-GCS-01
 
+**[0.15.1 desktop development](DESKTOP_DEVELOPMENT_GUIDE.md)** · [Platform verification and gaps](PLATFORM_COMPATIBILITY.md) · [Install or uninstall](USER_GUIDE.md). The desktop launchers use the same application and sessions as embedded builds. The 0.15.0 results below are historical.
+
 **[ARM64 Debian package](docs/release/RELEASE_NOTES.md)** · [Installation and operation](USER_GUIDE.md) · [Distribution build](docs/release/DISTRIBUTION.md). The ARM64 release was exercised under emulation. Hardware deployment and Windows packaging are pending.
 
 **[0.15.0-research.1 · Linux research prototype](RELEASE.md)** · [Run locally](docs/release/README.md) · [Results and limits](docs/release/VERIFICATION.md) · [Portfolio](docs/release/PORTFOLIO.md)

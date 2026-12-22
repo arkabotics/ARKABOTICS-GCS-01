@@ -7,6 +7,7 @@ Rectangle {
     required property Theme theme
     required property LiveModel model
     required property bool releasePosters
+    property bool fixedPreview: false
     required property bool full
     required property list<string> labels
     required property list<string> symbols
@@ -186,6 +187,7 @@ Rectangle {
         theme: view.theme
         model: view.model
         chrome: view.chrome
+        fixedPreview: view.fixedPreview
         full: view.full
         onHideControls: view.overlays = false
         onToggleFull: view.toggleFull()

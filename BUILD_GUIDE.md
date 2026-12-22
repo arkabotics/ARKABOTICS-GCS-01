@@ -1,5 +1,7 @@
 # Building ARKABOTICS GCS-01
 
+For 0.15.1 see [desktop build, launch and packaging](DESKTOP_DEVELOPMENT_GUIDE.md) and [qualification scope](PLATFORM_COMPATIBILITY.md). The original base and Linux media presets remain available.
+
 For Debian ARM64 and the Windows telemetry edition follow the [distribution procedures](docs/release/DISTRIBUTION.md). Deployment instructions are in [USER_GUIDE.md](USER_GUIDE.md).
 
 **M15 research package.** Follow the [clean build and CPack procedure](docs/release/VERIFICATION.md) for a versioned Linux multimedia archive. [Runtime prerequisites](docs/release/README.md) apply after extraction.

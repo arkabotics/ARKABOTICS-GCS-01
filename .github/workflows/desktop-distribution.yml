@@ -1,0 +1,116 @@
+name: Desktop multimedia and Debian ARM64
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      board:
+        description: Verify extracted ARM64 package on a trusted UNO Q runner
+        type: boolean
+        default: false
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+        mode: [debug, release]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.2'
+          arch: ${{ runner.os == 'Windows' && 'win64_msvc2022_64' || 'linux_gcc_64' }}
+      - if: runner.os == 'Linux'
+        run: |
+          scripts/linux/setup.sh
+          scripts/linux/build.sh ${{ matrix.mode }} test
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (!(Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg -y
+            if ($LASTEXITCODE) { throw 'FFmpeg installation failed' }
+          }
+          $env:QT_QPA_FONTDIR = "$env:WINDIR\Fonts"
+          ./scripts/windows/setup.ps1
+          ./scripts/windows/build.ps1 ${{ matrix.mode }} -Test
+          if ('${{ matrix.mode }}' -eq 'release') {
+            if (!(Test-Path "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe")) {
+              choco install innosetup -y
+              if ($LASTEXITCODE) { throw 'Inno Setup installation failed' }
+            }
+            ./packaging/windows-portable.ps1 -Media
+            ./packaging/test-windows-install.ps1
+          }
+      - if: runner.os == 'Linux' && matrix.mode == 'release'
+        run: python3 packaging/ubuntu.py
+      - if: matrix.mode == 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: gcs-${{ matrix.os }}-x64
+          path: dist/desktop/*
+          if-no-files-found: error
+
+  arm64:
+    runs-on: ubuntu-24.04-arm
+    container: debian:trixie
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          apt-get update
+          apt-get install -y build-essential cmake ninja-build pkg-config ffmpeg desktop-file-utils \
+            qt6-base-dev qt6-declarative-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
+            $(sed -n '/^Depends:/,/^Recommends:/p' packaging/control | sed -e '/^Recommends:/d' -e 's/^Depends: //' -e 's/ ([^)]*)//g' -e 's/,/ /g')
+          scripts/linux/build.sh release test
+          sh packaging/debian-arm64.sh build/linux-release dist/desktop
+          sh packaging/verify-arm64.sh dist/desktop/*arm64.deb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gcs-trixie-arm64
+          path: dist/desktop/*
+          if-no-files-found: error
+
+  ubuntu-runtime:
+    strategy:
+      fail-fast: false
+      matrix:
+        release: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["24.04","26.04"]' || '["24.04"]') }}
+    needs: desktop
+    runs-on: ubuntu-24.04
+    container: ubuntu:${{ matrix.release }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: gcs-ubuntu-24.04-x64
+      - run: |
+          sha256sum -c *.deb.sha256
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y ./*.deb
+          QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software arkabotics-gcs --desktop --media-smoke-test
+
+  hardware:
+    if: github.event_name == 'workflow_dispatch' && inputs.board && github.ref == 'refs/heads/main'
+    needs: arm64
+    environment: uno-q
+    runs-on: [self-hosted, Linux, ARM64, uno-q]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: gcs-trixie-arm64
+          path: dist/desktop
+      - run: sh packaging/verify-arm64.sh dist/desktop/*arm64.deb

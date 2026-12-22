@@ -13,6 +13,11 @@ private slots:
     void localSourcesOnly()
     {
         QVERIFY(valid(Clip{"flight.mp4"}));
+        QVERIFY(valid(Clip{"C:/Videos/flight.mp4"}));
+        QVERIFY(!valid(Clip{"a://host/movie.mp4"}));
+        QVERIFY(!valid(Clip{"C:/Videos/flight.mp4:stream"}));
+        QVERIFY(!valid(Clip{"C:relative.mp4"}));
+        QVERIFY(!valid(Clip{"1:/invalid"}));
         QVERIFY(valid(Camera{0}));
         QVERIFY(!valid(Camera{256}));
         QVERIFY(!valid(Clip{"file:///tmp/film.mp4"}));

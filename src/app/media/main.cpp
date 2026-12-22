@@ -6,6 +6,7 @@
 
 #include <QtConcurrent/QtConcurrentRun>
 #include <QtCore/QCommandLineParser>
+#include <QtCore/QDir>
 #include <QtCore/QJsonDocument>
 #include <QtCore/QJsonObject>
 #include <QtCore/QStandardPaths>
@@ -86,7 +87,7 @@ std::optional<Source> parse(const QCommandLineParser& args)
     if (args.isSet("file") && args.isSet("camera"))
         return {};
     if (args.isSet("file"))
-        return Clip{args.value("file").toStdString()};
+        return Clip{QDir::fromNativeSeparators(args.value("file")).toStdString()};
     if (args.isSet("camera")) {
         bool ok{};
         const auto id = args.value("camera").toUInt(&ok);
@@ -109,7 +110,7 @@ int main(int argc, char** argv)
         "Local video engineering harness. Default source is a live test pattern.");
     args.addHelpOption();
     args.addOptions({{"file", "Trusted local VP8/WebM or H.264/MP4 fixture.", "path"},
-                     {"camera", "Linux V4L2 raw camera index.", "index"},
+                     {"camera", "Local raw camera index.", "index"},
                      {"capabilities", "Report factory inventory without opening a source."},
                      {"fullscreen", "Show the video probe fullscreen."},
                      {"duration-ms", "Stop after this many milliseconds of playback.", "ms"},
@@ -147,7 +148,11 @@ int main(int argc, char** argv)
                    {"patternFactory", info.pattern},
                    {"webmVp8Factories", info.webmVp8},
                    {"mp4H264Factories", info.mp4H264},
+#ifdef Q_OS_WIN
+                   {"mfVideoSrcFactory", info.cameraAdapter},
+#else
                    {"v4l2Factory", info.cameraAdapter},
+#endif
                    {"acceleration", "unverified"},
                    {"hardwareDecoderFactories", info.hardwareDecoderFactories},
                    {"activeTracers", QString::fromStdString(info.activeTracers)},
@@ -232,7 +237,9 @@ int main(int argc, char** argv)
                         const auto codec = args.value("record-format") == "webm-vp8"
                                                ? Profile::WebmVp8
                                                : Profile::Unsupported;
-                        const Destination request{args.value("record-dir").toStdString(), codec};
+                        const Destination request{
+                            QDir::fromNativeSeparators(args.value("record-dir")).toStdString(),
+                            codec};
                         if (!session->startRecording(request))
                             window->setTitle(
                                 QStringLiteral("GCS-01 / Recording refused / ") +

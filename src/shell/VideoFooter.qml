@@ -6,6 +6,7 @@ Item {
     id: footer
     required property Theme theme
     required property LiveModel model
+    property bool fixedPreview: false
     required property bool full
     required property bool chrome
     signal hideControls
@@ -73,6 +74,7 @@ Item {
         }
         VideoButton {
             objectName: "videoFullscreen"
+            visible: !footer.fixedPreview
             label: footer.full ? qsTr("Exit fullscreen") : qsTr("Fullscreen")
             theme: footer.theme
             symbol: footer.full ? footer.theme.icons.collapse : footer.theme.icons.expand

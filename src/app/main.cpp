@@ -1,3 +1,4 @@
+#include "Desktop.h"
 #include <gcs/Bootstrap.h>
 #ifdef GCS_LIVE_VIEW
 #include <gcs/LiveController.h>
@@ -12,6 +13,7 @@
 #include <gcs/services/Simulation.h>
 
 #include <QtCore/QCommandLineParser>
+#include <QtCore/QDir>
 #include <QtCore/QStandardPaths>
 #include <QtCore/QTimer>
 #include <QtGui/QGuiApplication>
@@ -26,7 +28,7 @@
 
 namespace
 {
-std::unique_ptr<gcs::Source> selectedSource(const QCommandLineParser& parser)
+std::unique_ptr<gcs::Source> selectedSource(const QCommandLineParser& parser, bool desktop)
 {
     if (parser.isSet("recording")) {
         if (parser.isSet("scenario") || parser.isSet("seed")) {
@@ -40,7 +42,8 @@ std::unique_ptr<gcs::Source> selectedSource(const QCommandLineParser& parser)
 
     bool ok = false;
     const auto seed = parser.value("seed").toUInt(&ok);
-    const auto name = parser.value("scenario");
+    const auto name =
+        desktop && !parser.isSet("scenario") ? QStringLiteral("normal") : parser.value("scenario");
     for (const auto& scenario : gcs::scenarios) {
         if (ok && name == QString::fromLatin1(scenario.name.data())) {
             return std::make_unique<gcs::Simulation>(scenario.id, seed);
@@ -53,6 +56,13 @@ std::unique_ptr<gcs::Source> selectedSource(const QCommandLineParser& parser)
 int main(int argc, char* argv[])
 {
     QGuiApplication app(argc, argv);
+#if defined(Q_OS_WIN) && defined(GCS_LIVE_VIEW)
+    const QDir runtime(app.applicationDirPath());
+    if (runtime.exists("gstreamer-1.0")) {
+        qputenv("GST_PLUGIN_SYSTEM_PATH_1_0", runtime.filePath("gstreamer-1.0").toUtf8());
+        qputenv("GST_PLUGIN_SCANNER_1_0", runtime.filePath("gst-plugin-scanner.exe").toUtf8());
+    }
+#endif
     app.setQuitOnLastWindowClosed(false);
     QCoreApplication::setOrganizationName(QStringLiteral("ARKABOTICS"));
     QCoreApplication::setApplicationName(QStringLiteral("ARKABOTICS GCS-01"));
@@ -63,6 +73,8 @@ int main(int argc, char* argv[])
     parser.addVersionOption();
     parser.addOptions(
         {{"smoke-test", "Close after the first frame and any requested initial observation."},
+         {"desktop", "Resizable development window with a local simulation by default."},
+         {"preview", "Fixed logical controller preview (implies desktop).", "WIDTHxHEIGHT"},
          {"fullscreen", "Start in fullscreen mode on the selected Qt display."},
          {"profile",
           "Override saved profile: auto, efficiency, balanced, high-performance or custom.",
@@ -76,6 +88,12 @@ int main(int argc, char* argv[])
     parser.addOption({"media-smoke-test", "Require a Live View texture before closing."});
 #endif
     parser.process(app);
+    const auto desktop = gcs::Desktop::parse(parser);
+    if (!desktop) {
+        qCritical("Choose one preview size (800x480, 1024x600, 1280x720 or 1920x1080) without "
+                  "fullscreen");
+        return EXIT_FAILURE;
+    }
     const auto profile = gcs::parseProfile(parser.value("profile"));
     if (parser.isSet("profile") && (!profile || parser.values("profile").size() > 1)) {
         qCritical("Select one profile: auto, efficiency, balanced, high-performance or custom");
@@ -88,9 +106,9 @@ int main(int argc, char* argv[])
 #endif
     const bool smoke = parser.isSet("smoke-test") || mediaSmoke;
     const bool fullscreen = parser.isSet("fullscreen");
-    const bool requested =
-        parser.isSet("scenario") || parser.isSet("recording") || parser.isSet("seed");
-    auto source = requested ? selectedSource(parser) : nullptr;
+    const bool requested = desktop->enabled || parser.isSet("scenario") ||
+                           parser.isSet("recording") || parser.isSet("seed");
+    auto source = requested ? selectedSource(parser, desktop->enabled) : nullptr;
     if (!parser.positionalArguments().isEmpty() || (requested && !source)) {
         qCritical("Select one recording or one scenario with an optional unsigned seed");
         return EXIT_FAILURE;
@@ -153,6 +171,7 @@ int main(int argc, char* argv[])
             app.exit(EXIT_FAILURE);
             return;
         }
+        desktop->configure(*window);
         settings.observeWindow(*window);
 #ifdef GCS_LIVE_VIEW
         live.configure(settings.effective().sampling);
@@ -179,9 +198,13 @@ int main(int argc, char* argv[])
                         return;
                 }
 #endif
-                smokeReady = !fullscreen || window->visibility() == QWindow::FullScreen;
+                smokeReady =
+                    (!fullscreen || window->visibility() == QWindow::FullScreen) &&
+                    (!desktop->preview.isValid() || (window->size() == desktop->preview &&
+                                                     window->minimumSize() == desktop->preview &&
+                                                     window->maximumSize() == desktop->preview));
                 if (!smokeReady)
-                    qCritical("Qt did not enter fullscreen mode");
+                    qCritical("Window geometry differs from the requested mode");
                 window->close();
             }
         };
@@ -241,7 +264,7 @@ int main(int argc, char* argv[])
         }
         if (fullscreen) {
             window->showFullScreen();
-        } else if (smoke) {
+        } else if (smoke || desktop->enabled) {
             window->show();
         } else {
             window->showMaximized();

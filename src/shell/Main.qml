@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
+import QtQml.Models
 import Arkabotics.Presentation
 
 Window {
@@ -28,8 +29,41 @@ Window {
 
     width: 1280
     height: 720
-    minimumWidth: 960
-    minimumHeight: 540
+    property bool desktopMode: false
+    property bool fixedPreview: false
+    minimumWidth: 800
+    minimumHeight: 480
+
+    function toggleFullscreen(): void {
+        if (fixedPreview)
+            return;
+        if (visibility === Window.FullScreen) {
+            if (restoreMaximized)
+                showMaximized();
+            else
+                showNormal();
+        } else {
+            restoreMaximized = visibility === Window.Maximized;
+            showFullScreen();
+        }
+    }
+
+    Shortcut {
+        sequence: "F11"
+        enabled: root.desktopMode && !root.fixedPreview
+        onActivated: root.toggleFullscreen()
+    }
+    Instantiator {
+        model: root.desktopMode ? 6 : 0
+        delegate: Shortcut {
+            required property int index
+            sequence: "Ctrl+" + (index + 1)
+            onActivated: {
+                root.expanded = false;
+                root.workspace = index;
+            }
+        }
+    }
     title: applicationName
     color: style.canvas
 
@@ -54,17 +88,8 @@ Window {
             releasePosters: root.settings !== null && !root.settings.keepPreview
             full: root.visibility === Window.FullScreen
             onNavigate: index => root.workspace = index
-            onToggleFull: {
-                if (root.visibility === Window.FullScreen) {
-                    if (root.restoreMaximized)
-                        root.showMaximized();
-                    else
-                        root.showNormal();
-                } else {
-                    root.restoreMaximized = root.visibility === Window.Maximized;
-                    root.showFullScreen();
-                }
-            }
+            fixedPreview: root.fixedPreview
+            onToggleFull: root.toggleFullscreen()
         }
     }
     ColumnLayout {
@@ -169,6 +194,7 @@ Window {
                 InputPage {
                     theme: style
                     windowTarget: root
+                    simulation: root.desktopMode
                 }
             }
             Component {

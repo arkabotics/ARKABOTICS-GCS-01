@@ -1,9 +1,27 @@
-find_package(PkgConfig REQUIRED)
-pkg_check_modules(GSTREAMER REQUIRED IMPORTED_TARGET GLOBAL
-    gstreamer-1.0>=1.22 gstreamer-app-1.0>=1.22 gstreamer-video-1.0>=1.22)
+if(MSVC)
+    # Use native import libraries. Unix pkg-config can return MinGW paths on Windows.
+    file(TO_CMAKE_PATH "$ENV{GSTREAMER_1_0_ROOT_MSVC_X86_64}" gst_sdk)
+    find_path(gst_include gst/gst.h PATHS "${gst_sdk}/include/gstreamer-1.0" NO_DEFAULT_PATH REQUIRED)
+    add_library(PkgConfig::GSTREAMER INTERFACE IMPORTED GLOBAL)
+    target_include_directories(PkgConfig::GSTREAMER INTERFACE "${gst_include}"
+        "${gst_sdk}/include/glib-2.0" "${gst_sdk}/lib/glib-2.0/include")
+    foreach(lib gstapp gstvideo gstbase gstreamer gobject glib)
+        find_library(gst_${lib} NAMES ${lib}-1.0 ${lib}-2.0 PATHS "${gst_sdk}/lib" NO_DEFAULT_PATH REQUIRED)
+        target_link_libraries(PkgConfig::GSTREAMER INTERFACE "${gst_${lib}}")
+    endforeach()
+else()
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(GSTREAMER REQUIRED IMPORTED_TARGET GLOBAL
+        gstreamer-1.0>=1.22 gstreamer-app-1.0>=1.22 gstreamer-video-1.0>=1.22)
+endif()
+
+set(storage_source recording/LocalOutput.cpp)
+if(WIN32)
+    set(storage_source recording/WindowsOutput.cpp)
+endif()
 
 add_library(gcs_video STATIC sessions/Session.cpp include/gcs/media/Session.h
-    recording/Attempt.cpp recording/LocalOutput.cpp recording/Recorder.cpp include/gcs/media/Recorder.h)
+    recording/Attempt.cpp ${storage_source} recording/Recorder.cpp include/gcs/media/Recorder.h)
 target_sources(gcs_video PUBLIC FILE_SET HEADERS BASE_DIRS include FILES
     include/gcs/media/Session.h include/gcs/media/Backend.h
     include/gcs/media/Recorder.h include/gcs/media/RecordingPorts.h)

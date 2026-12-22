@@ -1,6 +1,21 @@
-# Arkabotics GCS-01 · 0.15.0-research.1
+# Arkabotics GCS-01 · 0.15.1-research.1
 
 Use this offline research application with disposable local video and simulated telemetry. Keep the original files separately. The system has no aircraft connection or control functions. An interrupted input may yield a shorter recording. Heavy load can stop the writer early. Longer files can take several seconds to verify.
+
+## Ubuntu 24.04 x64 evaluation package
+
+Use a trusted download. In its directory run the following commands.
+
+```sh
+pkg=arkabotics-gcs-0.15.1-research.1-ubuntu-24.04-amd64.deb
+sha256sum -c "$pkg.sha256"
+sudo apt install --no-remove "./$pkg"
+arkabotics-gcs --desktop
+```
+
+Use the desktop launcher for normal use. For a standalone directory, verify and extract the matching tar.gz and run its arkabotics-gcs launcher. The archive requires the system libraries and GStreamer plugins listed in the included ubuntu.control file. The deb resolves these automatically. Both ship their own Qt. Use an X11 or XWayland session. Uninstall with `sudo apt remove arkabotics-gcs` or remove the extracted directory. Retain your recordings and user settings separately.
+
+For a controller preview use `arkabotics-gcs --preview 800x480`. In desktop mode Ctrl+1 through Ctrl+6 change workspaces. F11 toggles fullscreen outside fixed previews. The Inputs page shows a simulated stick using arrow keys. For the examples below replace `gcs` with `arkabotics-gcs` on Ubuntu or the path to gcs.exe on Windows.
 
 ## Debian 13 ARM64
 
@@ -25,7 +40,7 @@ Alternatively, copy the package and checksum file to a directory on the device. 
 ```sh
 dpkg --print-architecture
 cat /etc/os-release
-deb=arkabotics-gcs_0.15.0~research.1-1_arm64.deb
+deb=arkabotics-gcs_0.15.1~research.1-1_arm64.deb
 sha256sum -c "$deb.sha256"
 sudo apt install --no-remove "./$deb"
 ```
@@ -70,9 +85,9 @@ In **Setup → Performance & graphics**, choose a profile and press **Apply chan
 
 Profiles do not change recording fidelity. On Linux the default preferences file is `~/.config/ARKABOTICS/ARKABOTICS GCS-01/performance.json`. Per-user data can be redirected through XDG settings.
 
-## Windows x64 telemetry edition
+## Windows x64 evaluation builds
 
-No Windows executable was verified in this release. For a portable telemetry ZIP built with the supplied Windows procedure, extract the entire folder into a new user-writable directory. Launch gcs.exe there. Keep the Qt libraries, plugins and QML directories beside it. To try telemetry, run `.\gcs.exe --scenario normal --seed 42` in PowerShell. This edition has no Live View, recording or media library. A Windows multimedia adapter still requires development. Removing the extracted folder removes the application. User preferences and event history remain in the user profile.
+Windows binaries have not yet been validated. For a trusted desktop build, run the per-user setup executable or extract the complete desktop ZIP to a local folder. Keep the DLLs and plugin subdirectories together. Launch via Start or run `.\gcs.exe --desktop`. Use local NTFS media and allow desktop camera access in Windows privacy settings. Library deletion and export are unavailable on Windows. The separate telemetry ZIP has no multimedia engine. Remove the installed build from Apps in Windows Settings or delete the portable folder. User files are separate.
 
 ## Troubleshooting and removal
 

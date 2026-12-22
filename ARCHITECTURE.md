@@ -1,5 +1,7 @@
 # ARKABOTICS GCS-01 | System architecture
 
+The [desktop window policy and platform adapters](PLATFORM_COMPATIBILITY.md#capability-and-ownership-boundaries) extend the existing composition root. Desktop options never own a media session. The Windows output port is selected at build time. Linux keeps its original storage provider.
+
 **M14 · [Embedded deployment](docs/EMBEDDED_LINUX.md).** The composition root requests fullscreen after configuring the window and attaching Live View. Display selection remains with Qt and the operating system. The media smoke check reads the existing surface counter on the GUI thread after a swap notification and follows the ordinary close path. External benchmark processes own hardware sampling. Domain, service ports, frame ownership, codecs and recording limits are unchanged.
 
 **M12 · Supporting workspaces.** See [ADR 0016](docs/adr/0016-supporting-workspaces.md) and the [implemented resource boundaries](docs/WORKSPACES.md). SessionRunner hands off an immutable Timeline from the loaded source. HistoryModel projects a bounded path or one history page for a loaded view. The window-local InputMonitor observes active input. Health and About consume existing models. EventJournal subscribes to lifecycle changes and batches writes through an independent EventStore port. The media controller remains in the composition root.
@@ -362,3 +364,5 @@ Return a typed success value or a failure carrying category, stable code, safe p
 | A noisy source floods the Qt event loop or starves close | Saturate each channel and measure pending work, admission failures, GUI heartbeat and stop latency. |
 | Map projection, local-file checks or timing semantics vary by platform | Use grid, symlink, URL, suspend and offset fixtures. Reject ambiguous input. Document limits of local filesystem detection on mounted network volumes. |
 | Desktop success masks embedded constraints | Measure an actual board, display path and decoder before promising frame rate or introducing ARM-specific optimization. |
+
+See [ADR 0017](docs/adr/0017-desktop-development.md) for the opt-in desktop window policy, the Windows CRT and native file boundaries, and platform-specific packaging decisions.

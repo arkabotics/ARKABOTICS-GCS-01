@@ -1,5 +1,7 @@
 # Performance budget and measurement protocol
 
+[Desktop 0.15.1 resource observations](benchmarks/results/m151-linux/README.md) are single-run software-rendered probe samples. Retain the existing controller gates until physical qualification.
+
 The [M14 deployment procedure](docs/EMBEDDED_LINUX.md) separates the offscreen control from the physical display run. Keep [host measurements](benchmarks/results/m14-linux/README.md) out of E01–E11. The current 18,000-frame recording ceiling blocks a continuous 60-minute capture at 30 fps. Repeated shorter files can expose thermal issues but cannot pass that gate.
 
 See the [M12 workspace costs](benchmarks/results/m12-linux/README.md), [M11 benchmark results](benchmarks/results/m11-linux/README.md), [M10 observation comparison](docs/PERFORMANCE_BUDGET.md#m10-engineering), [M09 library workload](docs/PERFORMANCE_BUDGET.md#m09-media-library), [M08 Live View response measurements](docs/PERFORMANCE_BUDGET.md#m08-live-view) and [M07 matched preview and recording runs](docs/PERFORMANCE_BUDGET.md#m07-concurrent-recording) for short desktop observations. [Short M06 samples](docs/PERFORMANCE_BUDGET.md#m06-short-runs) cover the optional software rendering harness. Keep these observations separate from the embedded and sustained qualification gates.

@@ -31,6 +31,7 @@ void InputMonitor::reset()
     motion_.stop();
     state_.clear(Clock::now());
     contacts_ = keys_ = 0;
+    left_ = right_ = up_ = down_ = false;
     activity_ = tr("Waiting for local input");
     emit changed();
 }
@@ -74,6 +75,23 @@ bool InputMonitor::eventFilter(QObject* watched, QEvent* event)
             return false;
         watch(key->device());
         const bool down = event->type() == QEvent::KeyPress;
+        // A local two-axis test stick. Never consume events or forward commands.
+        switch (key->key()) {
+        case Qt::Key_Left:
+            left_ = down;
+            break;
+        case Qt::Key_Right:
+            right_ = down;
+            break;
+        case Qt::Key_Up:
+            up_ = down;
+            break;
+        case Qt::Key_Down:
+            down_ = down;
+            break;
+        default:
+            break;
+        }
         keys_ = std::clamp(keys_ + (down ? 1 : -1), 0, 256);
         activity_ = down ? tr("Key pressed") : tr("Key released");
         break;

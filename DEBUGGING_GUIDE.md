@@ -1,5 +1,7 @@
 # Debugging the shell and session
 
+The [desktop guide](DESKTOP_DEVELOPMENT_GUIDE.md) describes developer presets, the first-swap JSON observation, QML profiling and software-renderer fallback. Distinguish plugin inventory from actual decoder use.
+
 Start with the [Debug build](BUILD_GUIDE.md#configure-build-and-test). Use the same compiler, Qt kit and runtime environment that configured the tree. Run from the repository root.
 
 ## Supporting workspaces

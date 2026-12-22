@@ -1,5 +1,7 @@
 # Development plan and review agenda
 
+**15.1 · Cross-platform desktop development.** Use the [qualification matrix](PLATFORM_COMPATIBILITY.md) to track remaining Windows, Ubuntu and physical ARM64 tests. Package generation and hardware validation are separate gates.
+
 **M15 · [Research prototype](RELEASE.md).** This assignment moves physical qualification to a separate gate. The host release does not close that gate. Prioritize the [audit](docs/M13_RELIABILITY_AUDIT.md) recording failures before expanding deployment.
 
 **Milestone 14 · [Embedded Linux deployment](docs/EMBEDDED_LINUX.md).** Prepare a native build, stage the fullscreen application and reproduce the desktop controls before collecting a second series on the device. [Host measurements](benchmarks/results/m14-linux/README.md) cannot establish ARM readiness. Carry the [M13 audit findings](docs/M13_RELIABILITY_AUDIT.md), operations tests and both desktop release gates forward.

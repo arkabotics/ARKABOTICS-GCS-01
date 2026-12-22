@@ -8,6 +8,7 @@ ColumnLayout {
     objectName: "inputPage"
     required property Theme theme
     required property Window windowTarget
+    property bool simulation: false
     spacing: theme.sm
     InputMonitor {
         id: observer
@@ -18,7 +19,7 @@ ColumnLayout {
         theme: page.theme
         heading: qsTr("Local inputs")
         symbol: page.theme.icons.inputs
-        note: qsTr("Read only   /   Window coordinates   /   No key text retained")
+        note: page.simulation ? qsTr("Arrow keys · Simulated stick   /   Read only") : qsTr("Read only   /   Window coordinates   /   No key text retained")
     }
     RowLayout {
         spacing: page.theme.md
@@ -93,8 +94,8 @@ ColumnLayout {
             Layout.preferredWidth: page.width * 0.36
             Layout.fillHeight: true
             heading: observer.target ? observer.activity : qsTr("Inactive")
-            labels: [qsTr("Window X"), qsTr("Window Y"), qsTr("Buttons held"), qsTr("Contacts"), qsTr("Keys held")]
-            values: [observer.point.x < 0 ? "" : (observer.point.x * 100).toFixed(1) + " %", observer.point.y < 0 ? "" : (observer.point.y * 100).toFixed(1) + " %", String(observer.buttons), String(observer.contacts), String(observer.keys)]
+            labels: (page.simulation ? [qsTr("Sim stick")] : []).concat([qsTr("Window X"), qsTr("Window Y"), qsTr("Buttons held"), qsTr("Contacts"), qsTr("Keys held")])
+            values: (page.simulation ? [observer.stick.x + ", " + observer.stick.y] : []).concat([observer.point.x < 0 ? "" : (observer.point.x * 100).toFixed(1) + " %", observer.point.y < 0 ? "" : (observer.point.y * 100).toFixed(1) + " %", String(observer.buttons), String(observer.contacts), String(observer.keys)])
         }
     }
 }

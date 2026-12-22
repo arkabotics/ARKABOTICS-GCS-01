@@ -56,6 +56,9 @@ public:
         owner.shutdown();
         if (!QTest::qWaitFor([this] { return !owner.pending(); }, 8000))
             QTest::qFail("Session did not settle", __FILE__, __LINE__);
+        for (const auto& [path, image] : pendingShots)
+            if (!image.save(path))
+                QTest::qFail("Cannot save recording screenshot", __FILE__, __LINE__);
     }
 
     bool show()
@@ -92,7 +95,7 @@ public:
         QVERIFY(frame.wait(1500));
     }
 
-    void capture(const QString& name) const
+    void capture(const QString& name)
     {
         const auto output = qEnvironmentVariable("GCS_LIVE_CAPTURE");
         if (output.isEmpty())
@@ -100,9 +103,18 @@ public:
         rendered();
         const auto image = window->grabWindow();
         QVERIFY(!image.isNull());
-        QVERIFY(image.save(QDir(output).filePath(name + ".png")));
+        const auto path = QDir(output).filePath(name + ".png");
+        // Optional PNG compression on the GUI thread can stall a live capture.
+        // Keep only the requested in-recording views until the session drains.
+        if (owner.model().busy()) {
+            QVERIFY(pendingShots.size() < 3);
+            pendingShots.emplaceBack(path, image);
+        } else {
+            QVERIFY(image.save(path));
+        }
     }
 
+    QList<std::pair<QString, QImage>> pendingShots;
     QTemporaryDir metadata;
     SettingsModel settings;
     LiveController owner;
@@ -401,7 +413,8 @@ private slots:
         screen.click("confirmRecord", true);
         QVERIFY(QTest::qWaitFor([&] { return model.recording(); }));
         measure(screen);
-        QVERIFY(model.timerText() != "00:00:00");
+        QVERIFY(QTest::qWaitFor(
+            [&] { return model.recording() && model.timerText() != "00:00:00"; }, 3000));
         screen.click("hideVideoUi");
         QVERIFY(screen.item("minimalStop"));
         screen.click("pictureHost");
@@ -660,7 +673,11 @@ private slots:
         QVERIFY(screen.show());
         auto& model = screen.owner.model();
         QVERIFY(QTest::qWaitFor([&] { return model.running() && !model.space().isEmpty(); }));
-        for (const auto size : {QSize(960, 540), QSize(1280, 720), QSize(1920, 1080)}) {
+        QVERIFY(screen.window->setProperty("desktopMode", true));
+        for (const auto size : {QSize(800, 480), QSize(1024, 600), QSize(960, 540),
+                                QSize(1280, 720), QSize(1920, 1080)}) {
+            const bool fixed = size.width() == 800 || size.width() == 1024;
+            QVERIFY(screen.window->setProperty("fixedPreview", fixed));
             screen.window->resize(size);
             auto* surface = screen.window->findChild<video::Surface*>("liveSurface");
             QVERIFY(surface);
@@ -668,6 +685,7 @@ private slots:
             QVERIFY(QTest::qWaitFor([&] { return surface->textureCount() > count + 2; }));
             QCOMPARE(surface->size(), size);
             QVERIFY(screen.item("liveRecord")->width() >= 48);
+            QCOMPARE(screen.item("videoFullscreen") == nullptr, fixed);
             screen.capture(QString::number(size.width()));
         }
         screen.click("liveRecord");

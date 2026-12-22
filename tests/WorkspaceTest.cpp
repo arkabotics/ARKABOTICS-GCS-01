@@ -107,6 +107,29 @@ private slots:
         history.review(0);
         QCOMPARE(runner.snapshot().status.phase, Phase::Idle);
     }
+    void desktopShortcuts()
+    {
+        QQmlApplicationEngine engine;
+        auto* window = loadMainWindow(engine, "Desktop shortcuts");
+        QVERIFY(window);
+        QVERIFY(window->setProperty("desktopMode", true));
+        window->resize(800, 480);
+        window->show();
+        QVERIFY(QTest::qWaitForWindowExposed(window));
+        window->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(window));
+        QTest::keyClick(window, Qt::Key_4, Qt::ControlModifier);
+        QVERIFY(QTest::qWaitFor([&] { return window->property("workspace").toInt() == 3; }));
+        QTest::keyClick(window, Qt::Key_1, Qt::ControlModifier);
+        QVERIFY(QTest::qWaitFor([&] { return window->property("workspace").toInt() == 0; }));
+        QTest::keyClick(window, Qt::Key_F11);
+        QVERIFY(QTest::qWaitFor([&] { return window->visibility() == QWindow::FullScreen; }));
+        QTest::keyClick(window, Qt::Key_F11);
+        QVERIFY(QTest::qWaitFor([&] { return window->visibility() == QWindow::Windowed; }));
+        QVERIFY(window->setProperty("fixedPreview", true));
+        QTest::keyClick(window, Qt::Key_F11);
+        QCOMPARE(window->visibility(), QWindow::Windowed);
+    }
     void inputLifetime()
     {
         QQuickWindow window;
@@ -122,9 +145,15 @@ private slots:
         QCOMPARE(input.buttons(), 0);
         QTest::keyPress(&window, Qt::Key_B);
         QCOMPARE(input.keys(), 1);
+        QTest::keyPress(&window, Qt::Key_Right);
+        QTest::keyPress(&window, Qt::Key_Up);
+        QCOMPARE(input.stick(), QPoint(1, 1));
+        QTest::keyRelease(&window, Qt::Key_Right);
+        QCOMPARE(input.stick(), QPoint(0, 1));
         QFocusEvent loss(QEvent::FocusOut);
         QCoreApplication::sendEvent(&window, &loss);
         QCOMPARE(input.keys(), 0);
+        QCOMPARE(input.stick(), QPoint());
         QCOMPARE(input.point(), QPointF(-1, -1));
         QTest::keyRelease(&window, Qt::Key_B);
         input.setTarget(nullptr);

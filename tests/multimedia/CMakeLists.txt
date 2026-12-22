@@ -32,6 +32,9 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_link_libraries(recording_test PRIVATE gcs_options gcs_gstreamer Qt6::Test)
     add_test(NAME media.recording COMMAND recording_test)
     set_tests_properties(media.recording PROPERTIES TIMEOUT 90)
+    # Keep parallel CTest jobs from starving real-time-paced recording checks.
+    # The writer must still fail explicitly when a queue or deadline is exceeded.
+    set_tests_properties(media.live_ui media.live_ui_scaled media.recording PROPERTIES RUN_SERIAL TRUE)
 endif()
 set_tests_properties(media.integration PROPERTIES FIXTURES_REQUIRED clips)
 add_test(NAME media.live COMMAND gcs_media_probe --duration-ms 500)
@@ -55,3 +58,12 @@ target_include_directories(video_frame_test PRIVATE ../../src/services/multimedi
 target_link_libraries(video_frame_test PRIVATE gcs_options gcs_gstreamer PkgConfig::GSTREAMER Qt6::Test)
 add_test(NAME media.frame COMMAND video_frame_test)
 set_tests_properties(media.frame PROPERTIES TIMEOUT 20)
+
+if(WIN32)
+    # Exercise the same LiveController, recording worker and library as the packaged app.
+    add_executable(windows_live_ui_test LiveUiTest.cpp)
+    target_link_libraries(windows_live_ui_test PRIVATE gcs_options gcs_bootstrap gcs_live Qt6::Test)
+    add_test(NAME media.windows_record COMMAND windows_live_ui_test localPlayback)
+    set_tests_properties(media.windows_record PROPERTIES RUN_SERIAL TRUE TIMEOUT 60
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
+endif()

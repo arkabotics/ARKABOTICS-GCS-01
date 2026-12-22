@@ -15,7 +15,7 @@ void addVideoOptions(QCommandLineParser& parser)
 {
     parser.addOptions(
         {{"video-file", "Open a trusted local WebM or MP4 instead of the test pattern.", "path"},
-         {"video-camera", "Open an explicitly selected local V4L2 device.", "index"},
+         {"video-camera", "Open an explicitly selected local camera device.", "index"},
          {"video-dir", "Use an existing dedicated recording directory.", "absolute path"}});
 }
 
@@ -32,12 +32,13 @@ std::optional<LiveOptions> videoOptions(const QCommandLineParser& parser)
             return {};
         options.input = video::Camera{id};
     } else if (parser.isSet("video-file")) {
-        options.input = video::Clip{parser.value("video-file").toStdString()};
+        options.input =
+            video::Clip{QDir::fromNativeSeparators(parser.value("video-file")).toStdString()};
     }
     if (!video::valid(options.input))
         return {};
     if (parser.isSet("video-dir")) {
-        options.directory = parser.value("video-dir");
+        options.directory = QDir::fromNativeSeparators(parser.value("video-dir"));
         if (!QDir::isAbsolutePath(options.directory) || options.directory.startsWith("//"))
             return {};
     } else {

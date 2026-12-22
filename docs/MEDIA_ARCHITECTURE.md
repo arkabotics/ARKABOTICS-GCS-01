@@ -1,5 +1,7 @@
 # Media architecture
 
+The [15.1 desktop adapters](../PLATFORM_COMPATIBILITY.md#capability-and-ownership-boundaries) add an experimental Windows path behind the same source, session and output interfaces. Linux remains the exercised implementation.
+
 **M06–M10 implementation boundary.** [Local preview](MEDIA_FOUNDATION.md#implemented-path) now exercises source admission, one asynchronous session, a latest-frame bridge and a Qt Quick surface in a separate target. The [decision](adr/0011-local-video-prototype.md) defers production backend selection. The [implemented writer](RECORDING_ARCHITECTURE.md#implemented-path) and detachable presentation callback now have separate lifetimes. The source is shared until the recording tap. The preview inbox, output graph and storage failure paths are independent after that point. M07 uses one private raw copy and a separate transcode pipeline. Encoded remux, multi-generation surface handling and a recovery catalog remain proposals.
 
 **M10 observation.** [Engineering](DIAGNOSTICS.md) resizes the existing surface into a preview. It records swap cadence and texture progress separately, reads source and recorder counters and observes state changes. GStreamer stays inside the existing adapter. The active tracers and tagged factories come from inspection on a worker. No second decoder or recording stream is created. [ADR 0015](adr/0015-engineering-observation.md) defines the separation between application and device evidence.

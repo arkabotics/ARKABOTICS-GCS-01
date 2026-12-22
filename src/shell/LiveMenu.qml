@@ -14,7 +14,7 @@ Popup {
     anchors.centerIn: Overlay.overlay
     modal: true
     focus: true
-    width: theme.px(854)
+    width: Math.min(theme.px(854), theme.availableWidth - theme.xl)
     padding: theme.xl
     background: Rectangle {
         color: menu.theme.canvas
@@ -62,7 +62,8 @@ Popup {
             height: 1
             color: menu.theme.border
         }
-        Row {
+        Flow {
+            width: parent.width
             spacing: menu.theme.md
             TouchButton {
                 objectName: "openTelemetry"

@@ -95,3 +95,15 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set_tests_properties(app.version PROPERTIES
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software" TIMEOUT 15)
 endif()
+
+foreach(size IN ITEMS 800x480 1024x600 1280x720 1920x1080)
+    add_test(NAME desktop.preview.${size} COMMAND gcs --preview ${size} --smoke-test)
+    set_tests_properties(desktop.preview.${size} PROPERTIES TIMEOUT 25
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;QT_SCALE_FACTOR=0.75")
+endforeach()
+add_test(NAME desktop.window COMMAND gcs --desktop --smoke-test)
+add_test(NAME desktop.portrait COMMAND gcs --preview 480x800 --smoke-test)
+add_test(NAME desktop.conflict COMMAND gcs --preview 800x480 --fullscreen --smoke-test)
+set_tests_properties(desktop.window desktop.portrait desktop.conflict PROPERTIES
+    TIMEOUT 25 ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
+set_tests_properties(desktop.portrait desktop.conflict PROPERTIES WILL_FAIL TRUE)

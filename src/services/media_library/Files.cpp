@@ -1,4 +1,5 @@
 #include "Catalog.h"
+#include <QtCore/QDateTime>
 #include <QtCore/QDir>
 #include <QtCore/QFile>
 #include <QtCore/QFileInfo>
@@ -6,6 +7,9 @@
 #include <QtCore/QTemporaryFile>
 #include <QtCore/QUuid>
 #include <gcs/media/FileIdentity.h>
+#ifdef Q_OS_WIN
+#include <gcs/media/WindowsFile.h>
+#endif
 #ifdef Q_OS_LINUX
 #include <fcntl.h>
 #include <sys/file.h>
@@ -26,6 +30,10 @@ bool eligible(const QString& name)
 void checkFolder(const QString& path)
 {
     const QDir dir(path);
+#ifdef Q_OS_WIN
+    if (dir.isRoot() || !dir.isReadable() || !video::win::local(dir.filePath("check")))
+        throw QStringLiteral("Choose a readable local NTFS folder.");
+#else
     if (path.isEmpty() || !dir.isAbsolute() || dir.isRoot() || dir.canonicalPath() != path ||
         !dir.isReadable() || !QFileInfo(path).isExecutable())
         throw QStringLiteral("Folder unavailable. Check the location and permissions.");
@@ -33,6 +41,7 @@ void checkFolder(const QString& path)
     if (fs != "ext4" && fs != "ext3" && fs != "xfs" && fs != "btrfs" && fs != "overlay" &&
         fs != "tmpfs" && fs != "zfs")
         throw QStringLiteral("Unsupported local volume.");
+#endif
 }
 
 #ifdef Q_OS_LINUX
@@ -146,8 +155,16 @@ void exportFile(const QString& root, const Item& item, const QString& folder,
     staging.setAutoRemove(false);
 }
 #else
-Revision revision(const QString&)
+Revision revision(const QString& path)
 {
+#ifdef Q_OS_WIN
+    QFile input;
+    if (video::win::open(input, path, video::win::Access::Read))
+        return {video::win::identity(input.handle()), input.size(),
+                QFileInfo(path).lastModified().toMSecsSinceEpoch()};
+#else
+    Q_UNUSED(path)
+#endif
     return {};
 }
 void eraseFile(const QString&, const Item&)

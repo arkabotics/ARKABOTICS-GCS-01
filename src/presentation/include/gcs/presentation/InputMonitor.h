@@ -17,6 +17,7 @@ class InputMonitor : public QObject
     Q_PROPERTY(int buttons READ buttons NOTIFY changed FINAL)
     Q_PROPERTY(int contacts READ contacts NOTIFY changed FINAL)
     Q_PROPERTY(int keys READ keys NOTIFY changed FINAL)
+    Q_PROPERTY(QPoint stick READ stick NOTIFY changed FINAL)
     Q_PROPERTY(QString activity READ activity NOTIFY changed FINAL)
 public:
     InputMonitor();
@@ -27,6 +28,10 @@ public:
     void setTarget(QObject* target);
     QPointF point() const;
     int buttons() const;
+    QPoint stick() const
+    {
+        return {int(right_) - int(left_), int(up_) - int(down_)};
+    }
     int contacts() const
     {
         return contacts_;
@@ -52,6 +57,7 @@ private:
     QPointer<QWindow> target_;
     LocalInputState state_;
     int keys_{}, contacts_{};
+    bool left_{}, right_{}, up_{}, down_{};
     QString activity_;
     QTimer motion_;
 };
