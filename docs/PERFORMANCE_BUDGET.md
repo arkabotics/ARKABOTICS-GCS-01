@@ -1,5 +1,7 @@
 # Live video and recording performance budget
 
+**M16 instrumentation.** P10 is unchanged. The probe and ShellBench expose monotonic milliseconds. startMs measures attempt construction to first private admission. maxQueueAgeMs covers arrival through worker dequeue and maxPushMs covers writer submission including demand. drainMs runs from seal of intake through writer EOS and release. sealMs covers file sync and reopen, verifyMs covers index and decoded timeline, publishMs covers rename and durability checks. stopToPublicationMs ends at successful return from publish. stopToTerminalMs includes retirement. Negative values mean unavailable. UI startToActiveMs and stopToLibraryMs retain the original click-to-observer boundaries. See [measurements](MILESTONE_16_VALIDATION_REPORT.md).
+
 **M05 hypotheses, no qualification results.** This extends the [base measurement protocol and P01–P07](../PERFORMANCE_BUDGET.md#gates). Apply the same desktop assumptions, optimized build with symbols, warm-up, monotonic clock, evidence and nearest-rank percentile rules. Qualify each platform, backend and mode separately. Any missing observation leaves that gate unverified.
 
 For ARM64 qualification repeat the matching workloads under the [embedded protocol](../PERFORMANCE_BUDGET.md#embedded-gates). Use E05–E07 for device UI, interaction and startup. Preserve the P08–P12 picture, recording and recovery criteria and verify E08–E11 under the intended display, power, storage and thermal conditions. A lower resource profile does not authorize reduced source quality.

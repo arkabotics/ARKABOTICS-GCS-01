@@ -10,7 +10,7 @@ import tarfile
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.15.1-research.1"
+VERSION = "0.16.0-research.1"
 NAME = "arkabotics-gcs-" + VERSION + "-ubuntu-24.04-amd64"
 
 

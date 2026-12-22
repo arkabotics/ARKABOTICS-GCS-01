@@ -1,6 +1,7 @@
 #include "Attempt.h"
 #include <QtCore/QThread>
 #include <atomic>
+#include <gcs/domain/media/SourcePolicy.h>
 
 namespace gcs::video
 {
@@ -43,7 +44,7 @@ bool Recorder::start(const Snapshot& source, Destination destination)
     state_ = {};
     state_.artifact.sessionId = source.id;
     state_.artifact.profile = destination.profile;
-    if (source.phase != Phase::Running || !source.latest)
+    if (!currentFrame(source, Clock::now()))
         state_.error = CaptureError::NoSource;
     else if (destination.profile != Profile::WebmVp8 || !encodable(source.latest->format))
         state_.error = CaptureError::Unsupported;

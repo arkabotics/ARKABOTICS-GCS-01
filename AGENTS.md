@@ -1,5 +1,11 @@
 # ARKABOTICS GCS-01 engineering rules
 
+## Integrity and isolation
+
+- Carry source completeness, accepted frames, verified file publication, indexing and deadline results separately. A playable prefix or a filename never proves success. Retain uncertain files without promotion or deletion rights.
+- Reject stale session identities before mutation. Preserve units, monotonic age, missing and invalid fields. A new connection invalidates prior current data.
+- Bound verification, callback lifetime, native leases and recovery scans. Keep file work off the GUI thread. Repeat cuts, contention, restart, late-observer and full decode checks with isolated fixtures. Report missed budgets and untested platforms explicitly.
+
 ## Desktop and embedded parity
 
 - Follow [desktop development](DESKTOP_DEVELOPMENT_GUIDE.md) and the [compatibility matrix](PLATFORM_COMPATIBILITY.md). Keep window policies opt-in and retain the same QML modules, recording lifetime and performance profiles. Exercise 800×480 through 1920×1080, mouse, touch, keyboard and focus loss. Keep the original SDK-free presets usable.

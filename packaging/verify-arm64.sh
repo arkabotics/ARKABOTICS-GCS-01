@@ -8,7 +8,7 @@ export LC_ALL=C.UTF-8
 (cd "$(dirname "$archive")" && sha256sum -c "$(basename "$archive").sha256")
 test "$(dpkg-deb -f "$archive" Architecture)" = arm64
 test "$(dpkg-deb -f "$archive" Package)" = arkabotics-gcs
-test "$(dpkg-deb -f "$archive" Version)" = '0.15.1~research.1-1'
+test "$(dpkg-deb -f "$archive" Version)" = '0.16.0~research.1-1'
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 dpkg-deb -R "$archive" "$work"
@@ -30,7 +30,7 @@ run() {
         timeout 60 "$app" "$@"
     fi
 }
-test "$(run --version)" = 'ARKABOTICS GCS-01 0.15.1-research.1'
+test "$(run --version)" = 'ARKABOTICS GCS-01 0.16.0-research.1'
 run --fullscreen --media-smoke-test
 # Require an application error. Timing out or crashing is not a rejection.
 status=0

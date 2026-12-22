@@ -1,5 +1,7 @@
 # Performance budget and measurement protocol
 
+**M16 measurement note.** Retain the [media gates](docs/PERFORMANCE_BUDGET.md) and all embedded limits. [Measured desktop results](docs/MILESTONE_16_VALIDATION_REPORT.md) cover a software renderer. Account separately for the recorder’s 32 MiB raw cap, readback queues, native codec pools, verification CPU and SQLite inventory. A faster Stop with a higher memory peak requires target review. No profile changes a deadline or relaxes validation.
+
 [Desktop 0.15.1 resource observations](benchmarks/results/m151-linux/README.md) are single-run software-rendered probe samples. Retain the existing controller gates until physical qualification.
 
 The [M14 deployment procedure](docs/EMBEDDED_LINUX.md) separates the offscreen control from the physical display run. Keep [host measurements](benchmarks/results/m14-linux/README.md) out of E01–E11. The current 18,000-frame recording ceiling blocks a continuous 60-minute capture at 30 fps. Repeated shorter files can expose thermal issues but cannot pass that gate.

@@ -20,6 +20,8 @@ struct Pipeline::Callbacks {
     const char* decoder = "raw";
     std::atomic<Error> error{Error::None};
     FrameReader reader;
+    std::atomic_bool additionalTracks{};
+    std::atomic<GstClockTime> videoEnd{GST_CLOCK_TIME_NONE};
 };
 
 Pipeline::Pipeline(const Submit& submit)
@@ -55,13 +57,16 @@ void Pipeline::linkVideo(GstElement*, GstPad* pad, gpointer data)
     if (gst_structure_has_name(structure, self.expected)) {
         auto* sink = self.sink;
         int width{}, height{};
-        if (!gst_pad_is_linked(sink) &&
-            (!gst_structure_get_int(structure, "width", &width) ||
-             !gst_structure_get_int(structure, "height", &height) || width < 1 || height < 1 ||
-             width > 1920 || height > 1080 || gst_pad_link(pad, sink) != GST_PAD_LINK_OK))
+        if (gst_pad_is_linked(sink))
+            self.additionalTracks = true;
+        else if ((!gst_structure_get_int(structure, "width", &width) ||
+                  !gst_structure_get_int(structure, "height", &height) || width < 1 || height < 1 ||
+                  width > 1920 || height > 1080 || gst_pad_link(pad, sink) != GST_PAD_LINK_OK))
             self.error = Error::UnsupportedFormat;
     } else if (g_str_has_prefix(gst_structure_get_name(structure), "video/")) {
         self.error = Error::UnsupportedFormat;
+    } else {
+        self.additionalTracks = true;
     }
     gst_caps_unref(caps);
 }
@@ -152,6 +157,18 @@ Error Pipeline::build(const Source& source)
             // Never unwind a C++ exception across a GStreamer callback.
             error = Error::OutputUnavailable;
         }
+        auto* buffer = gst_sample_get_buffer(sample);
+        const auto* segment = gst_sample_get_segment(sample);
+        GstClockTime end = GST_CLOCK_TIME_NONE;
+        if (buffer && segment && segment->format == GST_FORMAT_TIME &&
+            GST_BUFFER_PTS_IS_VALID(buffer) && GST_BUFFER_DURATION_IS_VALID(buffer)) {
+            const auto pts =
+                gst_segment_to_stream_time(segment, GST_FORMAT_TIME, GST_BUFFER_PTS(buffer));
+            const auto duration = GST_BUFFER_DURATION(buffer);
+            if (duration && pts < GST_CLOCK_TIME_NONE - duration)
+                end = pts + duration;
+        }
+        self.videoEnd = end;
         gst_sample_unref(sample);
         if (error == Error::None)
             return GST_FLOW_OK;
@@ -251,6 +268,16 @@ Failure Pipeline::watch(const std::stop_token& token)
         return {error, error == Error::OutputUnavailable ? Stage::Display : Stage::Decode};
     if (state.ended && state.failure.code == Error::None &&
         (source_.input() == Input::Pattern || source_.input() == Input::Camera))
+        return {Error::Interrupted, Stage::Input};
+    // Container duration can include longer audio or subtitle tracks. Compare
+    // only single-track, timed video at natural EOS, never a requested Stop.
+    const auto end = callbacks_->videoEnd.load();
+    gint64 duration{};
+    if (state.ended && state.failure.code == Error::None && !token.stop_requested() &&
+        !callbacks_->additionalTracks && GST_CLOCK_TIME_IS_VALID(end) &&
+        gst_element_query_duration(sink_, GST_FORMAT_TIME, &duration) && duration > 0 &&
+        end < static_cast<GstClockTime>(duration) &&
+        static_cast<GstClockTime>(duration) - end > 2 * GST_MSECOND)
         return {Error::Interrupted, Stage::Input};
     return state.failure;
 }

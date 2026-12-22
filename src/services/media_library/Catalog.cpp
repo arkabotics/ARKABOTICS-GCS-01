@@ -87,6 +87,10 @@ void Catalog::open(const QString& data)
         "CREATE TABLE IF NOT EXISTS clips(scope TEXT,name TEXT,stamp TEXT,ts INTEGER,bytes INTEGER,"
         "duration INTEGER,width INTEGER,height INTEGER,codec TEXT,owned INTEGER, PRIMARY "
         "KEY(scope,name)) WITHOUT ROWID");
+    // A review row is an observation, never a publication receipt. A rollback
+    // leaves the previous complete inventory intact, even on detached volumes.
+    sql(db_, "CREATE TABLE IF NOT EXISTS recovery(scope TEXT,name TEXT,stamp TEXT,bytes INTEGER,"
+             "reason TEXT, PRIMARY KEY(scope,name)) WITHOUT ROWID");
     sql(db_, "CREATE INDEX IF NOT EXISTS chronology ON clips(scope,ts DESC,name)");
 }
 
@@ -123,14 +127,18 @@ void Catalog::publish(const video::Artifact& artifact)
         !number(sql(db_, "SELECT count(*) FROM clips WHERE scope=? AND name=?", {scope_, name})))
         throw QStringLiteral("Media index full.");
     upsert(name, rev, &artifact);
+    sql(db_, "DELETE FROM recovery WHERE scope=? AND name=?", {scope_, name});
     sql(db_, "COMMIT");
 }
 
-void Catalog::scan(const std::stop_token& stop)
+int Catalog::scan(const std::stop_token& stop, bool review)
 {
     // One bounded pass. Never infer ownership from a filename, codec or extension.
     sql(db_, "BEGIN IMMEDIATE");
     int count = number(sql(db_, "SELECT count(*) FROM clips"));
+    int pending = 0;
+    if (review)
+        sql(db_, "DELETE FROM recovery WHERE scope=?", {scope_});
     QHash<QString, QString> known;
     QSet<QString> protectedNames;
     auto rows = sql(db_, "SELECT name,stamp,owned FROM clips WHERE scope=?", {scope_});
@@ -155,11 +163,27 @@ void Catalog::scan(const std::stop_token& stop)
             throw QStringLiteral("Folder exceeds the 10,000 file limit.");
         files.next();
         const auto name = files.fileName();
+        const auto stem = files.fileInfo().completeBaseName();
+        const QUuid key(stem);
+        const bool candidate =
+            review && !key.isNull() && key.toString(QUuid::WithoutBraces) == stem &&
+            (name.endsWith(".partial") || name.endsWith(".removing") || name.endsWith(".webm"));
+        if (!candidate && !eligible(name))
+            continue;
+        const auto rev = revision(files.filePath());
+        if (candidate && !(protectedNames.contains(name) && !rev.stamp.isEmpty() &&
+                           rev.stamp == known.value(name))) {
+            const auto reason = name.endsWith(".webm")       ? "publication-uncertain"
+                                : name.endsWith(".removing") ? "removal-uncertain"
+                                                             : "unfinished";
+            sql(db_, "INSERT INTO recovery(scope,name,stamp,bytes,reason) VALUES(?,?,?,?,?)",
+                {scope_, name, rev.stamp, rev.size, QString::fromLatin1(reason)});
+            ++pending;
+        }
         if (!eligible(name))
             continue;
         const bool exists = known.contains(name);
         const auto old = known.take(name);
-        const auto rev = revision(files.filePath());
         if (exists && (rev.stamp.isEmpty() || rev.stamp == old))
             continue;
         if (!exists && count >= maxItems) {
@@ -185,7 +209,10 @@ void Catalog::scan(const std::stop_token& stop)
             throw QStringLiteral("Scan cancelled.");
         upsert(name, revision(QDir(root_).filePath(name)));
     }
+    if (stop.stop_requested())
+        throw QStringLiteral("Scan cancelled.");
     sql(db_, "COMMIT");
+    return pending;
 }
 
 Page Catalog::page(const Request& request) const

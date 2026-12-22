@@ -87,7 +87,7 @@ jobs:
           cases = ET.parse("results.xml").findall(".//testcase")
           passed = {case.get("name") for case in cases if case.get("status") == "run"}
           expected = {"bootstrap.unit", "shell.quick", "app.smoke", "app.fullscreen", "profile.cli", "sources.unit",
-                      "session.unit", "session.integration", "simulation.smoke",
+                      "session.unit", "flight.session", "session.integration", "simulation.smoke",
                       "recording.smoke", "recording.corrupt", "shell.integration", "shell.scaled",
                       "media.lifecycle", "performance.unit", "settings.integration", "settings.scaled", "workspace.integration"}
           if sys.platform == "linux":
@@ -144,7 +144,7 @@ jobs:
           cmake --build build/media --parallel 3 --target gcs_bench_ui gcs_bench_copy gcs_bench_profile
           python3 -B benchmarks/scripts/test_benchmarks.py
           cpack --config build/media/CPackConfig.cmake -B build/packages
-          sh cmake/verify-linux-package.sh build/packages/*.tar.gz 0.15.1-research.1
+          sh cmake/verify-linux-package.sh build/packages/*.tar.gz 0.16.0-research.1
           ctest --test-dir build/media -R '^media[.]' --no-tests=error --output-on-failure
           find benchmarks src/services/diagnostics src/services/multimedia src/services/media_library src/app/media src/app/live -name '*.cpp' ! -name WindowsOutput.cpp -print0 |
             xargs -0 clang-tidy-19 -p build/media tests/multimedia/DiagnosticsTest.cpp tests/multimedia/VideoTest.cpp tests/multimedia/FrameTest.cpp tests/multimedia/RecordingTest.cpp tests/multimedia/LiveUiTest.cpp tests/multimedia/LibraryTest.cpp

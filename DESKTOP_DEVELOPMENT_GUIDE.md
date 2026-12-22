@@ -1,4 +1,4 @@
-# Desktop development · 0.15.1-research.1
+# Desktop development · 0.16.0-research.1
 
 Use the same Qt Quick shell, C++ presentation models, settings and media sessions on a workstation and controller. See [platform evidence](PLATFORM_COMPATIBILITY.md) before choosing a kit. The [user guide](USER_GUIDE.md) covers installation and operation without developer tools.
 

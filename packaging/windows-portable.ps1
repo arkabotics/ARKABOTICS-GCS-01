@@ -7,7 +7,7 @@ if (!$IsWindows) { throw 'This packager requires Windows x64 and the matching MS
 $root = Split-Path -Parent $PSScriptRoot
 $build = Join-Path $root 'build/release'
 $mediaFlag = 'OFF'
-$name = 'arkabotics-gcs-0.15.1-research.1-windows-x64'
+$name = 'arkabotics-gcs-0.16.0-research.1-windows-x64'
 $dist = Join-Path $root 'dist'
 $smoke = '--smoke-test --scenario normal --seed 42'
 if ($Media) {
@@ -83,7 +83,7 @@ try {
     if ($Media) {
         $iscc = "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe"
         if (!(Test-Path $iscc)) { $iscc = (Get-Command ISCC.exe).Source }
-        & $iscc "/DPayload=$app" "/DVersion=0.15.1-research.1" "/DPackageName=$name" "/O$work" "$PSScriptRoot/windows.iss"
+        & $iscc "/DPayload=$app" "/DVersion=0.16.0-research.1" "/DPackageName=$name" "/O$work" "$PSScriptRoot/windows.iss"
         if ($LASTEXITCODE) { throw 'Installer compilation failed' }
         Copy-Item "$work/$name-setup.exe" $dist -Force
         $sha = (Get-FileHash "$dist/$name-setup.exe").Hash.ToLowerInvariant()

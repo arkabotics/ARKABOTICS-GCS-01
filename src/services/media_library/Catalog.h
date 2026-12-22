@@ -25,7 +25,7 @@ public:
     Catalog(const Catalog&) = delete;
     Catalog& operator=(const Catalog&) = delete;
     void open(const QString& data);
-    void scan(const std::stop_token& stop);
+    int scan(const std::stop_token& stop, bool review = false);
     void publish(const video::Artifact& artifact);
     [[nodiscard]] Page page(const Request& request) const;
     [[nodiscard]] Item resolve(const Item& selection) const;

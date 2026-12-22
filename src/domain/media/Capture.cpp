@@ -2,6 +2,25 @@
 
 namespace gcs::video
 {
+const char* name(Pressure cause)
+{
+    switch (cause) {
+    case Pressure::None:
+        return "none";
+    case Pressure::Slots:
+        return "raw-slot-limit";
+    case Pressure::Allocation:
+        return "allocation";
+    case Pressure::QueueAge:
+        return "queue-age";
+    case Pressure::Push:
+        return "writer-push";
+    case Pressure::Credit:
+        return "storage-credit";
+    }
+    return "unknown";
+}
+
 const char* name(CapturePhase phase)
 {
     switch (phase) {

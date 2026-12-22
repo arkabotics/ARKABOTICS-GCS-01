@@ -75,9 +75,10 @@ public:
     void progress(bool busy);
     void notify(QString message, bool failed = false);
     void publication(const QString& error);
+    void recovery(int count, const QString& error);
     [[nodiscard]] QString indexWarning() const
     {
-        return indexWarning_;
+        return indexWarning_.isEmpty() ? recoveryWarning_ : indexWarning_;
     }
     void timeline(qint64 duration, qint64 position);
 signals:
@@ -98,6 +99,7 @@ private:
     library::Page result_;
     QVariantList rows_;
     QString indexWarning_;
+    QString recoveryWarning_;
     QString notice_;
     bool busy_{};
     bool failed_{};

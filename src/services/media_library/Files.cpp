@@ -153,6 +153,13 @@ void exportFile(const QString& root, const Item& item, const QString& folder,
     if (::renameat2(AT_FDCWD, temp.constData(), AT_FDCWD, target.constData(), RENAME_NOREPLACE))
         throw QStringLiteral("Export failed. Check access or an existing filename.");
     staging.setAutoRemove(false);
+    const int directory = ::open(QFile::encodeName(folder).constData(),
+                                 O_DIRECTORY | O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
+    if (directory < 0)
+        throw QStringLiteral("Export exists but directory access failed. Inspect the destination.");
+    const bool synced = ::fsync(directory) == 0;
+    if (::close(directory) != 0 || !synced)
+        throw QStringLiteral("Export durability uncertain. Inspect the destination.");
 }
 #else
 Revision revision(const QString& path)

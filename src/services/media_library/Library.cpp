@@ -35,8 +35,8 @@ Reply Library::run(const Request& request, const std::stop_token& stop) const
 {
     Reply reply;
     try {
-        if (request.task == Task::Browse && managedFolder_ && QDir::isAbsolutePath(root_) &&
-            !QFileInfo::exists(root_)) {
+        if ((request.task == Task::Browse || request.task == Task::Recover) && managedFolder_ &&
+            QDir::isAbsolutePath(root_) && !QFileInfo::exists(root_)) {
             auto parent = QFileInfo(root_).absolutePath();
             while (!QFileInfo::exists(parent) && !QDir(parent).isRoot())
                 parent = QFileInfo(parent).absolutePath();
@@ -51,6 +51,10 @@ Reply Library::run(const Request& request, const std::stop_token& stop) const
         Catalog catalog(root_);
         catalog.open(data_);
         const QDir folder(root_);
+        if (request.task == Task::Recover) {
+            reply.reviewCount = catalog.scan(stop, true);
+            return reply;
+        }
         if (request.task == Task::Publish) {
             catalog.publish(request.artifact);
             return reply;
@@ -77,7 +81,7 @@ Reply Library::run(const Request& request, const std::stop_token& stop) const
             }
         }
         if (request.scan)
-            catalog.scan(stop);
+            reply.reviewCount = catalog.scan(stop, !request.deferPreviews);
         reply.page = catalog.page(request);
         const QStorageInfo storage(root_);
         if (storage.isValid() && storage.isReady()) {

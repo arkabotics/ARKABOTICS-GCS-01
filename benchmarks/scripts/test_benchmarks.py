@@ -75,8 +75,13 @@ class Benchmarks(unittest.TestCase):
             self.assertFalse(completed(row | {"result": result | change}))
         result.update(source="synthetic", recording={"libraryNotifications": 1, "overdue": False,
                       "cleanupFailed": False, "frameLimitReached": False})
-        row.update(workload="extended", verification={"match": True}, partialFiles=0)
+        row.update(workload="extended", verification={"match": True}, partialFiles=0,
+                   plan={"recordSeconds": 120})
+        result["recording"].update(phase="saved", frames=3600, durationMs=120000)
         self.assertTrue(completed(row))
+        for change in ({"frames": 1}, {"durationMs": 33}, {"phase": "incomplete"}):
+            short = result["recording"] | change
+            self.assertFalse(completed(row | {"result": result | {"recording": short}}))
         self.assertFalse(completed(row | {"partialFiles": 1}))
         result["recording"]["overdue"] = True
         self.assertFalse(completed(row))
@@ -117,12 +122,14 @@ class Benchmarks(unittest.TestCase):
 
     def test_require_complete_tour_and_no_partial_file(self):
         result = {"delivered": 12, "textures": 8, "publications": 1,
-                  "completedSteps": 12, "lastPage": 0, "acceptedFrames": 182}
+                  "completedSteps": 12, "lastPage": 0, "acceptedFrames": 182, "activeMs": 6000}
         row = {"workload": "workspaces", "result": result, "exit": 0, "timeout": False,
-               "decodedFrames": 182, "publishedFiles": 1, "partialFiles": 0, "displayMatched": True}
+               "requestedSeconds": 6, "decodedFrames": 182, "publishedFiles": 1, "partialFiles": 0, "displayMatched": True}
         self.assertTrue(passed(row))
         self.assertFalse(passed(row | {"partialFiles": 1}))
         self.assertFalse(passed(row | {"decodedFrames": 1}))
+        self.assertFalse(passed(row | {"decodedFrames": 1, "result": result | {"acceptedFrames": 1}}))
+        self.assertFalse(passed(row | {"result": result | {"activeMs": 1000}}))
         self.assertFalse(passed(row | {"displayMatched": False}))
         for change in ({"completedSteps": 0}, {"lastPage": 1}):
             self.assertFalse(passed(row | {"result": result | change}))

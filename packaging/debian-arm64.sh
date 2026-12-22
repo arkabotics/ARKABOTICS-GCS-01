@@ -14,7 +14,7 @@ grep -Fxq 'GCS_MEDIA_GSTREAMER:BOOL=ON' "$build/CMakeCache.txt"
 for option in GCS_QML_PROFILING GCS_ENABLE_ASAN GCS_ENABLE_UBSAN; do
     grep -Fxq "$option:BOOL=OFF" "$build/CMakeCache.txt"
 done
-grep -Fxq 'set(CPACK_PACKAGE_VERSION "0.15.1-research.1")' "$build/CPackConfig.cmake"
+grep -Fxq 'set(CPACK_PACKAGE_VERSION "0.16.0-research.1")' "$build/CPackConfig.cmake"
 umask 022
 mkdir -p "$out"
 stage=$(mktemp -d)

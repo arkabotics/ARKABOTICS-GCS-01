@@ -70,6 +70,10 @@ LibraryController::LibraryController(LibraryModel& model, QString directory, QSt
             [this](const QString& key, const QString& path) { act(Task::Export, key, path); });
     connect(&model_, &LibraryModel::deleteConfirmed, this,
             [this](const QString& key) { act(Task::Remove, key); });
+    // Metadata only. Reuse the serial library worker before ordinary page requests.
+    library::Request recovery;
+    recovery.task = Task::Recover;
+    start(std::move(recovery));
 }
 
 void LibraryController::attach(QQmlEngine& engine)
@@ -140,6 +144,7 @@ void LibraryController::start(library::Request request)
 {
     active_ = true;
     task_ = request.task;
+    reviewing_ = task_ == Task::Recover || (request.scan && !request.deferPreviews);
     stop_ = {};
     model_.progress(true);
     watcher_.setFuture(
@@ -179,6 +184,12 @@ void LibraryController::finish()
         model_.publication(result.error);
         query_ = visible_;
     } else if (!closing_ && !cancelled) {
+        if (reviewing_)
+            model_.recovery(result.reviewCount, result.error);
+        if (task_ == Task::Recover) {
+            pump();
+            return;
+        }
         if (!result.error.isEmpty()) {
             model_.notify(result.error, true);
             if (task_ == Task::Browse)

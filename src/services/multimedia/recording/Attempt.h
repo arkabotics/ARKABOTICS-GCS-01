@@ -28,7 +28,8 @@ private:
         std::chrono::nanoseconds pts{};
         Clock::time_point arrival;
     };
-    void sealLocked(CaptureError error);
+    void sealLocked(CaptureError error, Pressure cause = Pressure::None);
+    const Clock::time_point requested_ = Clock::now();
     void checkDeadlines();
     bool take(Entry& entry);
     CaptureError write(Output& output, Writer& writer);

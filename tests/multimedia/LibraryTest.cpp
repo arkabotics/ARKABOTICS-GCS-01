@@ -43,6 +43,33 @@ private slots:
     {
         QTest::failOnWarning(QRegularExpression(".*"));
     }
+    void restartReview()
+    {
+        QTemporaryDir root, data;
+        QVERIFY(root.isValid() && data.isValid());
+        const auto id = QStringLiteral("1b62ab39-a507-4225-84f0-212a5a62d53a");
+        for (const auto* suffix : {".partial", ".webm", ".removing"})
+            QVERIFY(QFile::copy("fixture.webm", root.filePath(id + suffix)));
+        QVERIFY(QFile::copy("fixture.webm", root.filePath("other.partial")));
+        Request recover;
+        recover.task = Task::Recover;
+        for (int restart = 0; restart < 2; ++restart) {
+            Library lib(root.path(), data.path(), video::makeGStreamer());
+            const auto result = lib.run(recover);
+            QVERIFY2(result.error.isEmpty(), qPrintable(result.error));
+            QCOMPARE(result.reviewCount, 3);
+            QCOMPARE(lib.posters()->image(id).isNull(), true);
+            const auto page = lib.run(scan()).page;
+            QCOMPARE(page.total, 1);
+            QVERIFY(!page.items.front().owned);
+            QCOMPARE(QDir(root.path()).entryList(QDir::Files).size(), 4);
+        }
+        Library unavailable(root.path() + "/absent", data.path(), video::makeGStreamer());
+        QVERIFY(!unavailable.run(recover).error.isEmpty());
+        Library blocked(root.path(), root.filePath("other.partial"), video::makeGStreamer());
+        QVERIFY(!blocked.run(recover).error.isEmpty());
+        QCOMPARE(QDir(root.path()).entryList(QDir::Files).size(), 4);
+    }
     void largeFolder()
     {
         QTemporaryDir root, data;

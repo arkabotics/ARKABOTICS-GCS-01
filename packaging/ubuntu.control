@@ -1,5 +1,5 @@
 Package: arkabotics-gcs
-Version: 0.15.1~research.1-1
+Version: 0.16.0~research.1-1
 Architecture: amd64
 Section: video
 Priority: optional

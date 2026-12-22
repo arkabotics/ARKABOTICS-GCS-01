@@ -52,7 +52,8 @@ public:
 #if defined(Q_OS_LINUX) || defined(Q_OS_WIN)
         info.webmVp8 = has({"fdsrc", "matroskademux", "vp8dec"});
         info.mp4H264 = has({"fdsrc", "qtdemux", "h264parse", "openh264dec"});
-        info.webmRecording = info.webmVp8 && has({"appsrc", "vp8enc", "webmmux", "fdsink"});
+        info.webmRecording =
+            info.webmVp8 && has({"appsrc", "vp8enc", "webmmux", "fdsink", "tee", "queue"});
 #ifdef Q_OS_WIN
         info.cameraAdapter = has({"mfvideosrc"});
 #else

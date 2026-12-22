@@ -149,6 +149,15 @@ void measure(Screen& screen)
           static_cast<long long>(timer.elapsed()), static_cast<unsigned long long>(delivered));
     QVERIFY(delivered > 10);
     QVERIFY(times.back() < 500000);
+    if (recording) {
+        const auto& state = screen.owner.recordingState();
+        qInfo("Capture phase=%s error=%s pressure=%s frames=%llu peak_bytes=%llu "
+              "max_queue_ms=%.2f max_push_ms=%.2f",
+              video::name(state.phase), video::name(state.error), video::name(state.pressure),
+              static_cast<unsigned long long>(state.artifact.frames),
+              static_cast<unsigned long long>(state.peakQueueBytes),
+              state.timings.maxQueueAge.count(), state.timings.maxPush.count());
+    }
     QCOMPARE(recording, screen.owner.model().recording());
 }
 } // namespace
@@ -623,7 +632,13 @@ private slots:
         QVERIFY(!model.library()->failed());
         QCOMPARE(model.library()->total(), 0);
         QVERIFY(!QDir(folder).exists());
+        // An empty scan can finish before Qt Quick polishes the popup layout.
+        // Hit-test only after the first rendered frame, then verify dismissal.
+        screen.rendered();
+        QSignalSpy hidden(model.library(), &LibraryModel::hidden);
         screen.click("closeLibrary");
+        QVERIFY(
+            QTest::qWaitFor([&] { return hidden.count() == 1 && !screen.item("closeLibrary"); }));
         screen.click("liveRecord");
         screen.click("dialogClose");
         QVERIFY(!model.busy());

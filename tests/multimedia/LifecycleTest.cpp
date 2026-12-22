@@ -1,5 +1,6 @@
 #include <gcs/application/media/CapturePolicy.h>
 #include <gcs/application/media/Lifecycle.h>
+#include <gcs/domain/media/SourcePolicy.h>
 
 #include <QtTest/QTest>
 
@@ -10,6 +11,21 @@ class LifecycleTest final : public QObject
 {
     Q_OBJECT
 private slots:
+    void freshnessAndAcquisition()
+    {
+        Snapshot state;
+        state.phase = Phase::Running;
+        state.latest = Observation{};
+        const auto now = Clock::now();
+        state.latest->arrival = now;
+        QVERIFY(currentFrame(state, now + 499ms));
+        QVERIFY(!currentFrame(state, now + 500ms));
+        state.phase = Phase::Interrupted;
+        QVERIFY(!currentFrame(state, now));
+        QVERIFY(policy(Clip{"test.webm"}).naturalEnd);
+        QVERIFY(!policy(Camera{}).seekable);
+        QVERIFY(!policy(TestPattern{}).naturalEnd);
+    }
     void localSourcesOnly()
     {
         QVERIFY(valid(Clip{"flight.mp4"}));

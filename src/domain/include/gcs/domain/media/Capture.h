@@ -51,6 +51,22 @@ struct Artifact {
     Format source;
     Profile profile = Profile::WebmVp8;
 };
+enum class Pressure : std::uint8_t { None, Slots, Allocation, QueueAge, Push, Credit };
+[[nodiscard]] const char* name(Pressure cause);
+
+// Worker-side monotonic measurements. Negative means the boundary was never reached.
+struct CaptureTimings {
+    using Ms = std::chrono::duration<double, std::milli>;
+    Ms start{-1};
+    Ms maxQueueAge{-1};
+    Ms maxPush{-1};
+    Ms drain{-1};
+    Ms seal{-1};
+    Ms verify{-1};
+    Ms publish{-1};
+    Ms stopToPublication{-1};
+    Ms stopToTerminal{-1};
+};
 struct CaptureState {
     CapturePhase phase{};
     CaptureError error{};
@@ -59,6 +75,8 @@ struct CaptureState {
     bool spaceWarning{};
     bool overdue{};
     bool cleanupFailed{};
+    Pressure pressure{};
+    CaptureTimings timings{};
 };
 [[nodiscard]] const char* name(CapturePhase phase);
 [[nodiscard]] const char* name(CaptureError error);

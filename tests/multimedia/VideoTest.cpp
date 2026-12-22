@@ -132,6 +132,56 @@ private slots:
         QVERIFY(retained.pixelColor(20, 20) != retained.pixelColor(width - 20, 20));
     }
 
+    void truncatedContainers()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        Session session(makeGStreamer(), [](const QImage&) {});
+        for (const auto* path : {"fixture.webm", "fixture.mp4"}) {
+            QFile source(path);
+            QVERIFY(source.open(QIODevice::ReadOnly));
+            const auto bytes = source.readAll();
+            for (int percent : {1, 50, 90, 99}) {
+                QFile cut(dir.filePath(path));
+                QVERIFY(cut.open(QIODevice::WriteOnly));
+                const auto size = bytes.size() * percent / 100;
+                QCOMPARE(cut.write(bytes.constData(), size), size);
+                cut.close();
+                QVERIFY(session.select(Clip{cut.fileName().toStdString()}));
+                waitForEnd(session);
+                QVERIFY(session.state().failure.code != Error::None);
+                QCOMPARE(session.state().received, 0U);
+            }
+        }
+    }
+
+    void prematureEos()
+    {
+        // Keep the byte extent intact but declare twice the video timeline in
+        // the fixture's EBML Duration (float64, in milliseconds).
+        QTemporaryDir dir;
+        QFile source("fixture.webm");
+        QVERIFY(source.open(QIODevice::ReadOnly));
+        auto bytes = source.readAll();
+        const auto duration = QByteArray::fromHex("448988408f400000000000");
+        const auto pos = bytes.indexOf(duration);
+        QVERIFY(pos >= 0);
+        bytes.replace(pos, duration.size(), QByteArray::fromHex("448988409f400000000000"));
+        QFile bad(dir.filePath("early.webm"));
+        QVERIFY(bad.open(QIODevice::WriteOnly));
+        QCOMPARE(bad.write(bytes), bytes.size());
+        bad.close();
+        Session session(makeGStreamer(), {}, {localOutput, webmWriter});
+        QSignalSpy saved(&session.recorder(), &Recorder::published);
+        QVERIFY(session.select(Clip{bad.fileName().toStdString()}));
+        QVERIFY(QTest::qWaitFor([&] { return session.state().phase == Phase::Running; }));
+        QVERIFY(session.startRecording({dir.path().toStdString(), Profile::WebmVp8}));
+        waitForEnd(session);
+        QCOMPARE(session.state().phase, Phase::Interrupted);
+        QCOMPARE(session.recordingState().phase, CapturePhase::Incomplete);
+        QCOMPARE(saved.size(), 0);
+    }
+
     void faultsAndRecovery()
     {
         QTemporaryDir dir;

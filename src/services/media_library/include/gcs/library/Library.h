@@ -21,7 +21,7 @@ private:
     QCache<QString, QImage> cache_{12};
 };
 
-enum class Task : std::uint8_t { Browse, Publish, Play, Export, Remove };
+enum class Task : std::uint8_t { Browse, Publish, Play, Export, Remove, Recover };
 struct Request {
     Task task{Task::Browse};
     bool scan{};
@@ -37,6 +37,7 @@ struct Reply {
     Page page;
     QString error;
     QString notice;
+    int reviewCount{};
     std::optional<video::Clip> playback;
     std::int64_t durationMs{};
 };

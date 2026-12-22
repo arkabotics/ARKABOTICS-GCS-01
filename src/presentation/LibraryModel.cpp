@@ -88,6 +88,15 @@ std::optional<library::Item> LibraryModel::find(const QString& token) const
     return {};
 }
 
+void LibraryModel::recovery(int count, const QString& error)
+{
+    recoveryWarning_ = !error.isEmpty() ? tr("Recording review failed. Refresh the library.")
+                       : count
+                           ? tr("%1 recording file(s) need review. Originals retained.").arg(count)
+                           : QString{};
+    notify(error.isEmpty() ? indexWarning() : error, !error.isEmpty());
+}
+
 void LibraryModel::publication(const QString& error)
 {
     if (error.isEmpty()) {

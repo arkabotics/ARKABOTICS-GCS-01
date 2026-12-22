@@ -181,6 +181,15 @@ public:
             result["publications"] = model.library()->publications();
             const auto& saved = live_.recordingState();
             result["acceptedFrames"] = qint64(saved.artifact.frames);
+            result["startMs"] = saved.timings.start.count();
+            result["maxQueueAgeMs"] = saved.timings.maxQueueAge.count();
+            result["maxPushMs"] = saved.timings.maxPush.count();
+            result["drainMs"] = saved.timings.drain.count();
+            result["sealMs"] = saved.timings.seal.count();
+            result["verifyMs"] = saved.timings.verify.count();
+            result["publishMs"] = saved.timings.publish.count();
+            result["stopToPublicationMs"] = saved.timings.stopToPublication.count();
+            result["stopToTerminalMs"] = saved.timings.stopToTerminal.count();
             result["recordingOverdue"] = saved.overdue;
             require(saved.phase == video::CapturePhase::Saved && !saved.cleanupFailed &&
                         !saved.artifact.limitReached,

@@ -1,13 +1,13 @@
-# Arkabotics GCS-01 · 0.15.1-research.1
+# Arkabotics GCS-01 · 0.16.0-research.1
 
-Use this offline research application with disposable local video and simulated telemetry. Keep the original files separately. The system has no aircraft connection or control functions. An interrupted input may yield a shorter recording. Heavy load can stop the writer early. Longer files can take several seconds to verify.
+Use this offline research application with disposable local video and simulated telemetry. Keep the original files separately. The system has no aircraft connection or control functions. Use finalized local clips. Known truncation, interruption and unsupported open-ended layouts produce errors. Keep the device powered and mounted during Finalizing and Verifying. A recovery warning means that the recording folder contains files needing manual review or the scan could not complete. Preserve originals and backups. Refresh the library after restoring access. A partial or unowned file is never proof of a successful save. Heavy load can stop the writer early. Longer files can take several seconds to verify.
 
 ## Ubuntu 24.04 x64 evaluation package
 
 Use a trusted download. In its directory run the following commands.
 
 ```sh
-pkg=arkabotics-gcs-0.15.1-research.1-ubuntu-24.04-amd64.deb
+pkg=arkabotics-gcs-0.16.0-research.1-ubuntu-24.04-amd64.deb
 sha256sum -c "$pkg.sha256"
 sudo apt install --no-remove "./$pkg"
 arkabotics-gcs --desktop
@@ -40,7 +40,7 @@ Alternatively, copy the package and checksum file to a directory on the device. 
 ```sh
 dpkg --print-architecture
 cat /etc/os-release
-deb=arkabotics-gcs_0.15.1~research.1-1_arm64.deb
+deb=arkabotics-gcs_0.16.0~research.1-1_arm64.deb
 sha256sum -c "$deb.sha256"
 sudo apt install --no-remove "./$deb"
 ```

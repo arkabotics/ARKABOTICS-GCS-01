@@ -50,10 +50,18 @@ def completed(row):
             or not value.get("textures") or not value.get("delivered")):
         return False
     capture = value.get("recording", {})
-    return camera or (row["verification"]["match"] and row["partialFiles"] == 0
-                      and capture.get("libraryNotifications") == 1
-                      and not capture.get("overdue", True) and not capture.get("cleanupFailed", True)
-                      and not capture.get("frameLimitReached", True))
+    if camera:
+        return True
+    # The preview timer can expire well after an early writer stop. Require
+    # the independent 30 Hz capture interval too, with the shell's 100 ms margin.
+    seconds = row.get("plan", {}).get("recordSeconds", 0)
+    return (seconds > 0 and capture.get("phase") == "saved"
+            and capture.get("frames", 0) >= 30 * seconds - 3
+            and capture.get("durationMs", 0) >= seconds * 1000 - 100
+            and row["verification"]["match"] and row["partialFiles"] == 0
+            and capture.get("libraryNotifications") == 1
+            and not capture.get("overdue", True) and not capture.get("cleanupFailed", True)
+            and not capture.get("frameLimitReached", True))
 
 
 def main():

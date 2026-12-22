@@ -1,4 +1,5 @@
 #include <gcs/application/media/Lifecycle.h>
+#include <gcs/domain/media/SourcePolicy.h>
 
 #include <algorithm>
 #include <utility>
@@ -31,7 +32,7 @@ std::optional<Clock::time_point> Lifecycle::deadline() const
     case Phase::Opening:
         return started_ + 5s;
     case Phase::Running:
-        return state_.latest->arrival + 500ms;
+        return state_.latest->arrival + frameExpiry;
     case Phase::Stalled:
         return state_.latest->arrival + 5s;
     case Phase::Stopping:

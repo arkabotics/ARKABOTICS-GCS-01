@@ -1,5 +1,7 @@
 # Development plan and review agenda
 
+**16 · 0.16.0-research.1 candidate.** [16.1 evidence](docs/M16_BASELINE_AUDIT.md) remains immutable. The implementation covers source integrity, pressure attribution, startup review, bounded readback, session isolation and regression tests. See the [validation report](docs/MILESTONE_16_VALIDATION_REPORT.md). Keep P10, long soak, exceptional native teardown and physical qualification open. Before M17, review these gates and the admissible source and device envelope. No transport implementation has begun.
+
 **15.1 · Cross-platform desktop development.** Use the [qualification matrix](PLATFORM_COMPATIBILITY.md) to track remaining Windows, Ubuntu and physical ARM64 tests. Package generation and hardware validation are separate gates.
 
 **M15 · [Research prototype](RELEASE.md).** This assignment moves physical qualification to a separate gate. The host release does not close that gate. Prioritize the [audit](docs/M13_RELIABILITY_AUDIT.md) recording failures before expanding deployment.

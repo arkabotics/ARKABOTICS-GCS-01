@@ -1,5 +1,9 @@
 # ARKABOTICS GCS-01 | System architecture
 
+## M16 baseline hardening
+
+[Recording evidence](docs/adr/0018-recording-evidence.md) and [session isolation](docs/adr/0019-session-isolation.md) extend the existing targets. The domain owns typed bindings, measurement validity and media source policy. Contracts describe data and cancellation. The application reduces serialized connection events. Only the GStreamer adapter examines buffers, and only the library worker writes the recovery inventory. See [aircraft sessions](docs/UAV_SESSION_ARCHITECTURE.md) and [the transaction](docs/RECORDING_ARCHITECTURE.md). No new library target, service process, transport or presentation dependency is required.
+
 The [desktop window policy and platform adapters](PLATFORM_COMPATIBILITY.md#capability-and-ownership-boundaries) extend the existing composition root. Desktop options never own a media session. The Windows output port is selected at build time. Linux keeps its original storage provider.
 
 **M14 · [Embedded deployment](docs/EMBEDDED_LINUX.md).** The composition root requests fullscreen after configuring the window and attaching Live View. Display selection remains with Qt and the operating system. The media smoke check reads the existing surface counter on the GUI thread after a swap notification and follows the ordinary close path. External benchmark processes own hardware sampling. Domain, service ports, frame ownership, codecs and recording limits are unchanged.

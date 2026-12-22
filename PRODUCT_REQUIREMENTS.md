@@ -1,5 +1,13 @@
 # ARKABOTICS GCS-01 | Product requirements
 
+## Research release 0.16
+
+- Reject clips with proven short extents and interrupt proven early video EOS. Preserve intentional Stop. Show Finalizing and Verifying until settlement. Never announce a save before validated publication.
+- Under pressure preserve the original recording profile, enforce fixed credits and expose an explicit failure independently from preview. Report the missed deadline separately from validity.
+- Reconcile interrupted stages and uncertain names at startup. Two restarts must preserve all bytes, create no duplicate publication or ownership, and surface candidates for review.
+- In local contract tests discard foreign identities and suppress stale or invalid measurements. The operational sources remain local. No network reception, telemetry protocol, command or navigation service is authorized by this architecture.
+- See [measured scope and open gates](docs/MILESTONE_16_VALIDATION_REPORT.md).
+
 **Desktop development.** Inspect the controller at 800×480, 1024×600, 1280×720 and 1920×1080 without a board. Preserve the same multimedia session and profile behavior. See [platform scope](PLATFORM_COMPATIBILITY.md).
 
 **Research release scope.** [0.15.0-research.1](RELEASE.md) covers trusted offline demonstrations on Linux. The requirements below include future qualification goals. Use the [verification record](docs/release/VERIFICATION.md) to distinguish exercised paths from proposed functionality and unresolved risks.

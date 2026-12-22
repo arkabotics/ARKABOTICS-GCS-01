@@ -134,6 +134,7 @@ signals:
     void refreshRequested();
     void sourceChanged();
     void recordingChanged();
+    void recordingPublished();
     void storageChanged();
 
 private:

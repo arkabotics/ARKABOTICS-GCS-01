@@ -14,7 +14,7 @@ namespace gcs
 
 inline constexpr std::size_t maximumRecordingBytes = 16U * 1024U * 1024U;
 
-enum class SourceKind : std::uint8_t { Simulation, Recording };
+enum class SourceKind : std::uint8_t { Simulation, Recording, Live };
 enum class Scenario : std::uint8_t {
     Normal,
     Delayed,

@@ -18,7 +18,7 @@ Attempt::Attempt(CaptureState initial, Destination destination, RecordingPorts p
 {
 }
 
-void Attempt::sealLocked(CaptureError error)
+void Attempt::sealLocked(CaptureError error, Pressure cause)
 {
     if (!sealed_) {
         sealed_ = true;
@@ -26,15 +26,17 @@ void Attempt::sealLocked(CaptureError error)
         state_.phase = CapturePhase::Draining;
         ready_.notify_one();
     }
-    if (state_.error == CaptureError::None)
+    if (state_.error == CaptureError::None) {
         state_.error = error;
+        state_.pressure = cause;
+    }
 }
 
 void Attempt::seal(CaptureError error)
 {
     std::lock_guard guard(mutex_);
     if (!sealed_)
-        sealLocked(error);
+        sealLocked(error, error == CaptureError::Overload ? Pressure::Allocation : Pressure::None);
 }
 
 void Attempt::checkDeadlines()
@@ -45,8 +47,10 @@ void Attempt::checkDeadlines()
     const auto now = Clock::now();
     if (sealed_ && now - stopped_ > 3s)
         state_.overdue = true;
-    if ((pushing_ && now - pushStart_ >= 500ms) || (count_ && now - queue_[head_].arrival >= 500ms))
-        sealLocked(CaptureError::Overload);
+    if (pushing_ && now - pushStart_ >= 500ms)
+        sealLocked(CaptureError::Overload, Pressure::Push);
+    else if (count_ && now - queue_[head_].arrival >= 500ms)
+        sealLocked(CaptureError::Overload, Pressure::QueueAge);
     if (!sealed_ && state_.phase == CapturePhase::Armed && now - armed_ >= 2s)
         sealLocked(CaptureError::Timing);
 }
@@ -68,7 +72,7 @@ void Attempt::offer(const Observation& frame, const QImage& image)
         if (sealed_)
             return;
         if (live_->load() >= capacity_) {
-            sealLocked(CaptureError::Overload);
+            sealLocked(CaptureError::Overload, Pressure::Slots);
             return;
         }
         if (frame.format != format_ || image.width() != format_.width ||
@@ -90,11 +94,13 @@ void Attempt::offer(const Observation& frame, const QImage& image)
         return;
     if (owned->pixels.isNull() ||
         static_cast<std::uint64_t>(owned->pixels.sizeInBytes()) != bytes_) {
-        sealLocked(CaptureError::Overload);
+        sealLocked(CaptureError::Overload, Pressure::Allocation);
         return;
     }
-    if (!origin_)
+    if (!origin_) {
         origin_ = frame.pts;
+        state_.timings.start = Clock::now() - requested_;
+    }
     last_ = *frame.pts;
     const auto relative = last_ - *origin_;
     state_.peakQueueBytes = std::max(state_.peakQueueBytes, owned->occupancy * bytes_);
@@ -124,6 +130,8 @@ bool Attempt::take(Entry& entry)
     --count_;
     pushing_ = true;
     pushStart_ = entry.arrival;
+    state_.timings.maxQueueAge =
+        std::max(state_.timings.maxQueueAge, CaptureTimings::Ms(Clock::now() - entry.arrival));
     return true;
 }
 
@@ -134,7 +142,11 @@ CaptureError Attempt::write(Output& output, Writer& writer)
         if (sealed_)
             return CaptureError::Cancelled;
     }
-    const auto opened = writer.open(output, format_, [this](CaptureError error) { seal(error); });
+    const auto opened = writer.open(output, format_, [this](CaptureError error) {
+        // A sink error can race an ordinary Stop. Never discard it while draining.
+        std::lock_guard guard(mutex_);
+        sealLocked(error, error == CaptureError::Overload ? Pressure::Credit : Pressure::None);
+    });
     if (opened != CaptureError::None)
         return opened;
     {
@@ -148,15 +160,19 @@ CaptureError Attempt::write(Output& output, Writer& writer)
     timeline.reserve(maxFrames);
     Entry frame;
     while (take(frame)) {
+        const auto begin = Clock::now();
         const auto error = writer.push(std::move(frame.frame), frame.pts);
         const auto warning = output.warning();
         {
             std::lock_guard guard(mutex_);
             checkDeadlines();
             pushing_ = false;
+            state_.timings.maxPush =
+                std::max(state_.timings.maxPush, CaptureTimings::Ms(Clock::now() - begin));
             state_.spaceWarning = state_.spaceWarning || warning;
             if (error != CaptureError::None)
-                sealLocked(error);
+                sealLocked(error,
+                           error == CaptureError::Overload ? Pressure::Push : Pressure::None);
         }
         if (error != CaptureError::None)
             break;
@@ -173,18 +189,37 @@ CaptureError Attempt::write(Output& output, Writer& writer)
             return CaptureError::Cancelled;
         if (timeline.size() != state_.artifact.frames)
             return CaptureError::Validation;
-        state_.phase = CapturePhase::Verifying;
+        state_.timings.drain = Clock::now() - stopped_;
     }
+    const auto closing = Clock::now();
     std::uint64_t size{};
     if (const auto error = output.seal(size); error != CaptureError::None)
         return error;
-    if (!writer.verify(output.descriptor(), format_, timeline))
+    const auto verifying = Clock::now();
+    {
+        std::lock_guard guard(mutex_);
+        state_.timings.seal = verifying - closing;
+        state_.phase = CapturePhase::Verifying;
+    }
+    const auto verified = writer.verify(output.descriptor(), format_, timeline);
+    const auto publishing = Clock::now();
+    {
+        std::lock_guard guard(mutex_);
+        state_.timings.verify = publishing - verifying;
+    }
+    if (!verified)
         return CaptureError::Validation;
     const auto published = output.publish();
+    const auto completed = Clock::now();
+    const auto identity = output.publishedIdentity();
+    std::lock_guard guard(mutex_);
+    state_.timings.publish = completed - publishing;
     if (published == CaptureError::None) {
-        std::lock_guard guard(mutex_);
+        if (!size || identity.empty())
+            return CaptureError::Publication;
+        state_.timings.stopToPublication = completed - stopped_;
         state_.artifact.bytes = size;
-        state_.artifact.identity = output.publishedIdentity();
+        state_.artifact.identity = identity;
     }
     return published;
 }
@@ -193,6 +228,8 @@ void Attempt::finish(CaptureError error, bool cleanupFailed)
 {
     std::lock_guard guard(mutex_);
     sealLocked(error);
+    state_.timings.stopToTerminal = Clock::now() - stopped_;
+    state_.overdue |= state_.timings.stopToTerminal > 3s;
     state_.cleanupFailed = cleanupFailed;
     if (state_.error == CaptureError::None && !cleanupFailed && state_.artifact.bytes)
         state_.phase = CapturePhase::Saved;

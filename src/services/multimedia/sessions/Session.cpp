@@ -1,3 +1,4 @@
+#include <gcs/domain/media/SourcePolicy.h>
 #include <gcs/media/Session.h>
 
 #include <QtConcurrent/QtConcurrentRun>
@@ -87,7 +88,7 @@ bool Session::select(Source source)
 
 void Session::start(Source source)
 {
-    file_ = std::holds_alternative<Clip>(source);
+    file_ = policy(source).seekable;
     position_ = -1;
     lifecycle_.open(Clock::now());
     cancel_ = {};
@@ -179,7 +180,7 @@ void Session::drain()
         cancel();
         return;
     }
-    if (Clock::now() - state().latest->arrival >= 500ms) {
+    if (Clock::now() - state().latest->arrival >= frameExpiry) {
         tick();
         return;
     }

@@ -102,7 +102,7 @@ def shell_trial(build, root, mode, seconds, env):
                     GCS_BENCH_SECONDS=str(seconds))
     row = observe([build / "benchmarks/gcs_bench_ui"], settings, seconds + 60, 0.5)
     check_display(row, env)
-    row.update(workload=mode)
+    row.update(workload=mode, requestedSeconds=seconds)
     if mode in ("capture", "navigation", "workspaces"):
         files = list(root.glob("*.webm"))
         row["publishedFiles"] = len(files)
@@ -158,6 +158,14 @@ def passed(row, *, legacy=False):
         if mode == "workspaces" and (value.get("completedSteps") != 12 or value.get("lastPage") != 0):
             return False
         frames = row.get("decodedFrames", 0)
+        # The shell fixture is a paced 30 Hz pattern. Accepted==decoded alone
+        # cannot establish that the requested observation interval took place.
+        if not legacy:
+            seconds = row.get("requestedSeconds", 0)
+            active = value.get("activeMs", 0)
+            if (seconds <= 0 or active < seconds * 1000 - 100
+                    or frames < 30 * seconds - 3):
+                return False
         return (row.get("publishedFiles") == 1 and frames > 0
                 and (legacy or value.get("acceptedFrames") == frames)
                 and row.get("partialFiles") == 0 and value.get("publications") == 1)

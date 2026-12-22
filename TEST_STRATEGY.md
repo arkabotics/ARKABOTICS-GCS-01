@@ -1,5 +1,9 @@
 # Verification strategy
 
+## M16 fault and identity checks
+
+Run flight.session on both desktop configurations. Exercise media.integration with the generated WebM and fast-start MP4 clips, length cuts, malformed header, early EOS and a finite producer. Exercise media.recording with stalled and failed storage, cancellation, duplicate Stop, uncertain rename, delayed observation, real multi-group readback and mismatched timelines. Exercise media.library with two restarts and a blocked database. Repeat the [16.1 fault harnesses](docs/M16_BASELINE_AUDIT.md), independently count output frames, and check child exit codes and artifact hashes. Run timing-sensitive checks separately from builds. [Validation evidence](docs/MILESTONE_16_VALIDATION_REPORT.md) separates expected fault exits from healthy runs and unresolved gates.
+
 The [desktop qualification matrix](PLATFORM_COMPATIBILITY.md) requires preview geometry at four sizes and fractional scaling, keyboard navigation, mouse and touch, rejected launch combinations, desktop multimedia sessions, restart, independent recording and clean package tests. Run both native Linux presets serially on a quiet host. Record overloads even if a rerun passes.
 
 [Package checks](docs/release/DISTRIBUTION.md) cover the exact extracted binaries, metadata, target architecture, version and startup errors. Keep emulator results separate from physical target, input, latency and performance evidence.

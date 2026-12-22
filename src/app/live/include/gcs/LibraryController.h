@@ -44,6 +44,7 @@ private:
     std::optional<video::Clip> current_;
     library::Task task_{};
     bool active_{};
+    bool reviewing_{};
     bool visible_{};
     bool query_{};
     bool recording_{};

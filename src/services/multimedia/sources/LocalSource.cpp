@@ -6,6 +6,8 @@
 
 #include <QtCore/QFileInfo>
 #include <QtCore/QStorageInfo>
+#include <QtCore/QtEndian>
+#include <bit>
 
 #ifdef Q_OS_LINUX
 #include <fcntl.h>
@@ -27,6 +29,69 @@ bool localVolume(const QString& path)
 }
 } // namespace
 #endif
+
+namespace
+{
+// Demuxers can signal ordinary EOS on a short read. Check declared byte
+// extents on the already-open handle, without reading compressed payloads.
+Error checkWebm(QFile& file, qint64 length)
+{
+    qint64 offset = 0;
+    for (const auto id : {0x1a45dfa3U, 0x18538067U}) {
+        if (!file.seek(offset))
+            return Error::SourceUnavailable;
+        const auto header = file.read(12);
+        if (header.size() < 5 || qFromBigEndian<quint32>(header.constData()) != id)
+            return Error::UnsupportedFormat;
+        const auto first = static_cast<unsigned char>(header[4]);
+        if (!first)
+            return Error::UnsupportedFormat;
+        const int width = std::countl_zero(first) + 1;
+        if (header.size() < 4 + width)
+            return Error::Interrupted;
+        quint64 size = first & (0xffU >> width);
+        for (int i = 1; i < width; ++i)
+            size = size * 256 + static_cast<unsigned char>(header[4 + i]);
+        if (size == (quint64{1} << (7 * width)) - 1 || !size)
+            return Error::UnsupportedFormat; // Unknown-length streams are not finalized clips.
+        offset += 4 + width;
+        if (size > static_cast<quint64>(length - offset))
+            return id == 0x18538067U ? Error::Interrupted : Error::UnsupportedFormat;
+        offset += static_cast<qint64>(size);
+    }
+    return offset == length ? Error::None : Error::UnsupportedFormat;
+}
+
+Error checkMp4(QFile& file, qint64 length)
+{
+    bool movie = false;
+    bool media = false;
+    qint64 offset = 0;
+    for (int boxes = 0; offset < length && boxes < 4096; ++boxes) {
+        if (!file.seek(offset))
+            return Error::SourceUnavailable;
+        const auto header = file.read(16);
+        if (header.size() < 8)
+            return Error::Interrupted;
+        quint64 size = qFromBigEndian<quint32>(header.constData());
+        const quint64 minimum = size == 1 ? 16 : 8;
+        if (size == 1) {
+            if (header.size() < 16)
+                return Error::Interrupted;
+            size = qFromBigEndian<quint64>(header.constData() + 8);
+        }
+        if (size < minimum)
+            return Error::UnsupportedFormat;
+        if (size > static_cast<quint64>(length - offset))
+            return Error::Interrupted;
+        const auto type = QByteArrayView(header).sliced(4, 4);
+        movie |= type == "moov" && size > minimum;
+        media |= type == "mdat" && size > minimum;
+        offset += static_cast<qint64>(size);
+    }
+    return offset == length && movie && media ? Error::None : Error::UnsupportedFormat;
+}
+} // namespace
 
 Error LocalSource::open(const Source& source)
 {
@@ -53,7 +118,8 @@ Error LocalSource::open(const Source& source)
         ::open(QFile::encodeName(path).constData(), O_RDONLY | O_NONBLOCK | O_NOFOLLOW | O_CLOEXEC);
     if (fd < 0)
         return Error::SourceUnavailable;
-    if (!file_.open(fd, QIODevice::ReadOnly, QFileDevice::AutoCloseHandle)) {
+    if (!file_.open(fd, QIODevice::ReadOnly | QIODevice::Unbuffered,
+                    QFileDevice::AutoCloseHandle)) {
         ::close(fd);
         return Error::SourceUnavailable;
     }
@@ -101,7 +167,9 @@ Error LocalSource::open(const Source& source)
     } else {
         return Error::UnsupportedFormat;
     }
-    return Error::None;
+    const auto extent =
+        input_ == Input::WebM ? checkWebm(file_, length_) : checkMp4(file_, length_);
+    return file_.seek(0) ? extent : Error::SourceUnavailable;
 }
 
 bool LocalSource::unchanged() const

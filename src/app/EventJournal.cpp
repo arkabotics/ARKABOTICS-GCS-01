@@ -89,7 +89,7 @@ void EventJournal::observe(SessionModel& session, SettingsModel& settings, LiveM
                    Subsystem::Media, state > 0 ? Severity::Info : Severity::Error);
         last = state;
     });
-    connect(live->library(), &LibraryModel::published, this,
+    connect(live, &LiveModel::recordingPublished, this,
             [this] { record(EventCode::RecordingSaved, Subsystem::Media); });
     connect(live, &LiveModel::storageChanged, this, [this, live, warning = false]() mutable {
         const bool next = !live->storageMessage().isEmpty();

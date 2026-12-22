@@ -1,10 +1,14 @@
-# Platform compatibility · 0.15.1-research.1
+# Platform compatibility
+
+The following matrix records 0.15.1. See [0.16.0 candidate validation](docs/MILESTONE_16_VALIDATION_REPORT.md) for current evidence. Requalify on each actual system. The GStreamer core elements tee and queue are now required for recording in addition to the previous plugin set.
+
+See the [amd64 installation and recording checks](docs/release/LINUX_COMPATIBILITY_0.15.1.md) for exact scope, checksum and results. The Ubuntu 24.04 filename identifies the packaging baseline.
 
 | Target | Evidence and remaining qualification |
 | --- | --- |
-| Debian 13 x86-64 development host | GCC 14.2, Qt 6.8.2, CMake 3.31.6, Ninja 1.12.1, GStreamer 1.26.2. Native Linux Debug and Release. Qt offscreen with software rendering. Mouse and Qt-injected touch events. |
+| Debian 13 x86-64 | Native builds used GCC 14.2, Qt 6.8.2, CMake 3.31.6, Ninja 1.12.1 and GStreamer 1.26.2. Debug and Release tests covered mouse and Qt-injected touch events. A clean Debian 13 container passed amd64 package installation, virtual X11, preview, playback, short recording, restart and removal. |
 | Ubuntu 24.04 x86-64 | Debian-built x86-64 candidate with private Qt and ICU. An extracted package rendered the test pattern, VP8 and H.264 with Ubuntu 24.04 loader and GStreamer 1.24.2 libraries on the Debian host. Fresh Ubuntu apt installation, XCB/XWayland and physical input require native verification. The Qt 6.8 kit is a development dependency, absent from a default 24.04 installation. |
-| Newer Ubuntu x86-64 | A separate Ubuntu 26.04 container installation check is requested on manual dispatch. No support claim until installation, multimedia, input, settings, regression and performance checks pass on that release. |
+| Ubuntu 26.04.1 LTS x86-64 | The unchanged amd64 deb installed and ran in a fresh Ubuntu 26.04 container with GStreamer 1.28.2. Virtual X11, preview, local playback, short recording, restart and removal passed. Physical desktop and hardware qualification remains open. |
 | Windows 10/11 x64 | Experimental MSVC 2022 desktop port. Native compilation, Windows SDK and GStreamer ABI, installed media functionality, ZIP, uninstaller, display and device checks remain outstanding. Server 2022 CI is a build and smoke gate. It cannot qualify either client OS. |
 | Debian 13 ARM64 | Cross-built. QEMU user-mode checks covered fullscreen startup, failure handling, settings and local recording. Requires an ARM64 Debian 13 userspace and matching Qt Quick QML modules, SQL driver, GStreamer and storage. Physical board access is only available from the owner's local machine. |
 | Other systems | No shipping target. Do not force-install a package built for a different architecture or distribution. |

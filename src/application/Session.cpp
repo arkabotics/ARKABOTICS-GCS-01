@@ -180,8 +180,9 @@ void Session::complete(Request request, const Result<Observation>& result, Monot
 
     const auto& observation = std::get<Observation>(result);
     const auto& source = observation.source;
-    if (source.duration > maximumDuration || request.cursor > source.duration ||
-        observation.sample.time < 0ms || observation.sample.time > request.cursor ||
+    if (source.kind == SourceKind::Live || source.duration > maximumDuration ||
+        request.cursor > source.duration || observation.sample.time < 0ms ||
+        observation.sample.time > request.cursor ||
         (snapshot_.source && *snapshot_.source != source)) {
         fail({Error::InvalidResponse}, now);
         return;

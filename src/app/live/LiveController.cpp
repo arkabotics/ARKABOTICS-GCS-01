@@ -79,6 +79,7 @@ LiveController::LiveController(LiveOptions options)
     connect(&session_, &video::Session::settled, this, &LiveController::checkShutdown);
     auto& recorder = session_.recorder();
     connect(&recorder, &video::Recorder::changed, this, &LiveController::updateCapture);
+    connect(&recorder, &video::Recorder::published, &model_, &LiveModel::recordingPublished);
     connect(&recorder, &video::Recorder::published, &library_, &LibraryController::publish);
     connect(&recorder, &video::Recorder::settled, this, &LiveController::refresh);
     connect(&model_, &LiveModel::startRequested, this, [this] {

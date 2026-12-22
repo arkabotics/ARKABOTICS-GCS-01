@@ -11,13 +11,23 @@
 #include <atomic>
 #include <thread>
 #include <unistd.h>
+#include <vector>
 
 using namespace gcs::video;
 using namespace std::chrono_literals;
 
 namespace
 {
-enum class Fault : std::uint8_t { Slow, Exhausted, Write, Seal, Truncate, Publish };
+enum class Fault : std::uint8_t {
+    Slow,
+    Exhausted,
+    Write,
+    Seal,
+    Truncate,
+    Publish,
+    DelayedSync,
+    Uncertain
+};
 
 // Inject faults at the storage boundary while exercising the real codec and validator.
 class FaultOutput final : public Output
@@ -57,6 +67,8 @@ public:
     }
     CaptureError seal(std::uint64_t& bytes) override
     {
+        if (fault_ == Fault::DelayedSync)
+            std::this_thread::sleep_for(3100ms);
         if (fault_ == Fault::Seal)
             return CaptureError::Finalization;
         if (fault_ == Fault::Truncate && !QFile::resize(path_, 32))
@@ -67,7 +79,12 @@ public:
     {
         if (fault_ == Fault::Publish)
             return CaptureError::Publication;
-        return disk_->publish();
+        const auto result = disk_->publish();
+        return fault_ == Fault::Uncertain ? CaptureError::Publication : result;
+    }
+    std::string publishedIdentity() const override
+    {
+        return disk_->publishedIdentity();
     }
     bool abandon() override
     {
@@ -97,6 +114,45 @@ class RecordingTest final : public QObject
 {
     Q_OBJECT
 private slots:
+    void completeTimeline()
+    {
+        QTemporaryDir directory;
+        auto output = localOutput();
+        auto writer = webmWriter();
+        const Format format{160, 90, 30, 1, 1, 1, 640, "BGRx", "raw", "sRGB"};
+        const std::string id = "ec5e3a30-1c94-4816-befd-a4049abd66c1";
+        QCOMPARE(output->prepare(destination(directory), id), CaptureError::None);
+        std::atomic<CaptureError> fault{};
+        QCOMPARE(writer->open(*output, format, [&](CaptureError e) { fault = e; }),
+                 CaptureError::None);
+        auto live = std::make_shared<std::atomic_size_t>(0);
+        QImage image(160, 90, QImage::Format_RGB32);
+        std::vector<std::chrono::nanoseconds> timeline;
+        for (int i = 0; i < 320; ++i) {
+            image.fill(qRgb(i % 256, 50, 80));
+            timeline.push_back(framePeriod(format) * i);
+            QCOMPARE(writer->push(std::make_unique<RecordingFrame>(image, live), timeline.back()),
+                     CaptureError::None);
+        }
+        QCOMPARE(writer->finish(), CaptureError::None);
+        QCOMPARE(fault.load(), CaptureError::None);
+        QCOMPARE(live->load(), 0U);
+        std::uint64_t bytes{};
+        QCOMPARE(output->seal(bytes), CaptureError::None);
+        const auto fd = output->descriptor();
+        QVERIFY(writer->verify(fd, format, timeline));
+        const auto reject = [&] {
+            return ::lseek(fd, 0, SEEK_SET) == 0 && !writer->verify(fd, format, timeline);
+        };
+        timeline[152] += 5ms;
+        QVERIFY(reject());
+        timeline[152] -= 5ms;
+        timeline.push_back(timeline.back() + framePeriod(format));
+        QVERIFY(reject());
+        timeline.resize(319);
+        QVERIFY(reject());
+    }
+
     void repeatedAndNavigation()
     {
         QTemporaryDir dir;
@@ -263,6 +319,43 @@ private slots:
         QCOMPARE(library.size(), 1);
     }
 
+    void lateObserverAndUncertainCommit()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        for (const auto fault : {Fault::DelayedSync, Fault::Uncertain}) {
+            const auto storage = [fault] {
+                return std::make_unique<FaultOutput>(fault,
+                                                     std::make_shared<std::atomic_bool>(false));
+            };
+            Session session(makeGStreamer(), {}, {storage, webmWriter});
+            QSignalSpy library(&session.recorder(), &Recorder::published);
+            QVERIFY(session.select(TestPattern{}));
+            QVERIFY(QTest::qWaitFor([&] { return session.state().phase == Phase::Running; }));
+            QVERIFY(session.startRecording(destination(dir)));
+            const auto& capture = session.recordingState();
+            QVERIFY(QTest::qWaitFor([&] { return capture.artifact.frames >= 4; }));
+            session.stopRecording();
+            session.stop();
+            if (fault == Fault::DelayedSync)
+                std::this_thread::sleep_for(3700ms);
+            QVERIFY(QTest::qWaitFor([&] { return !session.active(); }));
+            const auto path = dir.filePath(QString::fromStdString(capture.artifact.id) + ".webm");
+            QVERIFY(QFileInfo::exists(path));
+            if (fault == Fault::DelayedSync) {
+                QVERIFY(capture.overdue);
+                QVERIFY(capture.timings.stopToPublication >= 3100ms);
+                QVERIFY(capture.timings.seal >= 3100ms);
+                QCOMPARE(capture.phase, CapturePhase::Saved);
+                QCOMPARE(library.size(), 1);
+            } else {
+                QCOMPARE(capture.phase, CapturePhase::Incomplete);
+                QCOMPARE(capture.error, CaptureError::Publication);
+                QCOMPARE(library.size(), 0);
+            }
+        }
+    }
+
     void storageFaults_data()
     {
         QTest::addColumn<int>("fault");
@@ -303,6 +396,8 @@ private slots:
         QCOMPARE(capture.phase, CapturePhase::Incomplete);
         QCOMPARE(capture.error, static_cast<CaptureError>(reason));
         QVERIFY(capture.peakQueueBytes <= queueBytes);
+        if (fault == int(Fault::Slow))
+            QVERIFY(capture.pressure != Pressure::None);
         QCOMPARE(library.size(), 0);
         QVERIFY(QDir(dir.path()).entryList({"*.webm"}, QDir::Files).isEmpty());
         QCOMPARE(session.state().phase, Phase::Running);
