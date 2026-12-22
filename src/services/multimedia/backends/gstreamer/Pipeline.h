@@ -17,7 +17,8 @@ public:
     [[nodiscard]] Preview preview(const Clip& clip);
     Pipeline(const Pipeline&) = delete;
     Pipeline& operator=(const Pipeline&) = delete;
-    [[nodiscard]] Result execute(const Source& source, const std::stop_token& token);
+    [[nodiscard]] Result execute(const Source& source, const std::stop_token& token,
+                                 const LossHandler& lost);
 
 private:
     [[nodiscard]] GstElement* add(const char* factory);
@@ -28,6 +29,7 @@ private:
     struct Callbacks;
     using SharedCallbacks = std::shared_ptr<Callbacks>;
     SharedCallbacks callbacks_;
+    std::shared_ptr<struct Rtsp> network_;
     LocalSource source_;
     GstElement* graph_{};
     GstElement* sink_{}; // Borrowed from the graph.

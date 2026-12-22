@@ -37,6 +37,7 @@ private:
     void interrupt();
     void refresh();
     void complete();
+    [[nodiscard]] std::function<void()> lossHandler(std::uint64_t sessionId) const;
     using Tap = std::function<void(const Observation&, const QImage&)>;
     [[nodiscard]] Tap tap(std::uint64_t sessionId) const;
 

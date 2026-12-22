@@ -1,5 +1,9 @@
 # Local video recording
 
+## M17 · Network recording
+
+[Network acquisition](M17_NETWORK_VIDEO.md) supplies the same fixed-format raw tap. Generation, PTS, arrival freshness and observable RTP continuity are separate checks. Interrupt before reconnect, never append a new generation to the same file. Stop before loss intentionally seals the accepted interval. Late writer faults still invalidate it. The existing reserve, no-replace publication, recovery and independent full readback rules are unchanged. A verified clip covers admitted frames only. It cannot prove upstream camera completeness.
+
 ## M16 transaction and recovery
 
 1. Checking creates an exclusive UUID.partial on the writer worker. Active follows first admission. Stop before admission cancels. Later Stop seals the accepted interval. An input error before seal, writer failure during drain, or any failed check suppresses publication. The first failure is retained. VP8 uses one worker up to 1280 × 720 at 30 fps. Above this envelope limit workers to the smaller of available CPU count and two (four for widths above 1280). Pressure distinguishes private slots, allocation, aged queue, push and output credit without increasing capacity.

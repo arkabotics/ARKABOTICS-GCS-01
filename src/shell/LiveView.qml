@@ -96,7 +96,7 @@ Rectangle {
             TouchButton {
                 objectName: "retryVideo"
                 enabled: !view.model.library.busy
-                label: view.model.sourceFault ? qsTr("Retry") : qsTr("Replay")
+                label: view.model.network ? qsTr("Reconnect") : view.model.sourceFault ? qsTr("Retry") : qsTr("Replay")
                 symbol: view.theme.icons.refresh
                 theme: view.theme
                 primary: true
@@ -205,7 +205,13 @@ Rectangle {
             onRecord: confirm.open()
         }
     }
+    StreamDialog {
+        id: stream
+        theme: view.theme
+        model: view.model
+    }
     LiveMenu {
+        onConfigureStream: stream.open()
         id: menu
         objectName: "workspaceMenu"
         theme: view.theme

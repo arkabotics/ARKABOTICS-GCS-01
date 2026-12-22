@@ -11,24 +11,35 @@ using namespace std::chrono_literals;
 bool Lifecycle::active() const
 {
     const auto p = state_.phase;
-    return p == Phase::Opening || p == Phase::Running || p == Phase::Stalled ||
-           p == Phase::Stopping;
+    return p == Phase::Reconnecting || p == Phase::Opening || p == Phase::Running ||
+           p == Phase::Stalled || p == Phase::Stopping;
 }
 
-void Lifecycle::open(Clock::time_point now)
+void Lifecycle::disconnect()
+{
+    if (network_ && !active() && !state_.cleanupFailed) {
+        state_.phase = Phase::Idle;
+        state_.failure = {};
+        state_.latest.reset();
+    }
+}
+
+void Lifecycle::open(Clock::time_point now, bool network, unsigned retry)
 {
     if (active() || state_.cleanupFailed)
         return;
     const auto next = state_.id + 1;
     state_ = {};
     state_.id = next;
-    state_.phase = Phase::Opening;
+    network_ = network;
+    state_.phase = network && retry ? Phase::Reconnecting : Phase::Opening;
     started_ = now;
 }
 
 std::optional<Clock::time_point> Lifecycle::deadline() const
 {
     switch (state_.phase) {
+    case Phase::Reconnecting:
     case Phase::Opening:
         return started_ + 5s;
     case Phase::Running:
@@ -105,6 +116,15 @@ void Lifecycle::released(Failure failure, bool cleanupFailed)
     if (!stopped && !state_.latest && state_.failure.code == Error::None)
         state_.failure = {Error::DecodeFailed, Stage::Decode};
 
+    if (network_ && !cleanupFailed) {
+        if (state_.failure.code == Error::MissingPlugin ||
+            state_.failure.code == Error::UnsupportedFormat) {
+            state_.phase = Phase::Unsupported;
+            return;
+        }
+        if (state_.failure.code == Error::None && !stopped)
+            state_.failure = {Error::Interrupted, Stage::Input};
+    }
     switch (state_.failure.code) {
     case Error::None:
         state_.phase = stopped ? Phase::Idle : Phase::Ended;

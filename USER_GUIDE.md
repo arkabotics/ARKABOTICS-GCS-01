@@ -62,7 +62,15 @@ store="$(mktemp -d "$HOME/gcs-trial.XXXXXXXX")"
 gcs --fullscreen --video-dir "$store" --video-file "$HOME/Videos/Alpine.webm"
 ```
 
-The separate demonstration kit includes Alpine.webm for playback and short recording trials. Motion.mp4 is a 1080p stress fixture with a known writer overload risk. Use one source per launch. Omit the file option for a test pattern, or replace it with `--video-camera 0` for a supported local raw V4L2 camera with permission. URLs, external transport, HEVC and audio recording are unsupported.
+The separate demonstration kit includes Alpine.webm for playback and short recording trials. Motion.mp4 is a 1080p stress fixture with a known writer overload risk. Use one source per launch. Omit the file option for a test pattern, or replace it with `--video-camera 0` for a supported local raw V4L2 camera with permission. The file selector rejects URLs. HEVC and audio recording are unsupported.
+
+## Network video in the M17 development build
+
+Use a trusted, isolated network with a known anonymous H.264 RTSP server. No encryption, passwords, query parameters or token-bearing paths. Never put credentials into the editor or launch arguments. Open the Live View source label and choose **Network video**. Enter an address like `rtsp://camera.local:8554/main`. The editor uses the platform input method. Tap Buffer or Retries to cycle values before connecting. Start with 200 ms and two retries. The buffer is a jitter limit, not a latency measurement.
+
+Tap **Connect**. Wait for Live, resolution and nominal fps. Reopen Network video for the decoder and format or open Engineering for local arrival age, measured rates and errors. Stale clears the image. If the feed is lost, wait for bounded reconnect or select Disconnect. A manual Reconnect starts a fresh budget. A failing feed never substitutes the test pattern. The address is held only in process memory. It must be entered again after restart.
+
+Recording still requires consent for lossy WebM/VP8 transcoding. Stop recording and wait for settlement before switching or disconnecting. Loss can leave an incomplete file for [manual review](docs/FAILURE_RECOVERY_GUIDE.md). Reconnect never resumes capture. For unsupported streams check TCP interleaving, H.264 and the [plugin inventory](docs/M17_NETWORK_VIDEO.md). The earlier 0.16 packages do not include this development change.
 
 1. Check the source, format and free space in Live View. Tap to restore hidden overlays. Record starts only after you confirm the lossy WebM/VP8 conversion.
 2. Check the timer. Use the ARKABOTICS menu to change workspace. Press Stop from the current workspace and wait for publication. Leave the volume connected during finalization.

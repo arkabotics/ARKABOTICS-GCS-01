@@ -112,7 +112,7 @@ void DiagnosticsModel::publish(const QJsonArray& samples, const QJsonObject& env
             s["recorder"].toString() + " • " + format(s["recordDurationMs"], " s", 2, 1000)),
         row(tr("Accepted frames"), format(s["recordFrames"])),
         row(tr("Published size"), format(s["publishedBytes"], " MiB", 2, 1048576)),
-        row(tr("Last frame age"), format(s["lastArrivalAgeMs"], " ms", 1)),
+        row(tr("Local arrival age"), format(s["lastArrivalAgeMs"], " ms", 1)),
         row(tr("Build"),
             environment["build"].toString() + " • Qt " + environment["qt"].toString())};
     reading_ = {{"timings", timings},

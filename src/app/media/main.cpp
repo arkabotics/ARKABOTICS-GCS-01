@@ -7,6 +7,7 @@
 #include <QtConcurrent/QtConcurrentRun>
 #include <QtCore/QCommandLineParser>
 #include <QtCore/QDir>
+#include <QtCore/QJsonArray>
 #include <QtCore/QJsonDocument>
 #include <QtCore/QJsonObject>
 #include <QtCore/QStandardPaths>
@@ -94,6 +95,11 @@ QJsonObject report(const CaptureState& state, int notifications)
 
 std::optional<Source> parse(const QCommandLineParser& args)
 {
+    if (args.isSet("rtsp")) {
+        if (args.isSet("file") || args.isSet("camera") || args.values("rtsp").size() != 1)
+            return {};
+        return Network{args.value("rtsp").toStdString()};
+    }
     if (args.isSet("file") && args.isSet("camera"))
         return {};
     if (args.isSet("file"))
@@ -120,6 +126,7 @@ int main(int argc, char** argv)
         "Local video engineering harness. Default source is a live test pattern.");
     args.addHelpOption();
     args.addOptions({{"file", "Trusted local VP8/WebM or H.264/MP4 fixture.", "path"},
+                     {"rtsp", "Anonymous RTSP/H.264 endpoint without secrets.", "endpoint"},
                      {"camera", "Local raw camera index.", "index"},
                      {"capabilities", "Report factory inventory without opening a source."},
                      {"fullscreen", "Show the video probe fullscreen."},
@@ -157,6 +164,7 @@ int main(int argc, char** argv)
                    {"qt", qVersion()},
                    {"patternFactory", info.pattern},
                    {"webmVp8Factories", info.webmVp8},
+                   {"rtspH264Factories", info.rtspH264},
                    {"mp4H264Factories", info.mp4H264},
 #ifdef Q_OS_WIN
                    {"mfVideoSrcFactory", info.cameraAdapter},
@@ -187,6 +195,8 @@ int main(int argc, char** argv)
     QTimer recordingLimit;
     recordingLimit.setSingleShot(true);
     recordingLimit.setTimerType(Qt::PreciseTimer);
+    QJsonArray transitions;
+    const auto origin = Clock::now();
     int notifications = 0;
     QObject::connect(&settings, &gcs::SettingsController::ready, &app, [&] {
         if (settings.effective().backend == gcs::Backend::Software)
@@ -236,6 +246,14 @@ int main(int argc, char** argv)
         QObject::connect(
             session.get(), &Session::changed, window.get(), [&, timed = false]() mutable {
                 const auto& state = session->state();
+                if (std::holds_alternative<Network>(*source) && transitions.size() < 32) {
+                    const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+                        Clock::now() - origin);
+                    transitions.append(QJsonObject{{"generation", qint64(state.id)},
+                                                   {"phase", name(state.phase)},
+                                                   {"atMs", qint64(ms.count())},
+                                                   {"error", name(state.failure.code)}});
+                }
                 window->setTitle(QStringLiteral("GCS-01 / Video probe / ") +
                                  (state.overdue ? QStringLiteral("cleanup overdue")
                                                 : QString::fromLatin1(name(state.phase))));
@@ -260,7 +278,14 @@ int main(int argc, char** argv)
         QObject::connect(session.get(), &Session::settled, &app, [&, surface] {
             const auto& state = session->state();
             auto output = report(state);
-            output["source"] = std::holds_alternative<Clip>(*source)     ? "file"
+            if (std::holds_alternative<Network>(*source)) {
+                output["transitions"] = transitions;
+                output["captureAgeMs"] = QJsonValue::Null;
+                if (state.latest)
+                    output["codec"] = "H.264";
+            }
+            output["source"] = std::holds_alternative<Network>(*source)  ? "rtsp"
+                               : std::holds_alternative<Clip>(*source)   ? "file"
                                : std::holds_alternative<Camera>(*source) ? "camera"
                                                                          : "synthetic";
             output["textures"] = qint64(surface->textureCount());

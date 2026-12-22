@@ -1,6 +1,8 @@
 # Development plan and review agenda
 
-**16 · 0.16.0-research.1 candidate.** [16.1 evidence](docs/M16_BASELINE_AUDIT.md) remains immutable. The implementation covers source integrity, pressure attribution, startup review, bounded readback, session isolation and regression tests. See the [validation report](docs/MILESTONE_16_VALIDATION_REPORT.md). Keep P10, long soak, exceptional native teardown and physical qualification open. Before M17, review these gates and the admissible source and device envelope. No transport implementation has begun.
+**17 · Network video development.** Validate opt-in RTSP/H.264 against the native shell and recorder. [Scope](docs/M17_NETWORK_VIDEO.md) and [qualification](docs/M17_VERIFICATION.md) distinguish local tests from target and production deployment. Keep M16 timing, resource and hardware gates open. No M18 work. Encoded remux and flight association remain deferred to M19.
+
+**16 · 0.16.0-research.1 candidate.** [16.1 evidence](docs/M16_BASELINE_AUDIT.md) remains immutable. The implementation covers source integrity, pressure attribution, startup review, bounded readback, session isolation and regression tests. See the [validation report](docs/MILESTONE_16_VALIDATION_REPORT.md). Keep P10, long soak, exceptional native teardown and physical qualification open. These gates remain open during M17 network qualification. M16 did not include transport.
 
 **15.1 · Cross-platform desktop development.** Use the [qualification matrix](PLATFORM_COMPATIBILITY.md) to track remaining Windows, Ubuntu and physical ARM64 tests. Package generation and hardware validation are separate gates.
 

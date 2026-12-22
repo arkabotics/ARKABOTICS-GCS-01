@@ -10,6 +10,7 @@ Popup {
     required property list<string> labels
     required property list<string> symbols
     signal navigate(int index)
+    signal configureStream
     signal engineering
     anchors.centerIn: Overlay.overlay
     modal: true
@@ -38,6 +39,18 @@ Popup {
                 color: menu.theme.text
             }
             TouchButton {
+                objectName: "openStream"
+                anchors.right: closeMenu.left
+                anchors.rightMargin: menu.theme.md
+                theme: menu.theme
+                label: qsTr("Network video")
+                onClicked: {
+                    menu.close();
+                    menu.configureStream();
+                }
+            }
+            TouchButton {
+                id: closeMenu
                 anchors.right: parent.right
                 label: qsTr("Close")
                 symbol: menu.theme.icons.close

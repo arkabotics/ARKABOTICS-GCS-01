@@ -14,6 +14,7 @@ set(shell_qml
     Overview.qml
     LiveView.qml
     LiveMenu.qml
+    StreamDialog.qml
     EngineeringPage.qml
     DiagnosticTrend.qml
     DiagnosticTable.qml

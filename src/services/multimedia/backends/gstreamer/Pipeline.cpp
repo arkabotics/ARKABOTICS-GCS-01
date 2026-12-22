@@ -1,5 +1,6 @@
 #include "Pipeline.h"
 #include "Frame.h"
+#include "Rtsp.h"
 
 #include <gst/app/gstappsink.h>
 
@@ -81,56 +82,65 @@ Error Pipeline::build(const Source& source)
     if (!sink || !convert)
         return Error::MissingPlugin;
     GstElement* raw{};
-    switch (source_.input()) {
-    case Input::Pattern: {
-        raw = add("videotestsrc");
-        if (!raw)
-            return Error::MissingPlugin;
-        const auto count = std::get<TestPattern>(source).frameLimit;
-        g_object_set(raw, "is-live", TRUE, "num-buffers", count ? count : -1, nullptr);
-        break;
-    }
-    case Input::Camera:
-#ifdef Q_OS_WIN
-        raw = add("mfvideosrc");
-        if (!raw)
-            return Error::MissingPlugin;
-        g_object_set(raw, "device-index", static_cast<int>(std::get<Camera>(source).index),
-                     nullptr);
-#else
-        raw = add("v4l2src");
-        if (!raw)
-            return Error::MissingPlugin;
-        g_object_set(raw, "device", source_.device().toUtf8().constData(), nullptr);
-#endif
-        break;
-    case Input::WebM:
-    case Input::Mp4: {
-        const bool vp8 = source_.input() == Input::WebM;
-        auto* file = add("fdsrc");
-        auto* demux = add(vp8 ? "matroskademux" : "qtdemux");
-        callbacks_->decoder = vp8 ? "vp8dec" : "openh264dec";
+    if (const auto* config = std::get_if<Network>(&source)) {
+        network_ = std::make_shared<Rtsp>();
+        callbacks_->decoder = "openh264dec";
         raw = add(callbacks_->decoder);
-        auto* compressed = vp8 ? raw : add("h264parse");
-        if (!file || !demux || !raw || !compressed)
-            return Error::MissingPlugin;
-        g_object_set(file, "fd", source_.descriptor(), nullptr);
-        callbacks_->expected = vp8 ? "video/x-vp8" : "video/x-h264";
-        callbacks_->sink = gst_element_get_static_pad(compressed, "sink");
-        if (!callbacks_->sink)
-            return Error::MissingPlugin;
-        g_signal_connect_data(
-            demux, "pad-added", G_CALLBACK(linkVideo), new SharedCallbacks(callbacks_),
-            [](gpointer pointer, GClosure*) { delete static_cast<SharedCallbacks*>(pointer); },
-            G_CONNECT_DEFAULT);
-        if (!gst_element_link(file, demux) || (!vp8 && !gst_element_link(compressed, raw)))
-            return Error::UnsupportedFormat;
-        break;
-    }
-    }
+        const auto status = attachRtsp(*config, add("rtspsrc"), add("rtph264depay"),
+                                       add("h264parse"), add("queue"), raw, network_);
+        if (status != Error::None)
+            return status;
+    } else
+        switch (source_.input()) {
+        case Input::Pattern: {
+            raw = add("videotestsrc");
+            if (!raw)
+                return Error::MissingPlugin;
+            const auto count = std::get<TestPattern>(source).frameLimit;
+            g_object_set(raw, "is-live", TRUE, "num-buffers", count ? count : -1, nullptr);
+            break;
+        }
+        case Input::Camera:
+#ifdef Q_OS_WIN
+            raw = add("mfvideosrc");
+            if (!raw)
+                return Error::MissingPlugin;
+            g_object_set(raw, "device-index", static_cast<int>(std::get<Camera>(source).index),
+                         nullptr);
+#else
+            raw = add("v4l2src");
+            if (!raw)
+                return Error::MissingPlugin;
+            g_object_set(raw, "device", source_.device().toUtf8().constData(), nullptr);
+#endif
+            break;
+        case Input::WebM:
+        case Input::Mp4: {
+            const bool vp8 = source_.input() == Input::WebM;
+            auto* file = add("fdsrc");
+            auto* demux = add(vp8 ? "matroskademux" : "qtdemux");
+            callbacks_->decoder = vp8 ? "vp8dec" : "openh264dec";
+            raw = add(callbacks_->decoder);
+            auto* compressed = vp8 ? raw : add("h264parse");
+            if (!file || !demux || !raw || !compressed)
+                return Error::MissingPlugin;
+            g_object_set(file, "fd", source_.descriptor(), nullptr);
+            callbacks_->expected = vp8 ? "video/x-vp8" : "video/x-h264";
+            callbacks_->sink = gst_element_get_static_pad(compressed, "sink");
+            if (!callbacks_->sink)
+                return Error::MissingPlugin;
+            g_signal_connect_data(
+                demux, "pad-added", G_CALLBACK(linkVideo), new SharedCallbacks(callbacks_),
+                [](gpointer pointer, GClosure*) { delete static_cast<SharedCallbacks*>(pointer); },
+                G_CONNECT_DEFAULT);
+            if (!gst_element_link(file, demux) || (!vp8 && !gst_element_link(compressed, raw)))
+                return Error::UnsupportedFormat;
+            break;
+        }
+        }
     // Fixed factories and caps only. No launch strings, URI handlers or autoplugging.
     auto* input = gst_caps_from_string(
-        source_.input() == Input::Pattern
+        !network_ && source_.input() == Input::Pattern
             ? "video/x-raw,format=BGRx,width=1280,height=720,framerate=30/1,pixel-aspect-ratio=1/1"
             : "video/x-raw,width=[1,1920],height=[1,1080],framerate=[5/1,60/"
               "1],interlace-mode=progressive");
@@ -141,8 +151,8 @@ Error Pipeline::build(const Source& source)
     gst_caps_unref(output);
     if (!linked || !gst_element_link(convert, sink))
         return Error::UnsupportedFormat;
-    g_object_set(sink, "sync", TRUE, "max-buffers", 1u, "drop", FALSE, "enable-last-sample", FALSE,
-                 "wait-on-eos", FALSE, nullptr);
+    g_object_set(sink, "sync", network_ ? FALSE : TRUE, "max-buffers", 1u, "drop", FALSE,
+                 "enable-last-sample", FALSE, "wait-on-eos", FALSE, nullptr);
 
     GstAppSinkCallbacks callbacks{};
     callbacks.new_sample = [](GstAppSink* app, gpointer data) {
@@ -264,6 +274,12 @@ Failure Pipeline::watch(const std::stop_token& token)
     g_source_unref(watch);
     gst_object_unref(bus);
     g_main_context_unref(context);
+    if (network_) {
+        if (const auto error = network_->error.load(); error != Error::None)
+            return {error, Stage::Input};
+        if (network_->otherVideo && !network_->selected)
+            return {Error::UnsupportedFormat, Stage::Input};
+    }
     if (const auto error = callbacks_->error.load(); error != Error::None)
         return {error, error == Error::OutputUnavailable ? Stage::Display : Stage::Decode};
     if (state.ended && state.failure.code == Error::None &&
@@ -282,10 +298,15 @@ Failure Pipeline::watch(const std::stop_token& token)
     return state.failure;
 }
 
-Result Pipeline::execute(const Source& source, const std::stop_token& token)
+Result Pipeline::execute(const Source& source, const std::stop_token& token,
+                         const LossHandler& lost)
 {
-    if (const auto error = source_.open(source); error != Error::None)
-        return {{error, Stage::Admission}};
+    if (!valid(source))
+        return {{Error::InvalidRequest, Stage::Admission}};
+    if (!std::holds_alternative<Network>(source)) {
+        if (const auto error = source_.open(source); error != Error::None)
+            return {{error, Stage::Admission}};
+    }
     if (const auto error = build(source); error != Error::None)
         return {{error, Stage::Input}};
     if (token.stop_requested())
@@ -293,6 +314,8 @@ Result Pipeline::execute(const Source& source, const std::stop_token& token)
     if (const auto* clip = std::get_if<Clip>(&source))
         offset_ = clip->offset;
     auto failure = watch(token);
+    if (network_ && (failure.code != Error::None || !token.stop_requested()))
+        lost();
     // NULL retires streaming tasks before callback data and the open descriptor are destroyed.
     const auto result = gst_element_set_state(graph_, GST_STATE_NULL);
     if (!source_.unchanged() && failure.code == Error::None)

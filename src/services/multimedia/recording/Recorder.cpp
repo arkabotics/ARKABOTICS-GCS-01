@@ -22,6 +22,14 @@ Recorder::~Recorder()
     interrupt();
 }
 
+std::function<void()> Recorder::lossHandler(std::uint64_t sessionId) const
+{
+    return [feed = feed_, sessionId] {
+        if (auto job = feed->current.load(); job && job->sessionId() == sessionId)
+            job->seal(CaptureError::SourceLost);
+    };
+}
+
 Recorder::Tap Recorder::tap(std::uint64_t sessionId) const
 {
     if (!ports_.writer)

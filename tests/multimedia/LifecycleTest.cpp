@@ -26,6 +26,38 @@ private slots:
         QVERIFY(!policy(Camera{}).seekable);
         QVERIFY(!policy(TestPattern{}).naturalEnd);
     }
+    void networkContract()
+    {
+        Network input{"rtsp://127.0.0.1:8554/stream"};
+        QVERIFY(valid(input));
+        QCOMPARE(policy(input).origin, Origin::Network);
+        QVERIFY(!policy(input).seekable && !policy(input).naturalEnd);
+        QVERIFY(valid(Network{"rtsp://camera.local/stream-1", 100, 0}));
+        for (const auto* bad : {"", "http://host/video", "rtsps://host", "rtsp://", "rtsp://x:0/",
+                                "rtsp://x:65536", "rtsp://name:secret@host",
+                                "rtsp://x/token?auth=1", "rtsp://x/%40", "rtsp://x/#fragment",
+                                "rtsp://x/ ! filesink", "rtsp://x/y\n", "rtsp://.x", "rtsp://x..y"})
+            QVERIFY(!valid(Network{bad}));
+        QVERIFY(!valid(Network{"rtsp://x/" + std::string(512, 'a')}));
+        QVERIFY(!valid(Network{"rtsp://x", 99, 1}));
+        QVERIFY(!valid(Network{"rtsp://x", 200, 4}));
+
+        Lifecycle state;
+        const auto start = Clock::now();
+        state.open(start, true);
+        state.released({Error::MissingPlugin, Stage::Input}, false);
+        QCOMPARE(state.state().phase, Phase::Unsupported);
+        state.open(start, true, 1);
+        QCOMPARE(state.state().phase, Phase::Reconnecting);
+        QVERIFY(!state.state().latest);
+        state.check(start + 5s);
+        QCOMPARE(state.state().phase, Phase::Stopping);
+        state.released({}, false);
+        QCOMPARE(state.state().phase, Phase::Interrupted);
+        state.disconnect();
+        QCOMPARE(state.state().phase, Phase::Idle);
+    }
+
     void localSourcesOnly()
     {
         QVERIFY(valid(Clip{"flight.mp4"}));

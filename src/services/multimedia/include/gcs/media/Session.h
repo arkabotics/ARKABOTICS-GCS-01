@@ -2,6 +2,7 @@
 
 #include <gcs/application/media/Lifecycle.h>
 #include <gcs/contracts/VideoRecording.h>
+#include <gcs/domain/media/SourcePolicy.h>
 #include <gcs/media/Backend.h>
 #include <gcs/media/Recorder.h>
 
@@ -32,7 +33,10 @@ public:
     [[nodiscard]] bool startRecording(Destination destination) override;
     void stopRecording() override
     {
-        recorder_.stop();
+        if (network_ && !currentFrame(state(), Clock::now()))
+            recorder_.interrupt();
+        else
+            recorder_.stop();
     }
     const CaptureState& recordingState() const override
     {
@@ -52,7 +56,7 @@ public:
     }
     [[nodiscard]] bool active() const
     {
-        return lifecycle_.active() || recorder_.busy();
+        return lifecycle_.active() || retry_.isActive() || recorder_.busy();
     }
 
 signals:
@@ -81,5 +85,9 @@ private:
     std::stop_source cancel_;
     QFutureWatcher<Result> worker_;
     QTimer deadline_;
+    QTimer retry_;
+    std::optional<Network> network_;
+    unsigned retries_{};
+    bool disconnecting_{};
 };
 } // namespace gcs::video

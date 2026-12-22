@@ -1,0 +1,273 @@
+{
+  "exit": 1,
+  "timeout": false,
+  "seconds": 8.4802,
+  "cpuCorePct": 72.651,
+  "cpuSeconds": 6.161,
+  "rssPeakMiB": 81.746,
+  "rssMedianMiB": 62.598,
+  "threadSampleSeconds": {
+    "Thread (pooled)": 0.21,
+    "main": 1.76,
+    "queue0:src": 0.83,
+    "queue1:src": 1.18,
+    "queue2:src": 0.72,
+    "rtpjitterbuffer": 0.28,
+    "task0": 0.21,
+    "task3": 0.21,
+    "task6": 0.11
+  },
+  "process": [
+    {
+      "rssKiB": 59036,
+      "fds": 13,
+      "threads": 12,
+      "writeBytes": 8192,
+      "readBytes": 0,
+      "mainVoluntary": 30,
+      "mainPreemptions": 2,
+      "s": 0.503
+    },
+    {
+      "rssKiB": 59036,
+      "fds": 13,
+      "threads": 12,
+      "writeBytes": 8192,
+      "readBytes": 0,
+      "mainVoluntary": 61,
+      "mainPreemptions": 2,
+      "s": 1.005
+    },
+    {
+      "rssKiB": 59104,
+      "fds": 13,
+      "threads": 12,
+      "writeBytes": 8192,
+      "readBytes": 0,
+      "mainVoluntary": 86,
+      "mainPreemptions": 2,
+      "s": 1.561
+    },
+    {
+      "rssKiB": 44484,
+      "fds": 12,
+      "threads": 12,
+      "writeBytes": 8192,
+      "readBytes": 0,
+      "mainVoluntary": 93,
+      "mainPreemptions": 3,
+      "s": 2.175
+    },
+    {
+      "rssKiB": 37312,
+      "fds": 8,
+      "threads": 10,
+      "writeBytes": 8192,
+      "readBytes": 0,
+      "mainVoluntary": 95,
+      "mainPreemptions": 7,
+      "s": 2.694
+    },
+    {
+      "rssKiB": 64064,
+      "fds": 13,
+      "threads": 12,
+      "writeBytes": 8192,
+      "readBytes": 0,
+      "mainVoluntary": 115,
+      "mainPreemptions": 7,
+      "s": 3.197
+    },
+    {
+      "rssKiB": 64068,
+      "fds": 13,
+      "threads": 12,
+      "writeBytes": 8192,
+      "readBytes": 0,
+      "mainVoluntary": 147,
+      "mainPreemptions": 8,
+      "s": 3.698
+    },
+    {
+      "rssKiB": 64100,
+      "fds": 13,
+      "threads": 12,
+      "writeBytes": 8192,
+      "readBytes": 0,
+      "mainVoluntary": 179,
+      "mainPreemptions": 8,
+      "s": 4.199
+    },
+    {
+      "rssKiB": 64120,
+      "fds": 13,
+      "threads": 12,
+      "writeBytes": 8192,
+      "readBytes": 0,
+      "mainVoluntary": 202,
+      "mainPreemptions": 9,
+      "s": 4.892
+    },
+    {
+      "rssKiB": 64556,
+      "fds": 12,
+      "threads": 10,
+      "writeBytes": 8192,
+      "readBytes": 0,
+      "mainVoluntary": 210,
+      "mainPreemptions": 11,
+      "s": 5.409
+    },
+    {
+      "rssKiB": 64556,
+      "fds": 8,
+      "threads": 10,
+      "writeBytes": 8192,
+      "readBytes": 0,
+      "mainVoluntary": 212,
+      "mainPreemptions": 11,
+      "s": 5.911
+    },
+    {
+      "rssKiB": 64556,
+      "fds": 8,
+      "threads": 10,
+      "writeBytes": 8192,
+      "readBytes": 0,
+      "mainVoluntary": 212,
+      "mainPreemptions": 11,
+      "s": 6.415
+    },
+    {
+      "rssKiB": 83708,
+      "fds": 13,
+      "threads": 12,
+      "writeBytes": 8192,
+      "readBytes": 0,
+      "mainVoluntary": 237,
+      "mainPreemptions": 11,
+      "s": 6.916
+    },
+    {
+      "rssKiB": 83708,
+      "fds": 13,
+      "threads": 12,
+      "writeBytes": 8192,
+      "readBytes": 0,
+      "mainVoluntary": 268,
+      "mainPreemptions": 11,
+      "s": 7.418
+    },
+    {
+      "rssKiB": 83708,
+      "fds": 13,
+      "threads": 12,
+      "writeBytes": 8192,
+      "readBytes": 0,
+      "mainVoluntary": 275,
+      "mainPreemptions": 35,
+      "s": 8.08
+    }
+  ],
+  "result": {
+    "captureAgeMs": null,
+    "cleanupFailed": false,
+    "codec": "H.264",
+    "delivered": 31,
+    "displayFailed": false,
+    "durationReached": false,
+    "error": "source-interrupted",
+    "firstSampleMs": 78.180193,
+    "format": {
+      "color": "sRGB",
+      "decoder": "openh264dec",
+      "fpsD": 1,
+      "fpsN": 30,
+      "height": 720,
+      "layout": "BGRx",
+      "parD": 1,
+      "parN": 1,
+      "stride": 5120,
+      "width": 1280
+    },
+    "fullscreen": false,
+    "id": 3,
+    "lastPtsNs": 1008433195,
+    "maxDeliveredGapMs": 377.977606,
+    "overdue": false,
+    "phase": "interrupted",
+    "platform": "offscreen",
+    "profile": "Efficiency",
+    "received": 31,
+    "renderer": "Software",
+    "replaced": 0,
+    "retryable": true,
+    "source": "rtsp",
+    "stage": "input",
+    "textures": 130,
+    "transitions": [
+      {
+        "atMs": 3,
+        "error": "none",
+        "generation": 1,
+        "phase": "opening"
+      },
+      {
+        "atMs": 72,
+        "error": "none",
+        "generation": 1,
+        "phase": "running"
+      },
+      {
+        "atMs": 2203,
+        "error": "source-interrupted",
+        "generation": 1,
+        "phase": "interrupted"
+      },
+      {
+        "atMs": 2729,
+        "error": "none",
+        "generation": 2,
+        "phase": "reconnecting"
+      },
+      {
+        "atMs": 2833,
+        "error": "none",
+        "generation": 2,
+        "phase": "running"
+      },
+      {
+        "atMs": 5427,
+        "error": "source-interrupted",
+        "generation": 2,
+        "phase": "interrupted"
+      },
+      {
+        "atMs": 6429,
+        "error": "none",
+        "generation": 3,
+        "phase": "reconnecting"
+      },
+      {
+        "atMs": 6507,
+        "error": "none",
+        "generation": 3,
+        "phase": "running"
+      },
+      {
+        "atMs": 8349,
+        "error": "source-interrupted",
+        "generation": 3,
+        "phase": "interrupted"
+      }
+    ],
+    "windowHeight": 720,
+    "windowWidth": 1280
+  },
+  "connections": 3,
+  "first10medianMiB": 60.140625,
+  "last10medianMiB": 63.04296875,
+  "maxThreads": 12,
+  "maxFds": 13,
+  "passed": false
+}

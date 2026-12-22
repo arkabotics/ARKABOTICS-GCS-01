@@ -14,6 +14,8 @@ class LiveModel : public QObject
     Q_OBJECT
     QML_NAMED_ELEMENT(LiveModel)
     QML_UNCREATABLE("The composition root owns the live model")
+    Q_PROPERTY(bool network READ network NOTIFY sourceChanged FINAL)
+    Q_PROPERTY(QString streamInfo READ streamInfo NOTIFY sourceChanged FINAL)
     Q_PROPERTY(double aspect READ aspect NOTIFY sourceChanged FINAL)
     Q_PROPERTY(bool displayLost READ displayLost NOTIFY sourceChanged FINAL)
     Q_PROPERTY(QString sourceLabel READ sourceLabel NOTIFY sourceChanged FINAL)
@@ -36,6 +38,15 @@ class LiveModel : public QObject
     Q_PROPERTY(gcs::LibraryModel* library READ library CONSTANT FINAL)
     Q_PROPERTY(gcs::DiagnosticsModel* diagnostics READ diagnostics CONSTANT FINAL)
 public:
+    [[nodiscard]] bool network() const
+    {
+        return network_;
+    }
+    [[nodiscard]] QString streamInfo() const
+    {
+        return streamInfo_;
+    }
+    Q_INVOKABLE bool networkValid(const QString& endpoint) const;
     [[nodiscard]] DiagnosticsModel* diagnostics()
     {
         return &diagnostics_;
@@ -130,6 +141,8 @@ signals:
     void stopRequested();
     void retryRequested();
     void defaultRequested();
+    void networkRequested(const QString& endpoint, int latency, int retries);
+    void disconnectRequested();
     void patternRequested();
     void refreshRequested();
     void sourceChanged();
@@ -138,6 +151,8 @@ signals:
     void storageChanged();
 
 private:
+    bool network_{};
+    QString streamInfo_;
     double aspect_{1.0};
     bool displayLost_{};
     QString sourceLabel_{};

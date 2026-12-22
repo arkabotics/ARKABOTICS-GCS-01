@@ -13,7 +13,7 @@
 
 ## Scope and process
 
-- Build a video-first native touchscreen application for Windows, Linux and future ARM Linux. Prioritize responsive live presentation and independent, user-initiated local recording. Preserve synthetic and CSV telemetry and the existing design system. Exercise input with trusted local fixtures. External transport, wireless links, upstream encoding and aircraft control are outside this application.
+- Build a video-first native touchscreen application for Windows, Linux and future ARM Linux. Prioritize responsive live presentation and independent, user-initiated local recording. Preserve synthetic and CSV telemetry and the existing design system. Exercise input with trusted local fixtures. Only the typed, opt-in RTSP adapter may open remote video. Keep addresses and secrets out of storage, reports and logs. Retire callbacks before retry, clear stale pictures and seal interrupted recordings. Keep wireless link management, upstream encoding and aircraft control outside the application.
 - Work only on the assigned milestone. Inspect existing files, tool versions and local changes first. Preserve accepted behavior and unrelated edits.
 - Before major changes, propose a plan covering affected modules, dependencies, risks and verification. Obtain approval for major new dependencies or architectural rewrites.
 - Favor maintainability, testability and predictable resource use over feature count or visual polish. Document the problem before introducing a new abstraction. Record significant choices and their trade-offs in Architecture Decision Records.

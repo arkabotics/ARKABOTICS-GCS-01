@@ -50,17 +50,26 @@ QString captureError(video::CaptureError error)
 }
 } // namespace
 
+bool LiveModel::networkValid(const QString& endpoint) const
+{
+    return endpoint.size() <= 512 && video::valid(video::Network{endpoint.toStdString()});
+}
+
 void LiveModel::present(const video::Source& source, const video::Snapshot& state,
                         bool displayFailed, bool encodable)
 {
     using enum video::Phase;
+    network_ = std::holds_alternative<video::Network>(source);
+    streamInfo_.clear();
     displayLost_ = displayFailed;
     running_ = state.phase == Running && !displayFailed;
     sourceFault_ = displayFailed || state.phase == Failed || state.phase == Interrupted ||
-                   state.phase == Unavailable;
+                   state.phase == Unavailable || state.phase == Unsupported;
     canRetry_ =
         !state.cleanupFailed && (sourceFault_ || state.phase == Ended || state.phase == Idle);
-    if (const auto* camera = std::get_if<video::Camera>(&source))
+    if (network_)
+        sourceLabel_ = running_ ? tr("Live · RTSP") : tr("RTSP");
+    else if (const auto* camera = std::get_if<video::Camera>(&source))
         sourceLabel_ = (running_ ? tr("Live · Camera %1") : tr("Camera %1")).arg(camera->index);
     else if (std::holds_alternative<video::Clip>(source))
         sourceLabel_ = tr("Playback");
@@ -73,7 +82,39 @@ void LiveModel::present(const video::Source& source, const video::Snapshot& stat
         sourceMessage_ = tr("Display unavailable");
     else if (state.overdue || state.cleanupFailed)
         sourceMessage_ = tr("Video cleanup stalled");
-    else if (sourceFault_) {
+    else if (network_ && !running_) {
+        switch (state.phase) {
+        case Idle:
+            sourceMessage_ = tr("Disconnected");
+            break;
+        case Opening:
+            sourceMessage_ = tr("Connecting…");
+            break;
+        case Reconnecting:
+            sourceMessage_ = tr("Reconnecting…");
+            break;
+        case Stalled:
+            sourceMessage_ = tr("Stale · No recent frames");
+            break;
+        case Interrupted:
+            sourceMessage_ = tr("Feed lost");
+            break;
+        case Stopping:
+            sourceMessage_ = tr("Stopping…");
+            break;
+        case Unsupported:
+            sourceMessage_ = state.failure.code == video::Error::MissingPlugin
+                                 ? tr("Required RTSP plugin missing")
+                                 : tr("Unsupported stream");
+            break;
+        case Unavailable:
+            sourceMessage_ = tr("RTSP source unavailable");
+            break;
+        default:
+            sourceMessage_ = tr("Stream failed");
+            break;
+        }
+    } else if (sourceFault_) {
         switch (state.failure.code) {
         case video::Error::SourceUnavailable:
             sourceMessage_ = std::holds_alternative<video::Camera>(source)
@@ -121,6 +162,9 @@ void LiveModel::present(const video::Source& source, const video::Snapshot& stat
                                      'g', 5);
         else
             rate_ = tr("Rate unknown");
+        if (network_)
+            streamInfo_ = tr("H.264 · %1 · %2 · %3")
+                              .arg(resolution_, rate_, QString::fromStdString(f.decoder));
         if (!encodable)
             sourceMessage_ = tr("Recording unavailable for this video format");
     }

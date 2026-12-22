@@ -67,3 +67,11 @@ if(WIN32)
     set_tests_properties(media.windows_record PROPERTIES RUN_SERIAL TRUE TIMEOUT 60
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
 endif()
+
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    add_test(NAME media.rtsp COMMAND "${Python3_EXECUTABLE}" -B
+        "${CMAKE_CURRENT_SOURCE_DIR}/rtsp_test.py" "$<TARGET_FILE:gcs>" "$<TARGET_FILE:gcs_media_probe>")
+    set_tests_properties(media.rtsp PROPERTIES TIMEOUT 100 RUN_SERIAL TRUE
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
+endif()

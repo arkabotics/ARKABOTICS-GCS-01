@@ -58,8 +58,13 @@ Session::Session(std::shared_ptr<const Backend> backend, Display display, Record
       recorder_(std::move(ports))
 {
     connect(&recorder_, &Recorder::settled, this, [this] {
-        if (!lifecycle_.active())
+        if (!active())
             emit settled();
+    });
+    retry_.setSingleShot(true);
+    connect(&retry_, &QTimer::timeout, this, [this] {
+        if (network_ && !disconnecting_)
+            start(*network_);
     });
     deadline_.setSingleShot(true);
     deadline_.setTimerType(Qt::PreciseTimer);
@@ -77,6 +82,9 @@ bool Session::select(Source source)
     if (recorder_.busy() || !valid(source) || next_ || state().phase == Phase::Stopping ||
         state().cleanupFailed)
         return false;
+    retry_.stop();
+    disconnecting_ = false;
+    retries_ = 0;
     if (active()) {
         next_ = std::move(source);
         cancel();
@@ -90,7 +98,11 @@ void Session::start(Source source)
 {
     file_ = policy(source).seekable;
     position_ = -1;
-    lifecycle_.open(Clock::now());
+    if (const auto* config = std::get_if<Network>(&source))
+        network_.emplace(*config);
+    else
+        network_.reset();
+    lifecycle_.open(Clock::now(), network_.has_value(), retries_);
     cancel_ = {};
     // Each open has a distinct sender. A queued notification cannot drain a new run.
     inbox_ = std::shared_ptr<Inbox>(new Inbox, [](Inbox* inbox) { inbox->deleteLater(); });
@@ -103,17 +115,22 @@ void Session::start(Source source)
         Qt::QueuedConnection);
     worker_.setFuture(QtConcurrent::run(
         pool_, [backend = backend_, inbox = inbox_, tap = recorder_.tap(state().id),
-                request = std::move(source), token = cancel_.get_token()] {
+                lost = recorder_.lossHandler(state().id), request = std::move(source),
+                token = cancel_.get_token()] {
             try {
-                return backend->run(
+                const auto result = backend->run(
                     request,
                     [inbox, tap](Observation frame, QImage image) {
                         if (tap)
                             tap(frame, image);
                         inbox->put({std::move(frame), std::move(image)});
                     },
-                    token);
+                    token, lost);
+                if (std::holds_alternative<Network>(request) && !token.stop_requested())
+                    lost();
+                return result;
             } catch (...) {
+                lost();
                 return Result{{Error::BackendUnavailable, Stage::Input}, false};
             }
         }));
@@ -124,9 +141,16 @@ void Session::start(Source source)
 void Session::stop()
 {
     next_.reset();
-    if (!lifecycle_.active())
+    disconnecting_ = true;
+    const bool pending = retry_.isActive();
+    retry_.stop();
+    if (!lifecycle_.active()) {
         recorder_.stop();
-    else
+        lifecycle_.disconnect();
+        emit changed();
+        if (pending && !recorder_.busy())
+            emit settled();
+    } else
         cancel();
 }
 
@@ -159,7 +183,7 @@ void Session::cancel(Failure reason)
     if (!lifecycle_.active() || cancel_.stop_requested())
         return;
     if (reason.code == Error::None && state().failure.code == Error::None)
-        recorder_.stop();
+        stopRecording();
     else
         recorder_.interrupt();
     lifecycle_.stop(Clock::now(), reason);
@@ -217,8 +241,12 @@ void Session::tick()
         cancel();
         return;
     }
-    if (state().phase == Phase::Stalled && display_)
-        display_({});
+    if (state().phase == Phase::Stalled) {
+        if (network_)
+            recorder_.interrupt();
+        if (display_)
+            display_({});
+    }
     schedule();
     if (state().phase != before || state().overdue)
         emit changed();
@@ -245,8 +273,15 @@ void Session::finish()
         return;
     }
     next_.reset();
+    // No reconnect can race the old worker. Never reset the retry budget on a
+    // single good frame, and never resume an interrupted recording.
+    if (network_ && !disconnecting_ && !state().cleanupFailed && !state().overdue &&
+        state().failure.retryable() && retries_ < network_->retries) {
+        retry_.start(500 << retries_);
+        ++retries_;
+    }
     emit changed();
-    if (!recorder_.busy())
+    if (!active())
         emit settled();
 }
 } // namespace gcs::video

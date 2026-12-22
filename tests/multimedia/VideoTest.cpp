@@ -24,7 +24,8 @@ public:
     {
         return {};
     }
-    Result run(const Source&, const Submit& submit, std::stop_token token) const override
+    Result run(const Source&, const Submit& submit, std::stop_token token,
+               const LossHandler&) const override
     {
         for (int i = 0; i < 64; ++i) {
             QImage image(4, 4, QImage::Format_RGB32);
@@ -45,6 +46,37 @@ public:
     mutable QSemaphore exited;
 };
 
+// Keeps the first worker alive across cancellation and emits a late sample
+// before retiring. A generation may only begin after run has returned.
+class Delayed final : public Backend
+{
+public:
+    Capabilities inspect() const override
+    {
+        return {};
+    }
+    Result run(const Source&, const Submit& send, std::stop_token stop,
+               const LossHandler&) const override
+    {
+        if (++owners > 1)
+            overlap = true;
+        const auto n = ++calls;
+        if (n == 1) {
+            std::mutex mutex;
+            std::unique_lock lock(mutex);
+            std::condition_variable_any cv;
+            cv.wait(lock, stop, [] { return false; });
+            Observation frame{};
+            frame.arrival = Clock::now();
+            send(frame, QImage(2, 2, QImage::Format_RGB32));
+        }
+        --owners;
+        return stop.stop_requested() ? Result{} : Result{{Error::SourceUnavailable, Stage::Input}};
+    }
+    mutable std::atomic_int calls{}, owners{};
+    mutable std::atomic_bool overlap{};
+};
+
 void waitForEnd(Session& session)
 {
     QVERIFY(QTest::qWaitFor([&] { return !session.active(); }, 8000));
@@ -56,6 +88,43 @@ class VideoTest final : public QObject
 {
     Q_OBJECT
 private slots:
+    void networkCancellationAndReplacement()
+    {
+        auto backend = std::make_shared<Delayed>();
+        unsigned pictures{};
+        Session session(backend, [&](const QImage& image) { pictures += !image.isNull(); });
+        QVERIFY(session.select(Network{"rtsp://first"}));
+        QVERIFY(QTest::qWaitFor([&] { return backend->calls == 1; }));
+        QVERIFY(session.select(Network{"rtsp://second", 200, 1}));
+        QVERIFY(!session.select(TestPattern{}));
+        waitForEnd(session);
+        QCOMPARE(backend->calls.load(), 3);
+        QCOMPARE(session.state().id, 3U);
+        QCOMPARE(session.state().phase, Phase::Unavailable);
+        QCOMPARE(pictures, 0U);
+        QVERIFY(!backend->overlap);
+        QCOMPARE(backend->owners.load(), 0);
+
+        QVERIFY(session.select(Network{"rtsp://cancel"}));
+        QVERIFY(QTest::qWaitFor([&] { return session.state().phase == Phase::Unavailable; }));
+        QVERIFY(session.active());
+        session.stop();
+        QTest::qWait(600);
+        QCOMPARE(backend->calls.load(), 4);
+        QVERIFY(!session.active());
+        QCOMPARE(session.state().phase, Phase::Idle);
+
+        auto silent = std::make_shared<Delayed>();
+        Session closing(silent, {});
+        QVERIFY(closing.select(Network{"rtsp://silent"}));
+        QVERIFY(QTest::qWaitFor([&] { return silent->calls == 1; }));
+        closing.stop();
+        waitForEnd(closing);
+        QCOMPARE(closing.state().phase, Phase::Idle);
+        QCOMPARE(closing.state().received, 1U);
+        QCOMPARE(closing.state().delivered, 0U);
+    }
+
     void latestFrameAndOwnership()
     {
         auto producer = std::make_shared<Burst>();

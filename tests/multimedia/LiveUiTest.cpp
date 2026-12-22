@@ -171,6 +171,41 @@ private slots:
         QTest::failOnWarning(QRegularExpression(".*"));
     }
 
+    void networkControls()
+    {
+        QTemporaryDir dir;
+        Screen screen({video::TestPattern{}, dir.path()});
+        QVERIFY(screen.show());
+        auto& live = screen.owner.model();
+        QVERIFY(QTest::qWaitFor([&] { return live.running(); }));
+        screen.click("liveMenu");
+        screen.click("openStream", true);
+        screen.rendered();
+        auto* field = screen.item("streamEndpoint");
+        auto* connectButton = screen.item("connectStream");
+        QVERIFY(field && connectButton);
+        field->setProperty("text", "rtsp://name:secret@host");
+        QVERIFY(!connectButton->isEnabled());
+        field->setProperty("text", "rtsp://127.0.0.1:1/camera");
+        QVERIFY(connectButton->isEnabled());
+        screen.click("streamRetries", true);
+        screen.click("streamLatency");
+        screen.click("connectStream");
+        QVERIFY(QTest::qWaitFor([&] { return live.network() && live.sourceFault(); }));
+        QVERIFY(!live.running());
+        QVERIFY(!live.sourceMessage().contains("127.0.0.1"));
+        screen.click("liveMenu");
+        screen.click("openStream");
+        screen.rendered();
+        QVERIFY(screen.item("streamEndpoint"));
+        QVERIFY(screen.item("streamEndpoint")->property("text").toString().isEmpty());
+        screen.click("disconnectStream", true);
+        QVERIFY(QTest::qWaitFor([&] { return screen.owner.state().phase == video::Phase::Idle; }));
+        QVERIFY(!live.running());
+        screen.click("useTestVideo");
+        QVERIFY(QTest::qWaitFor([&] { return live.running() && !live.network(); }));
+    }
+
     void engineeringWorkspace()
     {
         QTemporaryDir dir;

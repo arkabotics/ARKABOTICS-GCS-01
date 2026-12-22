@@ -48,6 +48,8 @@ public:
         gst_plugin_feature_list_free(factories);
         if (std::endian::native != std::endian::little || !has({"appsink", "videoconvert"}))
             return info;
+        info.rtspH264 = has({"rtspsrc", "rtpbin", "rtpjitterbuffer", "rtph264depay", "h264parse",
+                             "openh264dec", "capsfilter", "queue"});
         info.pattern = has({"videotestsrc"});
 #if defined(Q_OS_LINUX) || defined(Q_OS_WIN)
         info.webmVp8 = has({"fdsrc", "matroskademux", "vp8dec"});
@@ -70,13 +72,14 @@ public:
         return Pipeline({}).preview(clip);
     }
 
-    Result run(const Source& source, const Submit& submit, std::stop_token stop) const override
+    Result run(const Source& source, const Submit& submit, std::stop_token stop,
+               const LossHandler& lost) const override
     {
         if (!gst_init_check(nullptr, nullptr, nullptr))
             return {{Error::BackendUnavailable, Stage::Admission}};
         if (stop.stop_requested())
             return {};
-        return Pipeline(submit).execute(source, stop);
+        return Pipeline(submit).execute(source, stop, lost);
     }
 };
 } // namespace

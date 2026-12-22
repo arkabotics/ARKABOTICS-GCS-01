@@ -128,7 +128,7 @@ int main(int argc, char* argv[])
 #ifdef GCS_LIVE_VIEW
     const auto video = gcs::videoOptions(parser);
     if (!video) {
-        qCritical("Choose a local video file or camera index and a valid recording directory");
+        qCritical("Choose one supported video input and a valid recording directory");
         return EXIT_FAILURE;
     }
     gcs::LiveController live(*video);

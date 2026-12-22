@@ -1,5 +1,7 @@
 # ARKABOTICS-GCS-01
 
+**M17 development tree** · [Network video](docs/M17_NETWORK_VIDEO.md) · [Verification](docs/M17_VERIFICATION.md). The previously packaged M16 baseline is separate.
+
 **[0.16.0-research.1 hardening candidate](docs/release/RESEARCH_0.16.0.md)** · [Validation](docs/MILESTONE_16_VALIDATION_REPORT.md) · [Recovery guide](docs/FAILURE_RECOVERY_GUIDE.md). Local research use only. The long recording deadline remains open.
 
 **[0.15.1 desktop development](DESKTOP_DEVELOPMENT_GUIDE.md)** · [Platform verification and gaps](PLATFORM_COMPATIBILITY.md) · [Install or uninstall](USER_GUIDE.md). The desktop launchers use the same application and sessions as embedded builds. The 0.15.0 results below are historical.

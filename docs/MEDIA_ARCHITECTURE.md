@@ -1,5 +1,9 @@
 # Media architecture
 
+## M17 · RTSP over interleaved TCP
+
+The [network adapter](M17_NETWORK_VIDEO.md) adds explicit, trusted, anonymous H.264 input to the current single-owner graph. LocalSource still owns only local handles. No file or camera parameter accepts a network address. Read the [verification report](M17_VERIFICATION.md) for the exercised subset. Earlier proposed constraints on remote acquisition are superseded only for this adapter.
+
 ## M16 implementation
 
 Acquisition remains in LocalSource and Pipeline. Container length checks precede graph creation on the playback worker. At natural single-track EOS compare the last timestamp plus supplied buffer duration in stream time against a positive queried duration. Allow 2 ms rounding. Ignore aggregate duration for known extra tracks. A requested Stop is an intentional interval. A missing duration supplies no timeline proof. [Recording](RECORDING_ARCHITECTURE.md) owns complete readback and pressure handling. [Source policy](MEDIA_INTERFACE_CONTRACT.md) and [telemetry](TELEMETRY_INTERFACE_CONTRACT.md) evolve independently. Rendering and ordinary workspace navigation have no authority over file publication.

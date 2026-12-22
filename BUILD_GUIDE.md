@@ -1,5 +1,9 @@
 # Building ARKABOTICS GCS-01
 
+## Network video development
+
+Use the existing media preset. The SDK-free shell does not receive video. See [runtime plugins and loopback checks](docs/M17_NETWORK_VIDEO.md). The Linux media test configuration requires Python 3, FFmpeg with libx264 and FFprobe. There is no new runtime SDK. Do not enable verbose native traces on confidential endpoints.
+
 For 0.15.1 see [desktop build, launch and packaging](DESKTOP_DEVELOPMENT_GUIDE.md) and [qualification scope](PLATFORM_COMPATIBILITY.md). The original base and Linux media presets remain available.
 
 For Debian ARM64 and the Windows telemetry edition follow the [distribution procedures](docs/release/DISTRIBUTION.md). Deployment instructions are in [USER_GUIDE.md](USER_GUIDE.md).

@@ -1,11 +1,15 @@
 # ARKABOTICS GCS-01 | Product requirements
 
+## M17 network input exception
+
+An operator may explicitly select an anonymous RTSP/H.264 feed on a trusted network. Require negotiated video, bounded reconnection, visible stale state, separate recording integrity and no automatic simulation fallback. Local workflows must remain available offline. No background discovery or remote source restoration. The exception excludes upstream encoding, flight data and commands. See [acceptance evidence](docs/M17_VERIFICATION.md).
+
 ## Research release 0.16
 
 - Reject clips with proven short extents and interrupt proven early video EOS. Preserve intentional Stop. Show Finalizing and Verifying until settlement. Never announce a save before validated publication.
 - Under pressure preserve the original recording profile, enforce fixed credits and expose an explicit failure independently from preview. Report the missed deadline separately from validity.
 - Reconcile interrupted stages and uncertain names at startup. Two restarts must preserve all bytes, create no duplicate publication or ownership, and surface candidates for review.
-- In local contract tests discard foreign identities and suppress stale or invalid measurements. The operational sources remain local. No network reception, telemetry protocol, command or navigation service is authorized by this architecture.
+- In local contract tests discard foreign identities and suppress stale or invalid measurements. M16 exercised local sources only. Telemetry protocols, commands and navigation remain out of scope.
 - See [measured scope and open gates](docs/MILESTONE_16_VALIDATION_REPORT.md).
 
 **Desktop development.** Inspect the controller at 800×480, 1024×600, 1280×720 and 1920×1080 without a board. Preserve the same multimedia session and profile behavior. See [platform scope](PLATFORM_COMPATIBILITY.md).
@@ -55,7 +59,7 @@ Exercise a real local live source and both generated file formats while observin
 
 Plan for landscape 1280 × 720 and 1920 × 1080 at 100% scaling, plus 1920 × 1080 at 150%. Keep the primary flows usable at 1280 × 720 logical pixels. Single-touch operation and mouse fallback are required. No action may require hover, a second finger or a physical keyboard. Provide an on-screen alternative for any essential text or numeric input.
 
-Desktop packaging, hardware paths and embedded deployment require [platform evidence](docs/MEDIA_COMPATIBILITY.md). External communications, radio and network transport, upstream encoding, delivery, aircraft integration and control remain outside the product. No remote account, online map, mission execution or cloud upload. Audio, multi-camera mixing, overlay burn-in, editing, background auto-record and automatic deletion are deferred.
+Desktop packaging, hardware paths and embedded deployment require [platform evidence](docs/MEDIA_COMPATIBILITY.md). Apart from explicit RTSP reception, external communications, radio and network transport, upstream encoding, delivery, aircraft integration and control remain outside the product. No remote account, online map, mission execution or cloud upload. Audio, multi-camera mixing, overlay burn-in, editing, background auto-record and automatic deletion are deferred.
 
 ## Handheld operating requirements
 
@@ -117,7 +121,7 @@ Each row describes a required observation. The [test strategy](TEST_STRATEGY.md)
 | NFR-01 | Predictable startup and responsive navigation under mixed load | Pass [P01–P03](PERFORMANCE_BUDGET.md#gates) on both reference desktops. Repeat P02–P03 during live viewing and recording. No synchronous file, SQL, decoder or worker waits in GUI handlers. |
 | NFR-02 | Bounded memory, disk, work queues and history | Pass P04, P11 and the capacity tests below. Prove that overflow is visible and memory does not grow with run length. |
 | NFR-03 | Repeatable playback, recoverability and stability | Pass P05–P12, repeat source and seek fixtures and recover from every specified optional-service fault. |
-| NFR-04 | Offline operation and data minimization | Complete all primary flows with networking disabled. Instrument attempted connections. For file inputs accept trusted local regular files only. At the live boundary admit only approved local providers. Reject network URLs and remote media references, and exclude raw input, user paths and position traces from diagnostic logs. |
+| NFR-04 | Offline operation and data minimization | Complete all local flows with networking disabled. Instrument attempted connections. For file inputs accept trusted local regular files only. At the live boundary admit local providers or an explicitly selected RTSP source. Reject network URLs through local imports. Exclude endpoints, raw input, user paths and position traces from diagnostic logs. |
 | NFR-05 | Touch usability and unambiguous status | Test all profiles with primary hit regions at least 48 × 48 logical pixels, no clipped essential text, readable units, and text or icons alongside color. Validate physical sizing on the selected panel later. |
 | NFR-06 | Portable, testable boundaries | Build and run tests on both desktop toolchains. Check the dependency graph, isolate platform APIs and run domain tests without a GUI or multimedia backend. |
 | NFR-07 | Efficient idle operation and sustained CPU, GPU, memory and thermal behavior | Evaluate E01–E03 and E10–E11 with an idle baseline and simultaneous preview and recording. Verify suspended optional work, bounded growth, safe recovery and measurement gaps. |

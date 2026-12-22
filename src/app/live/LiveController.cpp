@@ -14,7 +14,8 @@ namespace gcs
 void addVideoOptions(QCommandLineParser& parser)
 {
     parser.addOptions(
-        {{"video-file", "Open a trusted local WebM or MP4 instead of the test pattern.", "path"},
+        {{"video-rtsp", "Anonymous RTSP/H.264 endpoint without secrets.", "endpoint"},
+         {"video-file", "Open a trusted local WebM or MP4 instead of the test pattern.", "path"},
          {"video-camera", "Open an explicitly selected local camera device.", "index"},
          {"video-dir", "Use an existing dedicated recording directory.", "absolute path"}});
 }
@@ -22,10 +23,14 @@ void addVideoOptions(QCommandLineParser& parser)
 std::optional<LiveOptions> videoOptions(const QCommandLineParser& parser)
 {
     LiveOptions options;
-    for (const auto* key : {"video-file", "video-camera", "video-dir"})
+    for (const auto* key : {"video-file", "video-camera", "video-rtsp", "video-dir"})
         if (parser.values(key).size() > 1)
             return {};
-    if (parser.isSet("video-camera")) {
+    if (parser.isSet("video-rtsp")) {
+        if (parser.isSet("video-file") || parser.isSet("video-camera"))
+            return {};
+        options.input = video::Network{parser.value("video-rtsp").toStdString()};
+    } else if (parser.isSet("video-camera")) {
         bool ok{};
         const auto id = parser.value("video-camera").toUInt(&ok);
         if (!ok || parser.isSet("video-file"))
@@ -102,6 +107,18 @@ LiveController::LiveController(LiveOptions options)
                 file->offset = {};
             select(std::move(input), model_.library()->duration());
         }
+    });
+    connect(&model_, &LiveModel::networkRequested, this,
+            [this](const QString& endpoint, int latency, int retries) {
+                if (!model_.networkValid(endpoint) || latency < 0 || retries < 0)
+                    return;
+                select(video::Network{endpoint.toStdString(), static_cast<unsigned>(latency),
+                                      static_cast<unsigned>(retries)});
+            });
+    connect(&model_, &LiveModel::disconnectRequested, this, [this] {
+        if (!closing_ && std::holds_alternative<video::Network>(source_) &&
+            !session_.recordingBusy())
+            session_.stop();
     });
     connect(&model_, &LiveModel::patternRequested, this, [this] { select(video::TestPattern{}); });
     connect(&model_, &LiveModel::defaultRequested, this, [this] { select(options_.input); });
@@ -180,7 +197,7 @@ void LiveController::bind()
 
 bool LiveController::select(video::Source source, qint64 duration)
 {
-    if (closing_ || session_.recordingBusy() || library_.changingFiles())
+    if (closing_ || session_.recordingBusy() || library_.changingFiles() || !video::valid(source))
         return false;
     if (session_.displayFailed())
         bind();

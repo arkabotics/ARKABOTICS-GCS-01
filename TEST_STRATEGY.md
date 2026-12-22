@@ -1,5 +1,9 @@
 # Verification strategy
 
+## M17
+
+Run media.lifecycle, media.integration, both Live UI scales and media.rtsp. The Linux loopback fixture exercises the shipping executable and engineering probe in separate processes. Require an actual texture, generation-safe retries, independent decoding, explicit incomplete capture on loss, and rejection of invalid configurations and missing plugins. See [method and results](docs/M17_VERIFICATION.md). Use disposable paths and run performance trials separately from compilers and sanitizers.
+
 ## M16 fault and identity checks
 
 Run flight.session on both desktop configurations. Exercise media.integration with the generated WebM and fast-start MP4 clips, length cuts, malformed header, early EOS and a finite producer. Exercise media.recording with stalled and failed storage, cancellation, duplicate Stop, uncertain rename, delayed observation, real multi-group readback and mismatched timelines. Exercise media.library with two restarts and a blocked database. Repeat the [16.1 fault harnesses](docs/M16_BASELINE_AUDIT.md), independently count output frames, and check child exit codes and artifact hashes. Run timing-sensitive checks separately from builds. [Validation evidence](docs/MILESTONE_16_VALIDATION_REPORT.md) separates expected fault exits from healthy runs and unresolved gates.

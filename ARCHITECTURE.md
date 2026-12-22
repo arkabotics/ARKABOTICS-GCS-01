@@ -1,5 +1,9 @@
 # ARKABOTICS GCS-01 | System architecture
 
+## M17 · Explicit network input
+
+[RTSP acquisition](docs/M17_NETWORK_VIDEO.md) extends the typed Source and the existing GStreamer graph. The lifecycle owns state. Session serializes generations, deadlines and bounded retry. LiveController routes user commands. QML holds a transient editor and receives only redacted status and negotiated information. The recorder and the native Qt surface still share one frame reader. [ADR 0020](docs/adr/0020-rtsp-input.md) defines the trade-offs. Earlier local-only descriptions identify the pre-M17 scope.
+
 ## M16 baseline hardening
 
 [Recording evidence](docs/adr/0018-recording-evidence.md) and [session isolation](docs/adr/0019-session-isolation.md) extend the existing targets. The domain owns typed bindings, measurement validity and media source policy. Contracts describe data and cancellation. The application reduces serialized connection events. Only the GStreamer adapter examines buffers, and only the library worker writes the recovery inventory. See [aircraft sessions](docs/UAV_SESSION_ARCHITECTURE.md) and [the transaction](docs/RECORDING_ARCHITECTURE.md). No new library target, service process, transport or presentation dependency is required.

@@ -13,7 +13,8 @@ public:
     }
     [[nodiscard]] bool active() const;
     [[nodiscard]] std::optional<Clock::time_point> deadline() const;
-    void open(Clock::time_point now);
+    void open(Clock::time_point now, bool network = false, unsigned retry = 0);
+    void disconnect();
     [[nodiscard]] bool receive(Observation frame);
     void stop(Clock::time_point now, Failure reason = {});
     void check(Clock::time_point now);
@@ -22,6 +23,7 @@ public:
 
 private:
     Snapshot state_;
+    bool network_{};
     Clock::time_point started_;
     Clock::time_point stopping_;
 };

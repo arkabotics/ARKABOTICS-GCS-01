@@ -22,7 +22,13 @@ struct Clip {
 struct Camera {
     unsigned index{};
 };
-using Source = std::variant<TestPattern, Clip, Camera>;
+// Session-only input. No authentication fields, persistence or diagnostic serialization.
+struct Network {
+    std::string endpoint;
+    unsigned latencyMs{200};
+    unsigned retries{2};
+};
+using Source = std::variant<TestPattern, Clip, Camera, Network>;
 
 enum class Phase : std::uint8_t {
     Idle,
@@ -33,7 +39,9 @@ enum class Phase : std::uint8_t {
     Ended,
     Unavailable,
     Interrupted,
-    Failed
+    Failed,
+    Reconnecting,
+    Unsupported
 };
 enum class Stage : std::uint8_t { Admission, Input, Decode, Display, Shutdown };
 enum class Error : std::uint8_t {
