@@ -374,3 +374,5 @@ Return a typed success value or a failure carrying category, stable code, safe p
 | Desktop success masks embedded constraints | Measure an actual board, display path and decoder before promising frame rate or introducing ARM-specific optimization. |
 
 See [ADR 0017](docs/adr/0017-desktop-development.md) for the opt-in desktop window policy, the Windows CRT and native file boundaries, and platform-specific packaging decisions.
+
+The optional native vector-map foundation and its render-thread boundary are documented in [ADR 0021](docs/adr/0021-optional-native-map.md).

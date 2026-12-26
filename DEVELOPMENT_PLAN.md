@@ -117,3 +117,5 @@ After review, compare the same fixtures and UI workload on matching hosts. Keep 
 - Preserve working behavior with regression tests. Include error paths, cancellation and resource ceilings in the slice introducing them. A missing platform result stays open. Resolve defects or record a reviewed disposition before claiming acceptance.
 - Update requirements, budgets, guides and ADRs when their subject changes. Promote a proposed ADR to accepted only after review. Preserve superseded decisions with a link to their replacement.
 - Report changes, affected files, decisions, actual build and test commands, observed outcomes, measurements with conditions, limitations and the suggested next milestone.
+
+**MAP-01 · Native vector map foundation.** The existing application supports optional MapLibre SDK inspection. The qualified host configuration and physical-device gates for the next map milestone are in the [audit](docs/MAP_01.md).

@@ -181,3 +181,5 @@ The install rule stages the executable with its embedded application QML. Linux 
 4. [GitHub Actions](.github/workflows/build.yml) runs on pushes, pull requests and manual dispatch. The matrix covers Ubuntu 24.04 and Windows Server 2022 with Qt 6.8.2 across the three standard presets, plus a Linux sanitizer job. It builds the Qt-free core separately on Linux Debug, verifies JUnit test names and execution, runs static checks on Linux Debug and launches the staged Release executable on both systems. A Linux Debug follow-up builds the optional video targets in a separate directory, packages and smoke-tests the Linux archive, runs the media cases and checks the nested source files. The workflow does not publish releases.
 
 Record the exact revision, OS, kit, compiler, preset and test output when reporting build issues. A hosted CI image and its package updates can change independently of the repository.
+
+For the optional native map SDK, use the [MAP-01 version lock, build commands and compatibility matrix](docs/MAP_01.md). The normal presets leave GCS_MAP_MAPLIBRE disabled.
