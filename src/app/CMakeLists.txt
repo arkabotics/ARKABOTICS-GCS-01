@@ -6,7 +6,7 @@ target_sources(gcs_bootstrap PUBLIC FILE_SET HEADERS
 )
 target_link_libraries(gcs_bootstrap PUBLIC Qt6::Quick gcs_application gcs_presentation PRIVATE Qt6::Concurrent gcs_options gcs_shellplugin)
 
-qt_add_executable(gcs main.cpp Desktop.cpp Desktop.h)
+qt_add_executable(gcs main.cpp Desktop.cpp Desktop.h MapBackendInfo.cpp)
 target_compile_definitions(gcs PRIVATE GCS_VERSION="${GCS_RELEASE_VERSION}")
 option(GCS_QML_PROFILING "Enable the Qt QML debug connector for local development only" OFF)
 if(GCS_QML_PROFILING)

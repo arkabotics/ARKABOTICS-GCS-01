@@ -1,4 +1,5 @@
 #include "Desktop.h"
+#include "MapBackendInfo.h"
 #include <gcs/Bootstrap.h>
 #ifdef GCS_LIVE_VIEW
 #include <gcs/LiveController.h>
@@ -72,7 +73,8 @@ int main(int argc, char* argv[])
     parser.addHelpOption();
     parser.addVersionOption();
     parser.addOptions(
-        {{"smoke-test", "Close after the first frame and any requested initial observation."},
+        {{"map-backend-info", "Inspect optional native map module availability and exit."},
+         {"smoke-test", "Close after the first frame and any requested initial observation."},
          {"desktop", "Resizable development window with a local simulation by default."},
          {"preview", "Fixed logical controller preview (implies desktop).", "WIDTHxHEIGHT"},
          {"fullscreen", "Start in fullscreen mode on the selected Qt display."},
@@ -88,6 +90,8 @@ int main(int argc, char* argv[])
     parser.addOption({"media-smoke-test", "Require a Live View texture before closing."});
 #endif
     parser.process(app);
+    if (parser.isSet("map-backend-info"))
+        return gcs::reportMapBackend();
     const auto desktop = gcs::Desktop::parse(parser);
     if (!desktop) {
         qCritical("Choose one preview size (800x480, 1024x600, 1280x720 or 1920x1080) without "

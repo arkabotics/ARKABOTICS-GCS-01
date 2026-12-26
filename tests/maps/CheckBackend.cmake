@@ -1,0 +1,17 @@
+execute_process(COMMAND "${GCS}" --map-backend-info RESULT_VARIABLE result OUTPUT_VARIABLE json)
+if(NOT result STREQUAL "0")
+    message(FATAL_ERROR "Map module inspection failed (${result}): ${json}")
+endif()
+string(JSON status GET "${json}" status)
+if(MAP_ENABLED)
+    string(JSON version GET "${json}" sdkVersion)
+    string(JSON style GET "${json}" style)
+    string(JSON limit GET "${json}" cacheLimitBytes)
+    if(NOT status STREQUAL "loaded" OR NOT version STREQUAL "3.0.0" OR
+       NOT style STREQUAL "https://tiles.openfreemap.org/styles/liberty" OR
+       NOT limit EQUAL 33554432)
+        message(FATAL_ERROR "Unexpected native provider configuration: ${json}")
+    endif()
+elseif(NOT status STREQUAL "disabled")
+    message(FATAL_ERROR "Unexpected map dependency in the base kit: ${json}")
+endif()

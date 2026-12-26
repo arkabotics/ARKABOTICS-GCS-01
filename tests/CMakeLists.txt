@@ -111,3 +111,15 @@ add_test(NAME desktop.conflict COMMAND gcs --preview 800x480 --fullscreen --smok
 set_tests_properties(desktop.window desktop.portrait desktop.conflict PROPERTIES
     TIMEOUT 25 ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
 set_tests_properties(desktop.portrait desktop.conflict PROPERTIES WILL_FAIL TRUE)
+
+add_test(NAME map.backend-info COMMAND "${CMAKE_COMMAND}"
+    "-DGCS=$<TARGET_FILE:gcs>" "-DMAP_ENABLED=${GCS_MAP_MAPLIBRE}"
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/maps/CheckBackend.cmake")
+set_tests_properties(map.backend-info PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 10)
+if(GCS_MAP_MAPLIBRE)
+    find_package(Qt6 6.8 REQUIRED COMPONENTS OpenGL)
+    add_executable(map_renderer_test maps/RendererTest.cpp)
+    target_link_libraries(map_renderer_test PRIVATE QMapLibre::Core Qt6::OpenGL Qt6::Test gcs_options)
+    add_test(NAME map.native-render COMMAND map_renderer_test)
+    set_tests_properties(map.native-render PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 15)
+endif()
