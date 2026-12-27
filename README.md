@@ -1,56 +1,107 @@
-# ARKABOTICS-GCS-01
+<p align="center">
+  <img src="src/app/arkabotics-gcs.svg" width="88" alt="Arkabotics emblem">
+</p>
+<h1 align="center">ARKABOTICS GCS-01</h1>
+<p align="center"><strong>Video, recording and telemetry in a native touchscreen workspace.</strong></p>
+<p align="center">A research application for Linux desktops, Debian ARM64 controllers and Windows.</p>
+<p align="center">
+  <a href="docs/GETTING_STARTED.md">Download &amp; install</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="USER_GUIDE.md">User guide</a> ·
+  <a href="BUILD_GUIDE.md">Build from source</a>
+</p>
 
-**M17 development tree** · [Network video](docs/M17_NETWORK_VIDEO.md) · [Verification](docs/M17_VERIFICATION.md). The previously packaged M16 baseline is separate.
+![Live View playing a local demonstration video](docs/release/screenshots/live.png)
 
-**[0.16.0-research.1 hardening candidate](docs/release/RESEARCH_0.16.0.md)** · [Validation](docs/MILESTONE_16_VALIDATION_REPORT.md) · [Recovery guide](docs/FAILURE_RECOVERY_GUIDE.md). Local research use only. The long recording deadline remains open.
+Arkabotics GCS-01 brings video viewing, local recording, a media library and telemetry review into one touch-friendly application. It is built for hands-on UAV ground-station research, with desktop development and compact Linux hardware in mind.
 
-**[0.15.1 desktop development](DESKTOP_DEVELOPMENT_GUIDE.md)** · [Platform verification and gaps](PLATFORM_COMPATIBILITY.md) · [Install or uninstall](USER_GUIDE.md). The desktop launchers use the same application and sessions as embedded builds. The 0.15.0 results below are historical.
+**Current stage — research prototype.** The Linux multimedia edition supports local files, test patterns, compatible cameras and qualified RTSP/H.264 streams. Flight commands, mission planning and live aircraft telemetry are future work. The current Map workspace displays synthetic terrain with simulated or recorded positions.
 
-**[ARM64 Debian package](docs/release/RELEASE_NOTES.md)** · [Installation and operation](USER_GUIDE.md) · [Distribution build](docs/release/DISTRIBUTION.md). The ARM64 release was exercised under emulation. Hardware deployment and Windows packaging are pending.
+## Choose your version
 
-**[0.15.0-research.1 · Linux research prototype](RELEASE.md)** · [Run locally](docs/release/README.md) · [Results and limits](docs/release/VERIFICATION.md) · [Portfolio](docs/release/PORTFOLIO.md)
+| Platform | Edition and verification | Get started |
+| --- | --- | --- |
+| **Ubuntu x86-64** | Video, recording, media library and telemetry. Ubuntu 26.04.1 installation and startup were checked in a container for the MAP-01 package. The hosted download below is the earlier M17 snapshot. | [Ubuntu installation](docs/GETTING_STARTED.md#ubuntu) |
+| **Debian ARM64 · Arduino UNO Q** | Fullscreen multimedia edition for Debian 13. Package checks and emulated startup passed. Physical board validation is pending. | [UNO Q installation](docs/GETTING_STARTED.md#debian-arm64--arduino-uno-q) |
+| **Windows x64** | Portable telemetry edition with simulation and supporting workspaces. Extracted-package startup passed on Windows Server 2022. Multimedia packaging remains unresolved. | [Windows installation](docs/GETTING_STARTED.md#windows) |
 
-![Live View with a local procedural video](docs/release/screenshots/live.png)
+All listed builds report `0.16.0-research.1`. Check the source revision in the download guide to identify the snapshot. Later Ubuntu releases and Windows client hardware require separate qualification.
 
-**Milestone 14 · [Embedded Linux deployment](docs/EMBEDDED_LINUX.md).** Native ARM64 build procedure, fullscreen startup, video smoke checks and [device workload instructions](benchmarks/README.md#fullscreen-device-runs). [Host results](benchmarks/results/m14-linux/README.md) are separate from pending board qualification.
+## Features
 
-Native C++20 and Qt Quick touchscreen research application. The optional Linux build opens [Live View](docs/DESIGN_SYSTEM.md#live-view). The SDK-free build opens telemetry. Both work offline. Map, Health, Inputs and Logs use local data. There are no aircraft connections or control functions.
+| Workspace | What you can do |
+| --- | --- |
+| **Live View** | View supported local video, camera input, test patterns and anonymous RTSP/H.264 streams. Inspect source format, hide overlays and use fullscreen viewing. |
+| **Recording** | Start and stop local VP8/WebM recording while viewing video. See duration and storage availability. Recording continues across workspace navigation and validates output before publication. |
+| **Media library** | Browse thumbnails, search and sort recordings, inspect metadata, play and seek, export files and confirm deletion of eligible recordings. |
+| **Map & telemetry** | Follow simulated or recorded positions on a synthetic training map. Pan, zoom, recenter, show the trail and scrub through recorded telemetry. |
+| **Health, Inputs & Logs** | Inspect available system and service status, visualize local input, and review application events. |
+| **Settings** | Select day or night appearance, performance preferences and desktop or fullscreen operation. Use Auto, Efficiency, Balanced, High Performance or Custom profiles. |
+| **Engineering** | Inspect available CPU, memory, frame, recording and storage measurements. Export reports and review bounded histories. |
 
-**Milestone 12 · [Supporting workspaces](docs/WORKSPACES.md).** Use the ARKABOTICS menu in Live View or the lower navigation bar in the base build. Start simulation or open a telemetry CSV to review positions on a synthetic offline map. Inspect device and service health, local input, event history and Setup → About. See the [regression measurements](benchmarks/results/m12-linux/README.md).
+Video, recording, library and multimedia diagnostics require the multimedia edition. Hardware metrics depend on platform support. Network video currently has conditional qualification at 720p30 on the tested Linux host. Recording overload, extended-operation and target-hardware gates remain open. [Network verification](docs/M17_VERIFICATION.md) · [Recording validation](docs/MILESTONE_16_VALIDATION_REPORT.md)
 
-**Milestone 11 · [Multimedia performance measurements](benchmarks/results/m11-linux/README.md).** The [benchmark guide](benchmarks/README.md) covers the offline workloads, QML Profiler and GStreamer traces. Engineering now reuses timing and resource rows across readings. The long recording missed its publication deadline and camera and device tests remain open.
+## Screenshots
 
-To try [multimedia engineering diagnostics](docs/DIAGNOSTICS.md) with the [Qt and GStreamer prerequisites](BUILD_GUIDE.md#live-view) installed, run the following.
+These captures show the existing research interface using local demonstration media and synthetic data. They were recorded for the M15 documentation.
 
-```sh
-cmake --preset media
-cmake --build --preset media --parallel 3
-ctest --preset media
-build/media/bin/gcs
+<table>
+  <tr>
+    <td width="50%"><img src="docs/release/screenshots/recording.png" alt="Recording controls in Arkabotics Live View"><br><strong>Recording</strong><br>Keep capture visible while working.</td>
+    <td width="50%"><img src="docs/release/screenshots/map.png" alt="Synthetic offline map with a recorded position trail"><br><strong>Map &amp; telemetry</strong><br>Review positions and a historical trail.</td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/release/screenshots/engineering.png" alt="Arkabotics engineering diagnostics workspace"><br><strong>Engineering diagnostics</strong><br>Inspect measurements from the running application.</td>
+  </tr>
+</table>
+
+## First launch
+
+Open the application and start with the test pattern in the multimedia edition. Use the source menu to select a supported file or network stream. The red recording control opens recording options. The library button opens saved media, and the gear opens Settings.
+
+In the Windows telemetry edition, choose **Start simulation** to explore the workspaces. The [installation guide](docs/GETTING_STARTED.md) provides exact commands for each platform.
+
+## Inside the project
+
+C++20 · Qt 6.8 · Qt Quick/QML · GStreamer · SQLite · CMake · Ninja
+
+The application uses a modular monolith. C++ owns data validation, sessions and services. QML presents state and handles interaction. Platform adapters contain operating-system dependencies.
+
+```text
+src/
+  domain/          Typed data, validity and session contracts
+  contracts/       Service interfaces
+  application/     State coordination and policies
+  services/        Simulation, multimedia, recording and storage
+  infrastructure/  Platform and persistence adapters
+  presentation/    C++ models consumed by QML
+  shell/           QML workspaces and reusable components
+  app/             Bootstrap, composition and desktop entry points
+tests/              Unit, integration, multimedia and UI checks
+benchmarks/         Workloads, scripts and measured results
+packaging/          Linux and Windows distribution tools
+scripts/            Platform setup, build and launch helpers
+docs/               Architecture, audits, screenshots and decisions
 ```
 
-Select **ARKABOTICS → Engineering** to start observation. Use **Sample** for manual readings, **Stop run** to freeze and **Export JSON** to save a report. Return to Live View to measure the full picture. See [measurement boundaries](docs/DIAGNOSTICS.md#measurement-boundaries), [developer traces](DEBUGGING_GUIDE.md#engineering-traces) and [media library and storage](docs/MEDIA_LIBRARY.md).
+## Documentation
 
-The default source is a live test pattern. Try `--video-file /absolute/path/clip.webm` for playback. Tap the picture to hide or restore controls. Select the red button to review the recording format and folder. Open the library below Record to browse, sort, search, play, seek and export videos. Only recordings whose verified publication still matches the file can be deleted. Open the Arkabotics menu for telemetry or the gear for Setup. See [window and recording ownership](docs/adr/0013-live-view-binding.md) and [UI timings](docs/PERFORMANCE_BUDGET.md#m08-live-view).
+| I want to… | Read |
+| --- | --- |
+| Install and run the app | [Getting started](docs/GETTING_STARTED.md) |
+| Learn the controls | [User guide](USER_GUIDE.md) |
+| Set up a development machine | [Desktop development](DESKTOP_DEVELOPMENT_GUIDE.md) · [Build guide](BUILD_GUIDE.md) |
+| Understand the design | [Architecture](ARCHITECTURE.md) · [Multimedia](docs/MEDIA_ARCHITECTURE.md) · [Recording](docs/RECORDING_ARCHITECTURE.md) |
+| Check platform support | [Compatibility matrix](PLATFORM_COMPATIBILITY.md) · [Embedded Linux](docs/EMBEDDED_LINUX.md) |
+| Review validation and limitations | [Test strategy](TEST_STRATEGY.md) · [Benchmarks](benchmarks/README.md) · [Performance budgets](PERFORMANCE_BUDGET.md) |
+| Follow upcoming work | [Development plan](DEVELOPMENT_PLAN.md) · [Native map foundation](docs/MAP_01.md) |
+| Diagnose a problem | [Debugging guide](DEBUGGING_GUIDE.md) · [Recovery guide](docs/FAILURE_RECOVERY_GUIDE.md) |
 
-**Milestone 07 adds [independent local recording](docs/MEDIA_FOUNDATION.md#record-a-local-clip).** The optional Linux harness records video-only VP8/WebM on explicit request. It verifies the staged file before publication and reports the library event in JSON. See [limits](docs/RECORDING_ARCHITECTURE.md#implemented-path) and [concurrent measurements](docs/PERFORMANCE_BUDGET.md#m07-concurrent-recording).
+### Research history
 
-**Milestone 06 adds an optional [local video engineering harness](docs/MEDIA_FOUNDATION.md).** Build with `-DGCS_MEDIA_GSTREAMER=ON` to run `gcs_media_probe` separately. It presents a synthetic live pattern, supported local files and a Linux raw-camera path where available. See [compatibility](docs/MEDIA_COMPATIBILITY.md#m06-prototype) and [initial measurements](docs/PERFORMANCE_BUDGET.md#m06-short-runs).
+[Prototype release](RELEASE.md) · [Desktop development](DESKTOP_DEVELOPMENT_GUIDE.md) · [M16 hardening](docs/release/RESEARCH_0.16.0.md) · [M17 network video](docs/M17_NETWORK_VIDEO.md) · [MAP-01 compatibility audit](docs/MAP_01.md)
 
-**Milestone 05.2 adds [hardware-adaptive preferences](PERFORMANCE_CONFIGURATION.md).** Open Setup to see the device readings and recommendation. Auto is the factory profile. Try `--profile efficiency` for a temporary launch override. The [revised product](PRODUCT_REQUIREMENTS.md) prioritizes live video and independent local recording. The [media architecture](docs/MEDIA_ARCHITECTURE.md), [input and backend contracts](docs/MEDIA_INTERFACE_CONTRACT.md), [recording design](docs/RECORDING_ARCHITECTURE.md) and [review decisions](DEVELOPMENT_PLAN.md#review-decisions) describe proposed work. The `--recording` argument still reads telemetry CSV.
+### Third-party software
 
-Start with the [build guide](BUILD_GUIDE.md) for Qt 6.8 prerequisites and environment setup. From the checkout root with a compatible Qt kit active, run the following.
-
-```sh
-cmake --preset debug
-cmake --build --preset debug --parallel 3
-ctest --preset debug
-```
-
-Launch `build/debug/bin/gcs` on Linux or `build/debug/bin/gcs.exe` on Windows. Select **Start simulation** to begin. Use the ellipsis for session details and stop, or the sun and moon for temporary theme changes. To load a specific source, try `--scenario missing --seed 42` or `--recording tests/fixtures/flight.csv`. Tests run offscreen and verify the sample data and state changes.
-
-- [Touchscreen shell and design system](docs/DESIGN_SYSTEM.md)
-- [Session data flow, scenarios and CSV format](docs/SESSION_DATA_FLOW.md)
-- [Architecture](ARCHITECTURE.md) and [development plan](DEVELOPMENT_PLAN.md)
-- [Coding standard](CODING_STANDARD.md) and [debugging guide](DEBUGGING_GUIDE.md)
-- [Test strategy](TEST_STRATEGY.md) and [performance budget](PERFORMANCE_BUDGET.md)
+Dependency and bundled-asset notices are documented in [Third-party notices](docs/release/THIRD_PARTY.md) and the [map license audit](docs/MAP_01.md#licensing-service-terms-and-attribution). A project-wide source license has yet to be selected.
