@@ -8,6 +8,7 @@ Window {
     id: root
 
     required property string applicationName
+    property var mapBackend: null
     property SessionModel session: null
     property EventModel journal: null
     property LiveModel live: null
@@ -172,6 +173,7 @@ Window {
             Component {
                 id: mapPage
                 MapPage {
+                    backend: root.mapBackend
                     theme: style
                     session: root.session
                     onReturnToView: root.workspace = 0

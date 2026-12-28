@@ -141,6 +141,7 @@ int main(int argc, char* argv[])
     gcs::EventJournal journal(smoke ? gcs::EventStore{}
                                     : gcs::localEvents(QStandardPaths::writableLocation(
                                           QStandardPaths::AppLocalDataLocation)));
+    gcs::MapBackend mapBackend;
     QQmlApplicationEngine engine;
     const auto finishClose = [&] {
         if (!closing || settings.saving() || runner.snapshot().status.phase != gcs::Phase::Idle)
@@ -175,6 +176,7 @@ int main(int argc, char* argv[])
             app.exit(EXIT_FAILURE);
             return;
         }
+        window->setProperty("mapBackend", QVariant::fromValue(&mapBackend));
         desktop->configure(*window);
         settings.observeWindow(*window);
 #ifdef GCS_LIVE_VIEW

@@ -182,4 +182,4 @@ The install rule stages the executable with its embedded application QML. Linux 
 
 Record the exact revision, OS, kit, compiler, preset and test output when reporting build issues. A hosted CI image and its package updates can change independently of the repository.
 
-For the optional native map SDK, use the [MAP-01 version lock, build commands and compatibility matrix](docs/MAP_01.md). The normal presets leave GCS_MAP_MAPLIBRE disabled.
+For the optional native map SDK, use the [MAP-01 version lock, build commands and compatibility matrix](docs/MAP_01.md). Pass `-DGCS_MAP_MAPLIBRE=ON` and the matching `QMapLibre_DIR` to a desktop or media preset for the [Liberty workspace and map regression tests](docs/MAP_02.md). The normal presets leave this option disabled.

@@ -15,6 +15,8 @@ class HistoryModel : public QObject
         bool trailEnabled READ trailEnabled WRITE setTrailEnabled NOTIFY trailEnabledChanged FINAL)
     Q_PROPERTY(bool table READ table WRITE setTable NOTIFY tableChanged FINAL)
     Q_PROPERTY(QVariantList paths READ paths NOTIFY changed FINAL)
+    Q_PROPERTY(QVariantList geoPaths READ geoPaths NOTIFY changed FINAL)
+    Q_PROPERTY(QVariant geoMarker READ geoMarker NOTIFY changed FINAL)
     Q_PROPERTY(QPointF marker READ marker NOTIFY changed FINAL)
     Q_PROPERTY(QString coordinate READ coordinate NOTIFY changed FINAL)
     Q_PROPERTY(QString message READ message NOTIFY changed FINAL)
@@ -46,6 +48,14 @@ public:
     QPointF marker() const
     {
         return marker_;
+    }
+    QVariantList geoPaths() const
+    {
+        return geoPaths_;
+    }
+    QVariant geoMarker() const
+    {
+        return geoMarker_;
     }
     QString coordinate() const
     {
@@ -94,7 +104,8 @@ private:
     std::uint64_t sessionId_{};
     int duration_{}, position_{}, page_{}, pages_{};
     Phase phase_ = Phase::Idle;
-    QVariantList paths_, rows_;
+    QVariantList paths_, geoPaths_, rows_;
+    QVariant geoMarker_;
     QPointF marker_{-1, -1};
     QString coordinate_, message_;
 };

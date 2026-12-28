@@ -1,6 +1,6 @@
 # Download and run Arkabotics GCS-01
 
-Choose the package for your computer. Linux multimedia builds include video, recording and telemetry. The Windows portable build includes telemetry and simulation.
+Choose the package for your computer. For earlier generated Linux packages and newer same-version CI artifacts, see the [Linux and Ubuntu version table](release/linux/README.md). Linux multimedia builds include video, recording and telemetry. The Windows portable build includes telemetry and simulation.
 
 ## Downloads
 
@@ -83,6 +83,6 @@ For fullscreen viewing on Ubuntu, run `arkabotics-gcs --fullscreen`. The [user g
 | An older same-version package is already installed | Use the `--reinstall` commands above to replace it with the downloaded snapshot. |
 | A Windows DLL is missing | Extract the entire ZIP again and keep its folders together. |
 | Video is unavailable | Check the source, supported format and runtime plugins in the [compatibility guide](../PLATFORM_COMPATIBILITY.md). |
-| A map looks fictional | The installed map uses synthetic training terrain. OpenFreeMap display integration is future work. |
+| A map looks fictional | The installed map uses synthetic training terrain. OpenFreeMap Liberty is available in the [optional MAP-02 source build](MAP_02.md). |
 
 To uninstall on Ubuntu or Debian, run `sudo apt remove arkabotics-gcs`. For the Windows portable edition, close the application and delete its extracted folder. Keep your recordings and personal settings if you intend to reinstall.

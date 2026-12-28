@@ -9,18 +9,32 @@ ColumnLayout {
     objectName: "mapPage"
     required property Theme theme
     required property SessionModel session
+    property var backend: null
+    property var surface: null
+    readonly property bool nativeCamera: surface !== null && !surface.failed
+    function updateTrack(): void {
+        if (surface)
+            surface.track(track.geoMarker, track.geoPaths)
+    }
+    function zoom(factor: real): void {
+        if (nativeCamera)
+            surface.gesture(Qt.point(0, 0), factor, 0, Qt.point(host.width / 2, host.height / 2))
+        else
+            pan.zoom *= factor
+    }
     signal returnToView
     spacing: theme.sm
     HistoryModel {
         id: track
         objectName: "trackModel"
         session: page.session
+        onChanged: page.updateTrack()
     }
     WorkspaceTitle {
         theme: page.theme
-        heading: qsTr("Offline map")
+        heading: page.nativeCamera ? qsTr("Map") : qsTr("Offline map")
         symbol: page.theme.icons.map
-        note: qsTr("Synthetic terrain   /   WGS 84   /   North up")
+        note: page.surface ? ((page.surface.failed ? qsTr("Synthetic terrain · ") : "") + (page.surface.status || page.surface.centerText)) : qsTr("Native map unavailable   /   Synthetic terrain")
         TouchButton {
             objectName: "showTrail"
             theme: page.theme
@@ -44,8 +58,22 @@ ColumnLayout {
         Layout.fillWidth: true
         color: page.theme.recessed
         radius: page.theme.radius
+        Item {
+            id: host
+            anchors.fill: parent
+            readonly property bool supported: GraphicsInfo.api === GraphicsInfo.OpenGL && GraphicsInfo.majorVersion >= 3
+            function open(): void {
+                if (supported && page.backend && !page.surface) {
+                    page.surface = page.backend.open(host, page.theme.detailed)
+                    page.updateTrack()
+                }
+            }
+            Component.onCompleted: open()
+            onSupportedChanged: open()
+        }
         Flickable {
             id: pan
+            visible: !page.nativeCamera
             objectName: "mapViewport"
             anchors.fill: parent
             property int zoom: 1
@@ -60,14 +88,25 @@ ColumnLayout {
                 contentY = Math.max(0, Math.min(contentHeight - height, valid ? sheet.y + track.marker.y * ratio - height / 2 : (contentHeight - height) / 2));
             }
             onZoomChanged: Qt.callLater(center)
-            TrainingMap {
+            Loader {
                 id: sheet
-                theme: page.theme
-                track: track
+                active: pan.visible
+                sourceComponent: TrainingMap {
+                    theme: page.theme
+                    track: track
+                }
                 x: (pan.contentWidth - width * scale) / 2
                 y: (pan.contentHeight - height * scale) / 2
                 transformOrigin: Item.TopLeft
                 scale: pan.ratio
+            }
+        }
+        Loader {
+            active: page.surface !== null
+            anchors.fill: parent
+            sourceComponent: NativeMapOverlay {
+                theme: page.theme
+                surface: page.surface
             }
         }
         Column {
@@ -79,23 +118,25 @@ ColumnLayout {
                 objectName: "zoomIn"
                 theme: page.theme
                 label: "+"
-                enabled: pan.zoom < 4
-                onClicked: pan.zoom *= 2
+                enabled: page.nativeCamera || pan.zoom < 4
+                onClicked: page.zoom(2)
             }
             TouchButton {
                 objectName: "centerMap"
+                imageOverlay: page.nativeCamera
                 theme: page.theme
                 label: qsTr("Recenter")
                 symbol: page.theme.icons.compass
                 iconOnly: true
-                onClicked: pan.center()
+                enabled: !page.nativeCamera || page.surface.showMarker
+                onClicked: page.nativeCamera ? page.surface.center() : pan.center()
             }
             TouchButton {
                 objectName: "zoomOut"
                 theme: page.theme
                 label: "−"
-                enabled: pan.zoom > 1
-                onClicked: pan.zoom /= 2
+                enabled: page.nativeCamera || pan.zoom > 1
+                onClicked: page.zoom(0.5)
             }
         }
     }
@@ -122,10 +163,10 @@ ColumnLayout {
                 page.session.reviewRequested(Math.round(visualPosition * to))
         }
         Text {
-            text: track.message
+            text: page.surface && track.geoMarker ? qsTr("Position at %1 ms").arg(track.position) : track.message
             font.family: page.theme.family
             font.pixelSize: page.theme.body
-            color: track.marker.x < 0 ? page.theme.warning : page.theme.selected
+            color: (page.surface ? !track.geoMarker : track.marker.x < 0) ? page.theme.warning : page.theme.selected
         }
     }
 }

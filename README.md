@@ -6,6 +6,7 @@
 <p align="center">A research application for Linux desktops, Debian ARM64 controllers and Windows.</p>
 <p align="center">
   <a href="docs/GETTING_STARTED.md">Download &amp; install</a> ·
+  <a href="#linux-and-ubuntu-versions">Linux versions</a> ·
   <a href="#features">Features</a> ·
   <a href="#screenshots">Screenshots</a> ·
   <a href="USER_GUIDE.md">User guide</a> ·
@@ -16,17 +17,27 @@
 
 Arkabotics GCS-01 brings video viewing, local recording, a media library and telemetry review into one touch-friendly application. It is built for hands-on UAV ground-station research, with desktop development and compact Linux hardware in mind.
 
-**Current stage — research prototype.** The Linux multimedia edition supports local files, test patterns, compatible cameras and qualified RTSP/H.264 streams. Flight commands, mission planning and live aircraft telemetry are future work. The current Map workspace displays synthetic terrain with simulated or recorded positions.
+**Current stage — research prototype.** The Linux multimedia edition supports local files, test patterns, compatible cameras and qualified RTSP/H.264 streams. Flight commands, mission planning and live aircraft telemetry are future work. The Map workspace displays simulated or recorded positions. The optional [native map build](docs/MAP_02.md) adds OpenFreeMap Liberty on OpenGL. Standard packages use the synthetic training sheet.
 
 ## Choose your version
 
 | Platform | Edition and verification | Get started |
 | --- | --- | --- |
-| **Ubuntu x86-64** | Video, recording, media library and telemetry. Ubuntu 26.04.1 installation and startup were checked in a container for the MAP-01 package. The hosted download below is the earlier M17 snapshot. | [Ubuntu installation](docs/GETTING_STARTED.md#ubuntu) |
+| **Ubuntu x86-64** | Video, recording, media library and telemetry. Ubuntu 26.04.1 installation and startup were checked in a container for the MAP-01 package. The package history links to the generated builds. | [Ubuntu installation](docs/GETTING_STARTED.md#ubuntu) |
 | **Debian ARM64 · Arduino UNO Q** | Fullscreen multimedia edition for Debian 13. Package checks and emulated startup passed. Physical board validation is pending. | [UNO Q installation](docs/GETTING_STARTED.md#debian-arm64--arduino-uno-q) |
 | **Windows x64** | Portable telemetry edition with simulation and supporting workspaces. Extracted-package startup passed on Windows Server 2022. Multimedia packaging remains unresolved. | [Windows installation](docs/GETTING_STARTED.md#windows) |
 
 All listed builds report `0.16.0-research.1`. Check the source revision in the download guide to identify the snapshot. Later Ubuntu releases and Windows client hardware require separate qualification.
+
+## Linux and Ubuntu versions
+
+| Version | Platform | Highlights | Version README |
+| --- | --- | --- | --- |
+| **0.16.0-research.1** | Ubuntu amd64, Debian 13 ARM64 | RTSP/H.264, recording integrity and recovery, media library, telemetry review | [Install and features](docs/release/linux/0.16.0-research.1/README.md) |
+| **0.15.1-research.1** | Ubuntu amd64 | Desktop resize and fullscreen, controller previews, local video and recording | [Package and features](docs/release/linux/0.15.1-research.1/README.md) |
+| **0.15.0-research.1** | Linux x86-64, Debian ARM64 | Local video and recording, media library, offline telemetry and diagnostics | [Package and features](docs/release/linux/0.15.0-research.1/README.md) |
+
+[Linux package history and distribution details](docs/release/linux/README.md)
 
 ## Features
 
@@ -35,7 +46,7 @@ All listed builds report `0.16.0-research.1`. Check the source revision in the d
 | **Live View** | View supported local video, camera input, test patterns and anonymous RTSP/H.264 streams. Inspect source format, hide overlays and use fullscreen viewing. |
 | **Recording** | Start and stop local VP8/WebM recording while viewing video. See duration and storage availability. Recording continues across workspace navigation and validates output before publication. |
 | **Media library** | Browse thumbnails, search and sort recordings, inspect metadata, play and seek, export files and confirm deletion of eligible recordings. |
-| **Map & telemetry** | Follow simulated or recorded positions on a synthetic training map. Pan, zoom, recenter, show the trail and scrub through recorded telemetry. |
+| **Map & telemetry** | Follow simulated or recorded positions on the training sheet or the optional Liberty basemap. Pan, zoom, recenter, show the trail and scrub through recorded telemetry. |
 | **Health, Inputs & Logs** | Inspect available system and service status, visualize local input, and review application events. |
 | **Settings** | Select day or night appearance, performance preferences and desktop or fullscreen operation. Use Auto, Efficiency, Balanced, High Performance or Custom profiles. |
 | **Engineering** | Inspect available CPU, memory, frame, recording and storage measurements. Export reports and review bounded histories. |

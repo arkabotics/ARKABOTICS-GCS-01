@@ -32,6 +32,7 @@ set(shell_qml
     ReadingList.qml
     HealthPage.qml
     InputPage.qml
+    NativeMapOverlay.qml
     MapPage.qml
     TrainingMap.qml
     LogsPage.qml

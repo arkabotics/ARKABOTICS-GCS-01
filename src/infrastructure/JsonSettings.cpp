@@ -7,7 +7,7 @@
 #include <QtCore/QJsonDocument>
 #include <QtCore/QJsonObject>
 #include <QtCore/QLockFile>
-#include <QtCore/QSaveFile>
+#include <gcs/infrastructure/SettingsFile.h>
 
 #include <utility>
 
@@ -161,10 +161,8 @@ StoredSettings JsonSettings::save(const PerformanceSettings& value,
     if (current.status == StoreStatus::Ready && current.value == value) {
         return current;
     }
-    QSaveFile file(path_);
-    file.setDirectWriteFallback(false);
     const auto bytes = encode(value);
-    if (!file.open(QIODevice::WriteOnly) || file.write(bytes) != bytes.size() || !file.commit()) {
+    if (!writeSettingsFile(path_, bytes)) {
         return failed;
     }
     return {value, StoreStatus::Ready, revision(bytes)};

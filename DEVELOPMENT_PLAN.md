@@ -119,3 +119,5 @@ After review, compare the same fixtures and UI workload on matching hosts. Keep 
 - Report changes, affected files, decisions, actual build and test commands, observed outcomes, measurements with conditions, limitations and the suggested next milestone.
 
 **MAP-01 · Native vector map foundation.** The existing application supports optional MapLibre SDK inspection. The qualified host configuration and physical-device gates for the next map milestone are in the [audit](docs/MAP_01.md).
+
+**MAP-02 · Native OpenFreeMap integration.** The optional renderer runs in the Map workspace. [Implementation and qualification](docs/MAP_02.md) tracks the live endpoint, platform and physical-device gates.

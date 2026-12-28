@@ -6,23 +6,56 @@
 #include <QtCore/QJsonObject>
 #include <QtCore/QPluginLoader>
 
+#include <QtQuick/QQuickWindow>
+
 #include <cstdio>
 #include <cstdlib>
 
 namespace gcs
 {
+namespace
+{
+#ifdef GCS_MAP_MODULE
+QObject* provider(QPluginLoader& loader)
+{
+    loader.setFileName(QDir(QCoreApplication::applicationDirPath())
+                           .filePath(QStringLiteral("maps/" GCS_MAP_MODULE)));
+    return loader.metaData().value(QStringLiteral("IID")) ==
+                   QStringLiteral("org.arkabotics.gcs.MapProvider/2")
+               ? loader.instance()
+               : nullptr;
+}
+#endif
+} // namespace
+QQuickItem* MapBackend::open(QQuickItem* parent, bool detailed)
+{
+#ifdef GCS_MAP_MODULE
+    if (parent && parent->window() &&
+        parent->window()->rendererInterface()->graphicsApi() == QSGRendererInterface::OpenGL) {
+        QPluginLoader loader;
+        if (auto* module = provider(loader)) {
+            QQuickItem* item = nullptr;
+            QMetaObject::invokeMethod(module, "createView", Qt::DirectConnection,
+                                      Q_RETURN_ARG(QQuickItem*, item), Q_ARG(QQuickItem*, parent),
+                                      Q_ARG(bool, detailed));
+            return item;
+        }
+    }
+#else
+    Q_UNUSED(parent)
+    Q_UNUSED(detailed)
+#endif
+    return nullptr;
+}
+
 int reportMapBackend()
 {
     QJsonObject info;
     int result = EXIT_SUCCESS;
 #ifdef GCS_MAP_MODULE
-    QPluginLoader loader(QDir(QCoreApplication::applicationDirPath())
-                             .filePath(QStringLiteral("maps/" GCS_MAP_MODULE)));
-    if (loader.metaData().value(QStringLiteral("IID")) ==
-        QStringLiteral("org.arkabotics.gcs.MapProvider/1")) {
-        if (const auto* provider = loader.instance())
-            info = provider->property("configuration").toJsonObject();
-    }
+    QPluginLoader loader;
+    if (const auto* module = provider(loader))
+        info = module->property("configuration").toJsonObject();
     if (info.isEmpty()) {
         info.insert(QStringLiteral("error"), loader.errorString());
         result = EXIT_FAILURE;

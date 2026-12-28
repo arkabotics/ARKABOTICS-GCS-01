@@ -92,6 +92,8 @@ private slots:
         for (const auto& path : map.paths())
             points += path.toList().size();
         QCOMPARE(points, 1999);
+        QCOMPARE(map.geoPaths().size(), 2);
+        QCOMPARE(map.geoMarker().toPointF(), QPointF(77.0 + 2099 * 0.00001, 12.0));
         runner.model().reviewRequested(1000);
         QVERIFY(QTest::qWaitFor([&] { return runner.snapshot().status.phase == Phase::Paused; }));
         QCOMPARE(map.paths().size(), 1);
@@ -103,6 +105,8 @@ private slots:
         QCOMPARE(runner.model().cursorMs(), 2500);
         runner.stop();
         QVERIFY(map.paths().isEmpty());
+        QVERIFY(map.geoPaths().isEmpty());
+        QVERIFY(!map.geoMarker().isValid());
         QVERIFY(history.rows().isEmpty());
         history.review(0);
         QCOMPARE(runner.snapshot().status.phase, Phase::Idle);

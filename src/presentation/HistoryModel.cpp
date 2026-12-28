@@ -73,6 +73,8 @@ void HistoryModel::update(bool force)
     position_ = next;
     duration_ = s.source ? static_cast<int>(s.source->duration.count()) : 0;
     paths_.clear();
+    geoPaths_.clear();
+    geoMarker_.clear();
     coordinate_.clear();
     marker_ = outside;
     message_ = tr("Start telemetry to inspect positions");
@@ -88,7 +90,10 @@ void HistoryModel::update(bool force)
         coordinate_ = coords(*s.sample);
         message_ = s.stale() ? tr("Stale sample") : coordinate_;
         if (s.sample->position.value() && !s.stale()) {
-            marker_ = project(*s.sample->position.value());
+            const auto p = *s.sample->position.value();
+            if (std::abs(p.latitudeDeg) <= 85.05112878)
+                geoMarker_ = QPointF(p.longitudeDeg, p.latitudeDeg);
+            marker_ = project(p);
             message_ = marker_ == outside ? tr("Outside map coverage")
                                           : tr("Position at %1 ms").arg(position_);
         }
@@ -105,6 +110,12 @@ void HistoryModel::draw(const FlightState& sample)
         return;
     const auto end = static_cast<std::size_t>(sample.sequence) + 1;
     const auto first = end > 2000 ? end - 2000 : 0;
+    QVariantList geoSegment;
+    const auto flushGeo = [&] {
+        if (geoSegment.size() >= 2)
+            geoPaths_.append(QVariant(geoSegment));
+        geoSegment.clear();
+    };
     QVariantList segment;
     auto flush = [&] {
         if (segment.size() >= 2)
@@ -124,12 +135,27 @@ void HistoryModel::draw(const FlightState& sample)
             (previous != outside &&
              std::hypot(point.x() - previous.x(), point.y() - previous.y()) > 200))
             flush();
+        const auto& location = row.position.value();
+        if (!location || std::abs(location->latitudeDeg) > 85.05112878) {
+            flushGeo();
+        } else {
+            const QPointF current(location->longitudeDeg, location->latitudeDeg);
+            if (!geoSegment.empty()) {
+                const QPointF previousGeo = geoSegment.last().toPointF();
+                const double dx = std::remainder(current.x() - previousGeo.x(), 360.);
+                if (row.time - last > staleAfter ||
+                    std::hypot(dx, current.y() - previousGeo.y()) > 0.01)
+                    flushGeo();
+            }
+            geoSegment.append(current);
+        }
         last = row.time;
         previous = point;
         if (point != outside)
             segment.append(point);
     }
     flush();
+    flushGeo();
 }
 
 void HistoryModel::showPage(int index)
