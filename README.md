@@ -27,12 +27,13 @@ NETRA - 1 brings video viewing, local recording, a media library and telemetry r
 | **Debian ARM64 · Arduino UNO Q** | Fullscreen multimedia edition for Debian 13. Package checks and emulated startup passed. Physical board validation is pending. | [UNO Q installation](docs/GETTING_STARTED.md#debian-arm64--arduino-uno-q) |
 | **Windows x64** | Portable telemetry edition with simulation and supporting workspaces. Extracted-package startup passed on Windows Server 2022. Multimedia packaging remains unresolved. | [Windows installation](docs/GETTING_STARTED.md#windows) |
 
-All listed builds report `0.16.0-research.1`. Check the source revision in the download guide to identify the snapshot. Later Ubuntu releases and Windows client hardware require separate qualification.
+The platform guides above cover the earlier `0.16.0-research.1` packages. The version table includes the new Linux x86-64 native map prerelease. Later Ubuntu releases and Windows client hardware require separate qualification.
 
 ## Linux and Ubuntu versions
 
 | Version | Platform | Highlights | Version README |
 | --- | --- | --- | --- |
+| **0.16.0-research.2** | Linux x86-64 native map archive | OpenFreeMap Liberty, live aircraft overlay, cache-only mode and map performance profiles | [Release and features](docs/release/linux/0.16.0-research.2/README.md) |
 | **0.16.0-research.1** | Ubuntu amd64, Debian 13 ARM64 | RTSP/H.264, recording integrity and recovery, media library, telemetry review | [Install and features](docs/release/linux/0.16.0-research.1/README.md) |
 | **0.15.1-research.1** | Ubuntu amd64 | Desktop resize and fullscreen, controller previews, local video and recording | [Package and features](docs/release/linux/0.15.1-research.1/README.md) |
 | **0.15.0-research.1** | Linux x86-64, Debian ARM64 | Local video and recording, media library, offline telemetry and diagnostics | [Package and features](docs/release/linux/0.15.0-research.1/README.md) |
