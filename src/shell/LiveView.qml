@@ -4,6 +4,7 @@ import Arkabotics.Presentation
 
 Rectangle {
     id: view
+    property SessionModel telemetry: null
     required property Theme theme
     required property LiveModel model
     required property bool releasePosters
@@ -112,6 +113,28 @@ Rectangle {
         }
     }
 
+    Rectangle {
+        objectName: "aircraftHud"
+        visible: !view.engineering && view.telemetry?.phase === "live"
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.topMargin: view.theme.xl + view.theme.px(52) + view.theme.sm
+        anchors.margins: view.theme.xl
+        width: metrics.implicitWidth + 20
+        height: metrics.implicitHeight + 12
+        color: view.theme.videoPlate
+        radius: view.theme.radius
+        Text {
+            id: metrics
+            anchors.centerIn: parent
+            color: view.theme.overlayText
+            font.pixelSize: view.theme.body
+            text: visible && view.telemetry ? qsTr("%1  ·  %2    MSL %3 m    GS %4 m/s    HDG %5°")
+                .arg(view.telemetry.sourceLabel).arg(view.telemetry.positionState)
+                .arg(view.telemetry.altitude || "—").arg(view.telemetry.speed || "—")
+                .arg(view.telemetry.heading || "—") : ""
+        }
+    }
     VideoHeader {
         objectName: "liveHeader"
         anchors.left: parent.left

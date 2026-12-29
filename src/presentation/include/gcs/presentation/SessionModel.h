@@ -1,6 +1,6 @@
 #pragma once
 
-#include <gcs/contracts/Source.h>
+#include <gcs/contracts/Telemetry.h>
 
 #include <QtCore/QObject>
 #include <QtCore/QVariantMap>
@@ -17,6 +17,7 @@ class SessionModel : public QObject
     Q_OBJECT
     QML_NAMED_ELEMENT(SessionModel)
     QML_UNCREATABLE("The composition root owns the session model")
+    Q_PROPERTY(QString positionState READ positionState NOTIFY snapshotChanged FINAL)
     Q_PROPERTY(QString sourceLabel READ sourceLabel NOTIFY sourceChanged FINAL)
     Q_PROPERTY(QString sourceDetails READ sourceDetails NOTIFY sourceChanged FINAL)
     Q_PROPERTY(QString elapsedText READ elapsedText NOTIFY elapsedChanged FINAL)
@@ -43,7 +44,7 @@ public:
     }
     [[nodiscard]] bool stale() const
     {
-        return snapshot_.stale();
+        return vehicle_.validity == flight::PositionState::Stale || snapshot_.stale();
     }
     [[nodiscard]] QVariantMap flight() const;
     [[nodiscard]] QVariantMap status() const;
@@ -57,6 +58,10 @@ public:
     [[nodiscard]] QString heading() const;
     [[nodiscard]] QString battery() const;
 
+    QString positionState() const;
+    QString lastKnown() const;
+    void publishLive(const flight::VehiclePosition& view, MonotonicTime now,
+                     std::uint64_t discarded = 0);
     void publish(const Snapshot& next);
     void setTimeline(Timeline timeline)
     {
@@ -91,6 +96,7 @@ private:
 
     Notice notice_ = Notice::None;
     Snapshot snapshot_;
+    flight::VehiclePosition vehicle_;
     Timeline timeline_;
 };
 

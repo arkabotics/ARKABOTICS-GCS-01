@@ -17,6 +17,7 @@ class MapSurface final : public QQuickFramebufferObject
     Q_PROPERTY(QString attribution MEMBER attribution_ CONSTANT FINAL)
     Q_PROPERTY(QVariantList paths READ paths NOTIFY projected FINAL)
     Q_PROPERTY(QPointF marker READ marker NOTIFY projected FINAL)
+    Q_PROPERTY(double bearing READ bearing NOTIFY projected FINAL)
     Q_PROPERTY(bool showMarker READ showMarker NOTIFY projected FINAL)
     Q_PROPERTY(QString centerText READ centerText NOTIFY projected FINAL)
 public:
@@ -50,6 +51,10 @@ public:
     QPointF marker() const
     {
         return marker_;
+    }
+    double bearing() const
+    {
+        return map_ ? map_->bearing() : 0.;
     }
     bool showMarker() const
     {

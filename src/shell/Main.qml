@@ -84,6 +84,7 @@ Window {
         sourceComponent: LiveView {
             theme: style
             model: root.live
+            telemetry: root.session
             labels: root.labels
             symbols: root.symbols
             releasePosters: root.settings !== null && !root.settings.keepPreview
@@ -116,7 +117,8 @@ Window {
             sourceName: root.session ? root.session.sourceLabel : qsTr("Offline")
             phase: root.session ? root.session.phase : "idle"
             elapsed: root.session ? root.session.elapsedText : ""
-            degraded: notice.visible
+            positionState: root.session ? root.session.positionState : ""
+            degraded: notice.visible || (phase === "live" && positionState !== "VALID")
             onPlayback: if (root.session)
                 root.session.playbackRequested()
             onClearFailure: if (root.session)
@@ -240,7 +242,7 @@ Window {
         theme: style
         heading: qsTr("Session details")
         description: (root.session ? root.session.sourceDetails : qsTr("No source loaded")) + "\n" + header.stateText + (header.elapsed && !header.idle ? "  ·  " + header.elapsed : "") + "\n" + (root.live ? qsTr("Telemetry is independent of Live View.") : qsTr("Video playback is unavailable in this build.")) + (notice.visible ? "\n" + notice.message : "")
-        actionLabel: header.idle || header.phase === "stopping" ? "" : header.failed ? qsTr("Clear error") : qsTr("Stop session")
+        actionLabel: header.phase === "live" || header.idle || header.phase === "stopping" ? "" : header.failed ? qsTr("Clear error") : qsTr("Stop session")
         onAccepted: if (root.session)
             root.session.stopRequested()
     }

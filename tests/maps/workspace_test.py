@@ -105,7 +105,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def run(executable, root):
     expected = {}
-    for mode in ('exercise', 'restore', 'recover', 'tile-timeout', 'cancel', 'cache'):
+    for mode in ('exercise', 'restore', 'position', 'recover', 'tile-timeout', 'cancel', 'cache'):
         state = root / ('exercise' if mode == 'restore' else mode)
         with Fixture() as fixture:
             fixture.mode = mode

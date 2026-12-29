@@ -87,6 +87,8 @@ QString SessionModel::errorText() const
 
 QString SessionModel::phase() const
 {
+    if (snapshot_.source && snapshot_.source->kind == SourceKind::Live)
+        return QStringLiteral("live");
     switch (snapshot_.status.phase) {
     case Phase::Idle:
         return QStringLiteral("idle");
@@ -141,9 +143,10 @@ QVariantMap SessionModel::status() const
     result.insert(QStringLiteral("diagnosticsFailureSimulated"),
                   snapshot_.simulatedFailure == Subsystem::Diagnostics);
     if (const auto& info = snapshot_.source) {
-        result.insert(QStringLiteral("kind"), info->kind == SourceKind::Simulation
-                                                  ? QStringLiteral("simulation")
-                                                  : QStringLiteral("recording"));
+        result.insert(QStringLiteral("kind"),
+                      info->kind == SourceKind::Live         ? QStringLiteral("live")
+                      : info->kind == SourceKind::Simulation ? QStringLiteral("simulation")
+                                                             : QStringLiteral("recording"));
         result.insert(QStringLiteral("durationMs"), static_cast<qint64>(info->duration.count()));
         result.insert(QStringLiteral("version"), info->version);
         for (const auto& scenario : scenarios) {
@@ -176,9 +179,61 @@ QStringList SessionModel::health() const
             snapshot_.fault ? errorText() : healthName(snapshot_.sourceHealth.status),
             age ? tr("%1 ms").arg(age->count()) : QString{},
             QString::number(snapshot_.discardedResponses),
-            position,
+            positionState().isEmpty() ? position : positionState(),
             diagnostics,
             charge.isEmpty() || charge == tr("Invalid") ? charge : charge + " %"};
+}
+
+QString SessionModel::positionState() const
+{
+    using flight::PositionState;
+    if (phase() != QStringLiteral("live"))
+        return {};
+    switch (vehicle_.validity) {
+    case PositionState::NoData:
+        return tr("NO DATA");
+    case PositionState::Valid:
+        return tr("VALID");
+    case PositionState::Degraded:
+        return tr("DEGRADED");
+    case PositionState::Stale:
+        return tr("STALE");
+    case PositionState::Lost:
+        return tr("LOST");
+    }
+    Q_UNREACHABLE();
+}
+
+QString SessionModel::lastKnown() const
+{
+    if (const auto& p = vehicle_.lastKnown)
+        return tr("Last known · %1°, %2°")
+            .arg(p->latitudeDeg, 0, 'f', 5)
+            .arg(p->longitudeDeg, 0, 'f', 5);
+    return {};
+}
+
+void SessionModel::publishLive(const flight::VehiclePosition& view, MonotonicTime now,
+                               std::uint64_t discarded)
+{
+    Q_ASSERT(thread() == QThread::currentThread());
+    vehicle_ = view;
+    Snapshot next;
+    next.source = SourceInfo{SourceKind::Live, {}, 1, {}, {}};
+    next.status.phase = Phase::Playing;
+    next.status.sessionId = static_cast<std::uint64_t>(view.binding.session);
+    next.status.revision = snapshot_.status.revision + 1;
+    next.discardedResponses = discarded;
+    next.sample = view.current;
+    if (next.sample)
+        next.status.cursor =
+            next.sample->time + std::chrono::duration_cast<Milliseconds>(now - view.captured);
+    next.sourceHealth.status = view.communication == flight::Connection::Interrupted
+                                   ? Health::Failed
+                               : view.validity == flight::PositionState::Valid  ? Health::Healthy
+                               : view.validity == flight::PositionState::NoData ? Health::Unknown
+                                                                                : Health::Degraded;
+    publish(next);
 }
 
 void SessionModel::publish(const Snapshot& next)
@@ -195,9 +250,11 @@ void SessionModel::publish(const Snapshot& next)
     // Keep ordinary sample revisions from waking its QML bindings.
     const auto nextNotice = noticeFor(next);
     const bool newNotice = nextNotice != notice_ || next.fault != snapshot_.fault;
-    const bool updateHealth = changed || newNotice || sourceChangedNow ||
-                              next.status.cursor.count() / 500 != cursorMs() / 500 ||
-                              next.discardedResponses != snapshot_.discardedResponses;
+    const bool updateHealth =
+        (newReadings && next.source && next.source->kind == SourceKind::Live) ||
+        next.sourceHealth.status != snapshot_.sourceHealth.status || changed || newNotice ||
+        sourceChangedNow || next.status.cursor.count() / 500 != cursorMs() / 500 ||
+        next.discardedResponses != snapshot_.discardedResponses;
     notice_ = nextNotice;
     snapshot_ = next;
     if (newNotice) {

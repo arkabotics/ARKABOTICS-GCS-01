@@ -4,6 +4,7 @@ import QtQuick.Shapes
 
 Item {
     id: overlay
+    property real heading: -1
     required property Theme theme
     required property var surface
     clip: true
@@ -45,6 +46,18 @@ Item {
         height: width
         radius: width / 2
         color: overlay.theme.gold
+        rotation: overlay.heading - (overlay.surface?.bearing ?? 0)
+        Text {
+            objectName: "overlayHeading"
+            visible: overlay.heading >= 0
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.verticalCenter
+            text: "▲"
+            color: overlay.theme.gold
+            style: Text.Outline
+            styleColor: overlay.theme.goldInk
+            font.pixelSize: parent.width
+        }
         border.width: 2
         border.color: overlay.theme.goldInk
     }

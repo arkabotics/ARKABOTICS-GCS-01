@@ -5,6 +5,7 @@
 #include <gcs/LiveController.h>
 #endif
 #include <gcs/EventJournal.h>
+#include <gcs/PositionBridge.h>
 #include <gcs/SessionRunner.h>
 #include <gcs/SettingsController.h>
 #include <gcs/infrastructure/EventStore.h>
@@ -89,6 +90,8 @@ int main(int argc, char* argv[])
     gcs::addVideoOptions(parser);
     parser.addOption({"media-smoke-test", "Require a Live View texture before closing."});
 #endif
+    parser.addOption(
+        {"live-position", "Read LIVE SBC v1 on loopback UDP for one aircraft.", "vehicle:port"});
     parser.process(app);
     if (parser.isSet("map-backend-info"))
         return gcs::reportMapBackend();
@@ -110,7 +113,23 @@ int main(int argc, char* argv[])
 #endif
     const bool smoke = parser.isSet("smoke-test") || mediaSmoke;
     const bool fullscreen = parser.isSet("fullscreen");
-    const bool requested = desktop->enabled || parser.isSet("scenario") ||
+    std::unique_ptr<gcs::PositionBridge> bridge;
+    if (parser.isSet("live-position")) {
+        const auto parts = parser.value("live-position").split(':');
+        const auto id = parts.value(0).toLongLong();
+        const auto port = parts.value(1).toUShort();
+        if (id <= 0 || !port || parts.size() != 2 || parser.values("live-position").size() != 1 ||
+            parser.isSet("scenario") || parser.isSet("seed") || parser.isSet("recording")) {
+            qCritical("Use --live-position vehicle:port without simulation or recording options");
+            return EXIT_FAILURE;
+        }
+        bridge = std::make_unique<gcs::PositionBridge>(static_cast<gcs::flight::AircraftId>(id));
+        if (!bridge->listen(port)) {
+            qCritical("Cannot bind live telemetry on localhost");
+            return EXIT_FAILURE;
+        }
+    }
+    const bool requested = (desktop->enabled && !bridge) || parser.isSet("scenario") ||
                            parser.isSet("recording") || parser.isSet("seed");
     auto source = requested ? selectedSource(parser, desktop->enabled) : nullptr;
     if (!parser.positionalArguments().isEmpty() || (requested && !source)) {
@@ -168,8 +187,9 @@ int main(int argc, char* argv[])
         if (settings.effective().backend == gcs::Backend::Software) {
             QQuickWindow::setSceneGraphBackend(QStringLiteral("software"));
         }
-        journal.observe(runner.model(), settings.model(), liveModel);
-        auto* window = gcs::loadMainWindow(engine, app.applicationName(), &runner.model(),
+        auto& telemetry = bridge ? bridge->model() : runner.model();
+        journal.observe(telemetry, settings.model(), liveModel);
+        auto* window = gcs::loadMainWindow(engine, app.applicationName(), &telemetry,
                                            gcs::PerformanceProfile::Balanced, &settings.model(),
                                            liveModel, &journal.model());
         if (!window) {

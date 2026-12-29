@@ -46,7 +46,7 @@ All listed builds report `0.16.0-research.1`. Check the source revision in the d
 | **Live View** | View supported local video, camera input, test patterns and anonymous RTSP/H.264 streams. Inspect source format, hide overlays and use fullscreen viewing. |
 | **Recording** | Start and stop local VP8/WebM recording while viewing video. See duration and storage availability. Recording continues across workspace navigation and validates output before publication. |
 | **Media library** | Browse thumbnails, search and sort recordings, inspect metadata, play and seek, export files and confirm deletion of eligible recordings. |
-| **Map & telemetry** | Follow simulated or recorded positions on the training sheet or the optional Liberty basemap. Pan, zoom, recenter, show the trail and scrub through recorded telemetry. |
+| **Map & telemetry** | Follow [live gateway](docs/MAP_03.md), simulated or recorded positions on the training sheet or the optional Liberty basemap. Pan, zoom, recenter, show the trail and scrub through recorded telemetry. |
 | **Health, Inputs & Logs** | Inspect available system and service status, visualize local input, and review application events. |
 | **Settings** | Select day or night appearance, performance preferences and desktop or fullscreen operation. Use Auto, Efficiency, Balanced, High Performance or Custom profiles. |
 | **Engineering** | Inspect available CPU, memory, frame, recording and storage measurements. Export reports and review bounded histories. |

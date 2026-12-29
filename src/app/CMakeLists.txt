@@ -1,10 +1,10 @@
-add_library(gcs_bootstrap STATIC EventJournal.cpp include/gcs/EventJournal.h Bootstrap.cpp SessionRunner.cpp SettingsController.cpp WindowCapabilities.cpp
+add_library(gcs_bootstrap STATIC PositionBridge.cpp EventJournal.cpp include/gcs/EventJournal.h Bootstrap.cpp SessionRunner.cpp SettingsController.cpp WindowCapabilities.cpp
     include/gcs/SessionRunner.h include/gcs/SettingsController.h)
 target_sources(gcs_bootstrap PUBLIC FILE_SET HEADERS
     BASE_DIRS include
-    FILES include/gcs/EventJournal.h include/gcs/Bootstrap.h include/gcs/SessionRunner.h include/gcs/SettingsController.h
+    FILES include/gcs/PositionBridge.h include/gcs/EventJournal.h include/gcs/Bootstrap.h include/gcs/SessionRunner.h include/gcs/SettingsController.h
 )
-target_link_libraries(gcs_bootstrap PUBLIC Qt6::Quick gcs_application gcs_presentation PRIVATE Qt6::Concurrent gcs_options gcs_shellplugin)
+target_link_libraries(gcs_bootstrap PUBLIC Qt6::Quick Qt6::Network gcs_application gcs_presentation PRIVATE Qt6::Concurrent gcs_options gcs_shellplugin)
 
 qt_add_executable(gcs main.cpp Desktop.cpp Desktop.h MapBackendInfo.cpp)
 target_compile_definitions(gcs PRIVATE GCS_VERSION="${GCS_RELEASE_VERSION}")

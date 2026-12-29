@@ -64,7 +64,9 @@ QString SessionModel::sourceLabel() const
     if (!snapshot_.source) {
         return tr("Offline");
     }
-    return snapshot_.source->kind == SourceKind::Simulation ? tr("Simulation") : tr("Recording");
+    if (snapshot_.source->kind == SourceKind::Live)
+        return tr("LIVE · %1").arg(static_cast<qulonglong>(vehicle_.binding.aircraft));
+    return snapshot_.source->kind == SourceKind::Simulation ? tr("Simulation") : tr("Replay");
 }
 
 QString SessionModel::sourceDetails() const
@@ -73,8 +75,12 @@ QString SessionModel::sourceDetails() const
         return tr("No source loaded");
     }
     const auto& info = *snapshot_.source;
+    if (info.kind == SourceKind::Live)
+        return tr("%1 · SBC bridge v1").arg(sourceLabel());
     if (info.scenario && info.seed) {
         for (const auto& scenario : scenarios) {
+            if (info.kind == SourceKind::Live)
+                return tr("%1 · SBC bridge v1").arg(sourceLabel());
             if (info.scenario == scenario.id) {
                 return tr("Simulation v%1 · %2 · Seed %3")
                     .arg(info.version)
@@ -88,6 +94,8 @@ QString SessionModel::sourceDetails() const
 
 SessionModel::Notice SessionModel::noticeFor(const Snapshot& snapshot)
 {
+    if (snapshot.source && snapshot.source->kind == SourceKind::Live)
+        return Notice::None;
     if (snapshot.fault) {
         return Notice::Fault;
     }

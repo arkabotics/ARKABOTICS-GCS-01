@@ -7,6 +7,7 @@ Rectangle {
 
     required property Theme theme
     required property string sourceName
+    property string positionState: ""
     required property string phase
     required property string elapsed
     required property bool degraded
@@ -16,6 +17,8 @@ Rectangle {
     readonly property bool busy: phase === "loading" || phase === "stopping" || phase === "seeking"
     readonly property string stateText: {
         switch (phase) {
+        case "live":
+            return positionState;
         case "playing":
             return qsTr("Playing");
         case "paused":
@@ -90,7 +93,7 @@ Rectangle {
             symbol: root.failed || root.degraded ? root.theme.icons.warning : root.playing ? root.theme.icons.check : ""
         }
         Text {
-            visible: !root.idle && !root.failed
+            visible: !root.idle && !root.failed && root.phase !== "live"
             text: root.elapsed
             color: root.theme.text
             font.family: root.theme.family
@@ -100,6 +103,7 @@ Rectangle {
         }
         TouchButton {
             objectName: "playbackButton"
+            visible: root.phase !== "live"
             theme: root.theme
             primary: root.idle
             enabled: !root.busy

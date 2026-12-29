@@ -1,6 +1,7 @@
 #include "../../src/app/MapBackendInfo.h"
 #include <gcs/Bootstrap.h>
 #include <gcs/SessionRunner.h>
+#include <gcs/application/VehicleStateStore.h>
 #include <gcs/services/Simulation.h>
 #ifdef GCS_TEST_MAP_MEDIA
 #include <gcs/LiveController.h>
@@ -28,7 +29,13 @@ private slots:
     {
         const auto mode = qEnvironmentVariable("GCS_MAP_TEST");
         SessionRunner telemetry;
-        QCOMPARE(telemetry.open(std::make_unique<Simulation>(), true), Error::None);
+        SessionModel aircraft;
+        flight::VehicleStateStore store(flight::AircraftId{7});
+        const MonotonicTime start{Milliseconds{10000}};
+        if (mode == "position")
+            aircraft.publishLive(store.snapshot(start), start);
+        else
+            QCOMPARE(telemetry.open(std::make_unique<Simulation>(), true), Error::None);
         MapBackend backend;
         LiveModel* live = nullptr;
 #ifdef GCS_TEST_MAP_MEDIA
@@ -40,7 +47,8 @@ private slots:
             live = &video.model();
 #endif
         QQmlApplicationEngine engine;
-        auto* window = loadMainWindow(engine, "Map workspace test", &telemetry.model(),
+        auto* window = loadMainWindow(engine, "Map workspace test",
+                                      mode == "position" ? &aircraft : &telemetry.model(),
                                       PerformanceProfile::Balanced, nullptr, live);
         QVERIFY(window);
         window->setProperty("mapBackend", QVariant::fromValue(&backend));
@@ -109,6 +117,46 @@ private slots:
             click("retryMap");
         }
         QVERIFY(QTest::qWaitFor([&] { return ready(); }, 12000));
+        if (mode == "position") {
+            QVERIFY(!native()->property("showMarker").toBool());
+            flight::ObservationFrame f;
+            f.aircraft = flight::AircraftId{7};
+            f.boot = f.sequence = 1;
+            f.sourceTime = UtcTime{Milliseconds{10000}};
+            f.fix = flight::Fix::ThreeD;
+            f.fields.latitudeDeg = 12.01;
+            f.fields.longitudeDeg = 77.01;
+            f.fields.headingDeg = 65.;
+            f.fields.altitudeMslM = 243.8;
+            f.fields.speedMps = 8.2;
+            f.courseDeg = 120.;
+            QCOMPARE(store.accept(f, start, f.sourceTime), flight::Issue::None);
+            aircraft.publishLive(store.snapshot(start), start);
+            QVERIFY(QTest::qWaitFor([&] { return native()->property("showMarker").toBool(); }));
+            click("centerMap");
+            auto* arrow = ui("overlayHeading");
+            QVERIFY(arrow && arrow->isVisible());
+            QVERIFY(QMetaObject::invokeMethod(native(), "gesture", Q_ARG(QPointF, QPointF{}),
+                                              Q_ARG(double, 1.), Q_ARG(double, 25.),
+                                              Q_ARG(QPointF, native()->boundingRect().center())));
+            QVERIFY(QTest::qWaitFor(
+                [&] { return std::abs(native()->property("bearing").toDouble()) > 1.; }));
+            QVERIFY(QTest::qWaitFor([&] {
+                return arrow->parentItem()->rotation() ==
+                       65. - native()->property("bearing").toDouble();
+            }));
+            QCOMPARE(aircraft.heading(), QStringLiteral("065"));
+            QVERIFY(QTest::qWaitFor(ready, 12000));
+            QTest::qWait(250);
+            shot("position-valid.png");
+            const auto expired = start + Milliseconds{501};
+            aircraft.publishLive(store.snapshot(expired), expired);
+            QVERIFY(QTest::qWaitFor([&] { return !native()->property("showMarker").toBool(); }));
+            QVERIFY(aircraft.heading().isEmpty());
+            QTest::qWait(150);
+            shot("position-stale.png");
+            return;
+        }
         if (mode == "restore") {
             QCOMPARE(native()->property("centerText").toString(),
                      qEnvironmentVariable("GCS_EXPECT_CENTER"));

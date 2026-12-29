@@ -11,6 +11,7 @@ ColumnLayout {
     required property SessionModel session
     property var backend: null
     property var surface: null
+    readonly property real heading: session?.flight.headingDeg ?? -1
     readonly property bool nativeCamera: surface !== null && !surface.failed
     function updateTrack(): void {
         if (surface)
@@ -94,6 +95,7 @@ ColumnLayout {
                 sourceComponent: TrainingMap {
                     theme: page.theme
                     track: track
+                    heading: page.heading
                 }
                 x: (pan.contentWidth - width * scale) / 2
                 y: (pan.contentHeight - height * scale) / 2
@@ -107,6 +109,7 @@ ColumnLayout {
             sourceComponent: NativeMapOverlay {
                 theme: page.theme
                 surface: page.surface
+                heading: page.heading
             }
         }
         Column {
@@ -149,8 +152,21 @@ ColumnLayout {
             font.pixelSize: page.theme.body
             color: page.theme.text
         }
+        Text {
+            visible: page.session?.phase === "live"
+            Layout.fillWidth: true
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideRight
+            font.family: page.theme.family
+            font.pixelSize: page.theme.body
+            color: page.theme.text
+            text: visible && page.session ? qsTr("MSL %1 m    GS %2 m/s    HDG %3°")
+                .arg(page.session.altitude || "—").arg(page.session.speed || "—")
+                .arg(page.session.heading || "—") : ""
+        }
         Slider {
             id: scrub
+            visible: page.session?.phase !== "live"
             objectName: "mapSeek"
             Layout.fillWidth: true
             Layout.preferredHeight: page.theme.target
@@ -163,10 +179,10 @@ ColumnLayout {
                 page.session.reviewRequested(Math.round(visualPosition * to))
         }
         Text {
-            text: page.surface && track.geoMarker ? qsTr("Position at %1 ms").arg(track.position) : track.message
+            text: page.session?.phase === "live" ? track.message : page.surface && track.geoMarker ? qsTr("Position at %1 ms").arg(track.position) : track.message
             font.family: page.theme.family
             font.pixelSize: page.theme.body
-            color: (page.surface ? !track.geoMarker : track.marker.x < 0) ? page.theme.warning : page.theme.selected
+            color: (page.session?.phase === "live" ? page.session.positionState !== "VALID" : page.surface ? !track.geoMarker : track.marker.x < 0) ? page.theme.warning : page.theme.selected
         }
     }
 }

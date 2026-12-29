@@ -139,3 +139,8 @@ if(GCS_MAP_MAPLIBRE AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
         "${CMAKE_CURRENT_SOURCE_DIR}/maps/workspace_test.py" "$<TARGET_FILE:map_workspace_test>")
     set_tests_properties(map.workspace PROPERTIES TIMEOUT 180 RUN_SERIAL TRUE SKIP_RETURN_CODE 77)
 endif()
+
+add_executable(vehicle_position_test VehiclePositionTest.cpp)
+target_link_libraries(vehicle_position_test PRIVATE gcs_options gcs_bootstrap Qt6::Test)
+add_test(NAME flight.position COMMAND vehicle_position_test)
+set_tests_properties(flight.position PROPERTIES TIMEOUT 20)

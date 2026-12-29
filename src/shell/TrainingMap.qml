@@ -6,6 +6,7 @@ import Arkabotics.Presentation
 // Fictional terrain. WGS 84 sheet edges and projection live in HistoryModel.
 Rectangle {
     id: sheet
+    property real heading: -1
     required property Theme theme
     required property HistoryModel track
     width: 1200
@@ -86,6 +87,18 @@ Rectangle {
         height: width
         radius: width / 2
         color: sheet.theme.gold
+        rotation: sheet.heading - 0
+        Text {
+            objectName: "sheetHeading"
+            visible: sheet.heading >= 0
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.verticalCenter
+            text: "▲"
+            color: sheet.theme.gold
+            style: Text.Outline
+            styleColor: sheet.theme.goldInk
+            font.pixelSize: parent.width
+        }
         border.color: "#080808"
         border.width: 4
     }

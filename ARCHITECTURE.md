@@ -376,3 +376,5 @@ Return a typed success value or a failure carrying category, stable code, safe p
 See [ADR 0017](docs/adr/0017-desktop-development.md) for the opt-in desktop window policy, the Windows CRT and native file boundaries, and platform-specific packaging decisions.
 
 The optional native vector-map foundation and its render-thread boundary are documented in [ADR 0021](docs/adr/0021-optional-native-map.md).
+
+[ADR 0022](docs/adr/0022-live-position.md) describes the single live position store, source selection and read-only gateway boundary.

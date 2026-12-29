@@ -206,3 +206,7 @@ Check the exported session ID, negotiated geometry, sample order, nonnegative in
 ### Desktop multimedia scheduling
 
 The recording and Live View integration cases require exclusive execution within their CTest invocation. CTest RUN_SERIAL prevents an unrelated parallel test from consuming their CPU budget. Do not run a second suite, analyzer or compiler on the same constrained worker during these cases. The recorder still uses its ordinary queue and deadlines. A genuine overload must surface as incomplete. Screenshot collection is opt-in and retains at most three in-recording images until shutdown for PNG encoding. Normal application builds never use this capture helper.
+
+### MAP-03
+
+`flight.position` checks the SBC adapter, units, ordering, reboot, clock boundaries, socket delivery and shared display projection. `map.workspace` exercises marker rotation against map bearing and expiry using local vector tiles. [Hardware checks](docs/MAP_03.md#verification) remain separate.

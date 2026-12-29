@@ -66,7 +66,8 @@ void HistoryModel::update(bool force)
     const auto& s = session_ ? session_->snapshot() : empty;
     const auto next = static_cast<int>(s.status.cursor.count());
     const bool transition = force || phase_ != s.status.phase || sessionId_ != s.status.sessionId;
-    if (!transition && (table_ || (next >= position_ && next - position_ < 150)))
+    const bool live = s.source && s.source->kind == SourceKind::Live;
+    if (!live && !transition && (table_ || (next >= position_ && next - position_ < 150)))
         return;
     phase_ = s.status.phase;
     sessionId_ = s.status.sessionId;
@@ -79,7 +80,7 @@ void HistoryModel::update(bool force)
     marker_ = outside;
     message_ = tr("Start telemetry to inspect positions");
     if (table_) {
-        if (session_ && s.sample && session_->timeline().at) {
+        if (!live && session_ && s.sample && session_->timeline().at) {
             pages_ = (static_cast<int>(session_->timeline().size) + pageSize - 1) / pageSize;
             showPage(std::min(pages_ - 1, static_cast<int>(s.sample->sequence) / pageSize));
             return;
@@ -100,15 +101,22 @@ void HistoryModel::update(bool force)
         if (trailEnabled_)
             draw(*s.sample);
     }
+    if (live && !table_) {
+        message_ = session_->positionState();
+        if (!s.sample || !s.sample->position.value())
+            coordinate_ = session_->lastKnown();
+    }
     emit changed();
 }
 
 void HistoryModel::draw(const FlightState& sample)
 {
     const auto& timeline = session_->timeline();
-    if (!timeline.at || sample.sequence >= timeline.size)
+    const auto& source = session_->snapshot().source;
+    const bool live = source && source->kind == SourceKind::Live;
+    if (!timeline.at || (!live && sample.sequence >= timeline.size))
         return;
-    const auto end = static_cast<std::size_t>(sample.sequence) + 1;
+    const auto end = live ? timeline.size : static_cast<std::size_t>(sample.sequence) + 1;
     const auto first = end > 2000 ? end - 2000 : 0;
     QVariantList geoSegment;
     const auto flushGeo = [&] {
