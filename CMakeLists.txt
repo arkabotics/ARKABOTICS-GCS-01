@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.25)
 project(ArkaboticsGCS VERSION 0.16.0 LANGUAGES CXX)
-set(GCS_RELEASE_VERSION "${PROJECT_VERSION}-research.1")
+set(GCS_RELEASE_VERSION "${PROJECT_VERSION}-research.2")
 
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR)
     message(FATAL_ERROR "Use an out-of-source build, for example cmake --preset debug")
