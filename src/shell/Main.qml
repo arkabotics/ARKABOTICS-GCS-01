@@ -176,6 +176,7 @@ Window {
                 id: mapPage
                 MapPage {
                     backend: root.mapBackend
+                    mapProfile: root.settings?.mapProfile ?? 1
                     theme: style
                     session: root.session
                     onReturnToView: root.workspace = 0

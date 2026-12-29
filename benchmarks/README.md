@@ -138,3 +138,5 @@ python3 "$lab/long_run.py" "$probe" "$out/panel-camera.json" --camera 0 --displa
 ## M17 loopback video
 
 [Reproduce the network workloads](results/m17-linux/README.md) with disposable H.264 fixtures and the existing native probe. Compare preview, recording, deliberate loss and sustained preview separately. The larger recording trial failed and remains unqualified.
+
+For the map and video coexistence workload, see the [MAP-06 benchmark procedure](../docs/MAP_06.md#benchmark-procedure).

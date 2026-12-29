@@ -1,0 +1,2035 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "NETRA - 1"
+    },
+    "properties": [
+      {
+        "name": "netra:scope",
+        "value": "Staged executables and observed loader dependencies. See license register for data and plugin scope."
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "file",
+      "name": "gcs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "728d9cb72c536df2feca17bff465323ae722439f4cd068a6d8cf28e12bfeddb8"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "application package"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libgcs_map_native.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0c06f1cd4209ba4064a8d4a1ab9c2a0dabca7e429659287f0786a692d828c295"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "application package"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libqxcb.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fbdf6e4e1b7c11f70c0019066ccef290eb9bf9aa306b8b67d2a8e91bade22962"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external Qt runtime"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libqoffscreen.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "11f045568fa1c53b708a06ffd0a42bbe7353e47d37d1ecf2e78e398216a50742"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external Qt runtime"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libqsqlite.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a2b8d89780cf6877633cfff5f539383f819023567241f87181931a3bc51492da"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external Qt runtime"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "qmldir",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c2fa2b26d9f8094c6eeb6ff924b18088ddcd512e133524e55b13fa3e5e70350b"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external Qt runtime"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "qmldir",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1401eb2de02e5f63b3de4d909699c54df081aa885fb135afe4ae4e1aa184a199"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external Qt runtime"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "qmldir",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0601e05b583c24ee72158ab8553f9d2435dfe08dc5be20bf2e03fa24058ba4cb"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external Qt runtime"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libEGL.so.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f4b60a4618fbf760f395f64dfd53320446ba1011151a80e411742b3232b194e6"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libGLdispatch.so.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "890baeef03fd73560a2fde85ebe9fb49ca3e90686923c5ee22101b28ec8ee7aa"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libICE.so.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "551550ecec0044de5548693d3feaa53a10c76b95e1bd1ae21476e3481e00da59"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libSM.so.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8bacaea082b2ce4284bff87ab3c2aa9852d97b38e088206394665788d9e7f1b2"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libX11-xcb.so.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c73c2e98ad556a412dd6eef44b857dbd3cc02f191db8af30968084565f60f311"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libX11.so.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b03e563b316b8b53c7988f0ee91d6656cc425538e00947a8b14482d179e80099"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libXau.so.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4275ec5b14bec21770c44447b3a52977e211c7ba08745008f3a1783878e091bb"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libXdmcp.so.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "761409b24c818719f8c8a2a64a61c8ac6a3067f3d8882485dca64a98d7500040"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libatomic.so.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9558489f171274c220104894258f483055853ed8a23d4ff754c850ce55765aa2"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libb2.so.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3387d58bb34463a564ce9dee4677861eb89557f108c0dd9743c53f0333b3e2e4"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libblkid.so.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "116b712c143ac68bb59f6d8e32ed8e05e0772c730a9ba55ec544dd28916af58c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libbrotlicommon.so.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0697dd09666e2a080974470950075ee959f2391ecb173ceee50423f969032d79"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libbrotlidec.so.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ff4baf3141862726c25ab08cdd94bced37dcae0c6827943d3e40fc1079969814"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libbz2.so.1.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c630f057efedc12f848710d71f40283895591e5b4608539f387895c64e0553da"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libc.so.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libcap.so.2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "41217b0af128444f66dee8adda52b2ceaf19da00e5b0b155e2b87b857671286b"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libcom_err.so.2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "dc4828400674492839b630c001db424cd38e5cecfcf46dbf705a637647e04bea"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libcrypto.so.3",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8ae56f0a9481280a68c19f59809cd242a07a91ad7142944d21a878221992244b"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libcurl-gnutls.so.4",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "66e11cde15c921f44da4b27c7b815e29bc165696fa103c632121c8277841a713"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libdbus-1.so.3",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f8c5475204730fa615547b10b642d7e27e5954ed1c12c47507743f2b486ba5a0"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libdl.so.2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "295fa521a03cd2faa99974f378c9e23dd622021ec7d32bcad4f8ea61aec8a872"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libdouble-conversion.so.3",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e24833daaa56c3143a7c5d75c75e7357e3841061bd11ffee07d7ff5499da1c58"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libduktape.so.207",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bf9d8bebf4819ef86bd0e5de5bf9461d47071c6fb36005708a336840ee9f52f3"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libexpat.so.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "36e7e50d21edcabed383bfddc594bb261c1c7cce456afdf23c5f53e849cda67c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libffi.so.8",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "922024ec5a23f7de1095b1cff2f6cbfb377b5d58cd51fd0ec2e8fe35427653e2"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libfontconfig.so.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d6344f71a0cfd5fcb154278f0be706021f75f79d1fcc973fc4ddb1dff40ab0ee"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libfreetype.so.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9e376992a91e92d86809893a3b9eea22a4e27849db1686f6ca58032f79cdafb5"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libgcc_s.so.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libgmp.so.10",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d15e1585c6c267296459570c8ac217ca9123044bcd4e896d2f686b32333445d2"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libgnutls.so.30",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4b14edde42e7cbeefd8a6d88d035e096f2e6412a535388bb1d073a1c196e2822"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libgomp.so.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6456b504ac347bd50c419667440b691f6966ad8aff5309d2f06c977fe2f9debe"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libgraphite2.so.3",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5c4b17bdbd121d3c65f28c22d9c2a0504ca493d9e8fa7d7d31383c72237416b4"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libgssapi_krb5.so.2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c290f761873ebeac539911010526e1c5db86218bfcb29672760da46841741de0"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libharfbuzz.so.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c0cc41333a8fc0c24428a61ba0af6380aabb1f0d91ac48c13ed743b06c8ccc87"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libhogweed.so.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2663d9bdca20ba67d2d72f1d4c24b6fd0a3e97d5ee23e7b739788176cf904380"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libicudata.so.76",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a04b2b906193fa1e40f968a3d16d7d6c844a1fafbdd5bce6e9f67b01c124ff24"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libicui18n.so.76",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "596132c352dc25d1e8a1f91e2c5790262ed02376d27afc14b545a1952341b3fc"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libicuuc.so.76",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a8e433e81075732faf255b17d4a25ce28632e41fef1a75e727ee7f4ed73ab151"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libidn2.so.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "299cdc741f1dd0834a49d5cb44f3da26b1960bb110c1f521a084400d9b603cbf"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libk5crypto.so.3",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c4c3221d0350f882cee0430b58d5fb289a5776c684d3156964864c8a9719dff1"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libkeyutils.so.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e5d5a7450d08eff7d4bbcaac75ef2b94d3447c81a1b2ddf3ab85d2de4709a9a8"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libkrb5.so.3",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c4ab64e6bc2874a83e649e4439be752465da027a0041e2bb5343f81c80f0882d"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libkrb5support.so.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f559f051ee5d39f151a57d79f2cde475c484030098b0c73f9f7035b421b187c4"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "liblber.so.2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ca319704dd4f58b5b3fc8510738850f03f18940544ba04bebf2fa8a23a798346"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libldap.so.2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e8f34e65087f24f296fa7a65a8c65383f4a7e2b532c46e40463d4e59a206c20a"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libm.so.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libmd4c.so.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f0c4381220fe58ea01660ade411d2d3bdbfffee24793a2fbb91c75f40eed8e02"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libmount.so.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1654d2cf948e3608cc0d38340807d4ddac1114315a3a77f7b274c4c859cb2181"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libnettle.so.8",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "34ac695c167a593d3587bd88592d33d53e5dc4035984f84446100962f57376fd"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libnghttp2.so.14",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "207268890b5be3043575c97af4e08c8326a12321a8a83e7278681b6b6f7d5ea8"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libnghttp3.so.9",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "37ecaa050c23fee92d563eec8701164505ef880c00a513cbd6d1d03beeb8fa29"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libngtcp2.so.16",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ac58fdb952991fdb624bcb275e9a9ded9e59228eb7a989c4d18b4339103f50d3"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libngtcp2_crypto_gnutls.so.8",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "32ff8ebba031c45a407f0d4bb7f0f97b372089789de05e43a8d9deb97f569edf"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libp11-kit.so.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e4ae39be74740511cf8e49e80fdfc16aeee7b822ee313793da1b78ce148ba05f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libpcre2-16.so.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "279f009d521cb06b3c88d5762c8595abcdc3b6c9cd2cd0fc215519bed46ae892"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libpcre2-8.so.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "92e9b4167f9bbc237ca8f5526d82ee99ec9f8dbd0270ef1dd0ab24e2217f48e3"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libpng16.so.16",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7dd8e62ca2f3b2b3bb642e485b1324b01950aad82eb63bad2c783ac94d80c001"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libproxy.so.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "88a785edfa73af6727fcea089e008cbfbb253cd77c2532d7577e8f2c4cafc805"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libpsl.so.5",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d9a6975db1b66ed34bdc04195a92a77b7d29b8d6affe4c35c05d7eafe5424fef"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libpthread.so.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "85e21f7dba0394411d00959176fd18b470e575b0b05f1f4f41e5636802ce0500"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libresolv.so.2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d41dd4adacf5a35df426461dd8a92d7bdd5ba29bb61a1c3531bec0ada386f8dd"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "librtmp.so.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7d4c54c51f62085d79a4c96c7ad52f680f1f2e6d38ff7c8b8fa18d57f89df130"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libsasl2.so.2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3f93968591811eb3972c3467c69c2968dd9cb2b51f7b7bb48de22ba8e17d13fd"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libsqlite3.so.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "317d80bf5d592f98a71e14d2330591d6a339f631f37c5977835af748a1f26715"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libssh2.so.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bea384b0ed8797abdba6cb31b2de38ae2a6ad38d5a1cc13fb3704863bcbb15ca"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libssl.so.3",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9592038e92d1f41affcbb625334d0b6e788714c889104fa6d5b107cf9fd657f2"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libstdc++.so.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "972bb2a18b71140dab0240f8a1f68ab3fb1d56bcd4c4f824a91b70888faf5a00"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libsystemd.so.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c59f9015342de9c2dcb2decccb3d83218849fe3e4388c723a6528254fd7606f0"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libtasn1.so.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "cea637336b0855f91260714181894bcea9f345a3a97ce68d6447f6031728cabd"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libunistring.so.5",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9c200ec975ff24c0a259d4f6cf0d0fc1736d0c86da30fff3d499ad3d9a368b65"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libuuid.so.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "632fd43a9d8d6f3496833b7e62e7840f397163373dddf8b8eb0b2b7f36593117"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libxcb-cursor.so.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "54a692c826449c001cddb1282820ba22a44e38fb757decd3139f8944b5de787d"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libxcb-icccm.so.4",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "636df1ff99cc0cddade4966cb97044fc6b3e981373096ea93d3dd7577a4a1164"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libxcb-image.so.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4cbc9f5fcf9f935c1eb83f3e9c2b45843d6b4bdc73081036ff41030397d7458a"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libxcb-keysyms.so.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "697a1afc7ccd64bb1165bd54bf65829c8306d99bd51dfaa27aa94b475f87eeb9"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libxcb-randr.so.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "aa6d39eabd9e5505bfa49e74124878cdc4d3354c816a86277c93952ffc9a1bf7"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libxcb-render-util.so.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "417e351039cd6701d3de6fbe6e48a505cf4e87d71733cfeb31a7cfdae98580c1"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libxcb-render.so.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6ceffcf824902eb4d9566e2c646511d6914073d355016134f1260d8891e563b5"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libxcb-shape.so.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bb2c3370968c2a0acdf435f19802aff9e10b1a0b8f06fbc3269ba74252d8e1be"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libxcb-shm.so.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4a57cf736337398b8dda5fd842da9d8d040ff484ee7b418836f499f875623e9c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libxcb-sync.so.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fbb0fe758e9b21d509ebe4270a6c7cba47ce41f069a1d5e3d6744e4d6db3bd9f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libxcb-util.so.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7b24e07fe033b8e6362dcb78bd632c29a437194723e9020ca3f9104cf8959e88"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libxcb-xfixes.so.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6858d9cad712d1bb676e44cd9763d355ab18c0234ee8ecb6d9e2cf3cfda5069f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libxcb-xinput.so.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8f12fd3e1428935dc0052671fa732385665bd96cd89ab002efa8b773fe35e566"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libxcb-xkb.so.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "594cc3c2ea1d668f34d01d93c676ce0e42553110a4534eba877dd3eba27a7a0c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libxcb.so.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a1cde2cec9b7b8b38e4cca450c55c63651efb80a2458d76964b56b763043f533"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libxkbcommon-x11.so.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "026f10295a4aa9a0a8996c2fa76bc0d4adecb8ef328db48a97ad8d72bc8345fe"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libz.so.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6c13931760210e8b391b63a337dfe4071346c4ad6e3827694edb7b6989bb16dd"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libzstd.so.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "27f07c9a49c2c956bcfb64cd4712976586a66facbf15fc7f09bc37413b5f2b21"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libGLX.so.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6b9525981881bb388b8726c8862d2ac5c2484e81328738d924415692d873018c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libOpenGL.so.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b437e2bc5a58dd89f7ec78cac73ddb34b22fc724d5a2246d93ee06a8453f0e86"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libQMapLibre.so.3",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "868c504e357f17230dcb7662c68238dacadb95d331ced1588bb0ac378209ffc8"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libQt6Core.so.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4b54b2e9d67a5fcf670b28e32144fd8c84d86d48f5f18e28e60bd91368d7a54a"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libQt6DBus.so.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "af87527067ad4b421c511b8e588e2a13952970e43ec895942e76312de72b1cf0"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libQt6Gui.so.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0c608f37f3eee52c8903fe0112f858c9f90df79058a1cef04489c9d7a954e960"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libQt6Network.so.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fa4c276fe804c8589adb80ded11fb59602502dc7f5d82e379ced45418ba2642b"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libQt6OpenGL.so.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1dbdc360677d19bd957d2612fca3895dcfc828f060a8d7357f009759fd963b36"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libQt6Qml.so.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9dac280559d2a896e59f9a16e38a36d2f56f5384cf8be5b507cb58eabf2ed24f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libQt6QmlMeta.so.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e588b1f1d8480b1f688faa231697bf0f8c10aee44f9381fdbdc74445eaa41c1f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libQt6QmlModels.so.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8077b4143b1d724f755a94f30553cdbcc3dd4715bda072a00b8e82b107e85f78"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libQt6QmlWorkerScript.so.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6e1ef5fad50ef44d1496fcefacd3a07970c265807b114dbbf3d3f5c357497111"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libQt6Quick.so.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d7856e94f07bf476c06eed8742def93ddda2d2cce4ff1e071203c44c839e3e7b"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libQt6Sql.so.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4a5edf126538710fe387eb29b6063e9128ab35ccd91d5aa8eca8f0614228ec7e"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libQt6XcbQpa.so.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "41a987e598872c69e22f75149d78b210c773e92430d5af0d7015e1eae8f40cfd"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libgio-2.0.so.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ada55aa768da50c23a114736ac39dd8d8c62f77a5519747f99e8836e86a1fd35"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libglib-2.0.so.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "980ab64e995225de1543779e3bafafac9d705904d42ca3b5eb76e7a336cc5e1d"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libgmodule-2.0.so.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "cb391dc09732706a0b2b9e2bf44ebe5539708cdeb8e8dd9c4ba910a958b78bb4"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libgobject-2.0.so.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ea1b3b14267d075022abfb2a8ab1c61d568124ebba97553d7b45a4f6444abebe"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libgstapp-1.0.so.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "098d121f32029f46032d26024f1b5d549650f3075468910b48f4789bda82f36d"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libgstbase-1.0.so.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0bec5930440ab35fe6913e5d23dd8644a9449e9369b0cc2b6f778fb5f30bc63a"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libgstreamer-1.0.so.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "dc33ad7829ba8682f2df0c3bdcaeaa2c6b606aadc39a4c0455fec2960b31fb39"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libgstvideo-1.0.so.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8a7de48a052a61d6fb03c9639646ac9184b38777806fac079c23e90069d7ec45"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libicudata.so.56",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f9f833d69d436961277c7d6d6d02ea4a1e9009dc1e89632010e0f6aafd2a0eb9"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libicuuc.so.56",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6bdda6b953efa131f6b9f47ff3bed54a37de811fa8a7cb290874915d66144f13"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "liborc-0.4.so.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "76ad9e2ad6545bb64f79de2fb0f29c618b7d08e6f2d37849cf9c80320caa3189"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libselinux.so.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5cb5293b4e7590463b94f7b23152d54807a6a2ccaf8cac9e343908c6692c086c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libxkbcommon.so.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9f26c41577e0e036cbf42352e85b13db6bce953fb730555b4fc7de5362dc93bb"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "libpxbackend-1.0.so",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ca5c681cb332fb373975f2fff8e47ba65323783a3ae2c4f8aa4d152720f140fd"
+        }
+      ],
+      "properties": [
+        {
+          "name": "netra:delivery",
+          "value": "external shared library"
+        }
+      ]
+    }
+  ]
+}

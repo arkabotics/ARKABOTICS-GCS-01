@@ -1,9 +1,11 @@
 #pragma once
 #include "MapStorage.h"
 #include <QMapLibre/Map>
+#include <QtCore/QElapsedTimer>
 #include <QtNetwork/QNetworkAccessManager>
 #include <QtNetwork/QNetworkReply>
 #include <QtQuick/QQuickFramebufferObject>
+#include <gcs/contracts/MapPerformance.h>
 #include <gcs/contracts/RegionalMap.h>
 #include <memory>
 
@@ -12,6 +14,7 @@ namespace gcs
 class MapSurface final : public QQuickFramebufferObject
 {
     Q_OBJECT
+    Q_PROPERTY(QVariantMap diagnostics READ diagnostics NOTIFY stateChanged FINAL)
     Q_PROPERTY(bool hasBackground READ hasBackground NOTIFY stateChanged FINAL)
     Q_PROPERTY(QString availability READ availability NOTIFY stateChanged FINAL)
     Q_PROPERTY(QString cacheInfo READ cacheInfo NOTIFY stateChanged FINAL)
@@ -29,10 +32,11 @@ class MapSurface final : public QQuickFramebufferObject
     Q_PROPERTY(QString centerText READ centerText NOTIFY projected FINAL)
 public:
     MapSurface(QQuickItem* host, MapStorage& storage, QMapLibre::Settings settings,
-               QString attribution, bool detailed);
+               QString attribution, int profile, bool detailed);
     ~MapSurface() override;
     QString availability() const;
     QString cacheInfo() const;
+    QVariantMap diagnostics() const;
     bool hasBackground() const
     {
         return map_ && rendered_;
@@ -99,13 +103,19 @@ private:
     maps::Availability availabilityState() const;
     void fail(const QString& reason);
     void framebufferFailed(int attempt);
-    void project();
+    void project(bool geometry = true);
+    void requestFrame();
     void moved();
     void retire();
     MapStorage& storage_;
     QMapLibre::Settings settings_;
     QString attribution_;
+    maps::PerformanceBudget budget_;
     bool detailed_;
+    QElapsedTimer opening_;
+    qint64 loadMs_ = -1, renderRequests_{}, renderUpdates_{}, markerProjects_{}, trailProjects_{};
+    QTimer frame_;
+    bool cameraDirty_{};
     std::shared_ptr<QMapLibre::Map> map_;
     QTimer deadline_, retry_;
     QNetworkAccessManager network_;

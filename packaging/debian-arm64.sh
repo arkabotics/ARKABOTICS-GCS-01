@@ -11,6 +11,10 @@ if ! readelf -h "$build/bin/gcs" | grep -Eq 'Machine: +AArch64$'; then
 fi
 grep -Fxq 'CMAKE_BUILD_TYPE:STRING=Release' "$build/CMakeCache.txt"
 grep -Fxq 'GCS_MEDIA_GSTREAMER:BOOL=ON' "$build/CMakeCache.txt"
+if grep -Fxq 'GCS_MAP_MAPLIBRE:BOOL=ON' "$build/CMakeCache.txt"; then
+    echo 'Native map packages require a target-qualified MapLibre runtime dependency. Use the separate native map staging procedure.' >&2
+    exit 1
+fi
 for option in GCS_QML_PROFILING GCS_ENABLE_ASAN GCS_ENABLE_UBSAN; do
     grep -Fxq "$option:BOOL=OFF" "$build/CMakeCache.txt"
 done

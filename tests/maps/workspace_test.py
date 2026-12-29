@@ -120,10 +120,11 @@ class Handler(BaseHTTPRequestHandler):
             pass
 
 
-def run(executable, root):
+def run(executable, root, map_only=False):
     expected = {}
-    for mode in ('exercise', 'restore', 'position', 'recover', 'tile-timeout', 'cancel', 'cache'):
-        state = root / ('exercise' if mode == 'restore' else mode)
+    entry = 'geometry' if map_only else 'exercise'
+    for mode in (entry, 'restore', 'position', 'recover', 'tile-timeout', 'cancel', 'cache'):
+        state = root / (entry if mode == 'restore' else mode)
         with Fixture() as fixture:
             fixture.mode = mode
             fixture.restored = root / (mode + "-restored")
@@ -141,7 +142,7 @@ def run(executable, root):
             print(mode, result.stdout, result.stderr, flush=True)
             if result.returncode:
                 raise RuntimeError(f'{mode} exited {result.returncode}')
-            if mode == 'exercise':
+            if mode == entry:
                 match = re.search(r'RESTORE ([^\n|]+) \| ([^\n]+)', result.stdout + result.stderr)
                 expected = dict(GCS_EXPECT_CENTER=match[1].strip(), GCS_EXPECT_SCALE=match[2].strip())
             if mode == 'cancel' and fixture.styles != 1:
@@ -160,4 +161,4 @@ if __name__ == '__main__':
         print('A Qt Quick OpenGL display is required for map.workspace')
         sys.exit(77)
     with tempfile.TemporaryDirectory() as folder:
-        run(sys.argv[1], Path(folder))
+        run(sys.argv[1], Path(folder), '--map-only' in sys.argv[2:])

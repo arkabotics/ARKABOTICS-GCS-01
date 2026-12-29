@@ -8,6 +8,7 @@
 #include <QtQuick/QQuickWindow>
 #include <algorithm>
 #include <cmath>
+#include <gcs/domain/GeoMath.h>
 
 namespace gcs
 {
@@ -83,12 +84,12 @@ private:
     QSize size_;
     std::shared_ptr<QMapLibre::Map> map_;
 };
-constexpr double earthCircumference = 40075016.686;
 } // namespace
 MapSurface::MapSurface(QQuickItem* host, MapStorage& storage, QMapLibre::Settings settings,
-                       QString attribution, bool detailed)
+                       QString attribution, int profile, bool detailed)
     : QQuickFramebufferObject(host), storage_(storage), settings_(std::move(settings)),
-      attribution_(std::move(attribution)), detailed_(detailed), state_(tr("Opening map…"))
+      attribution_(std::move(attribution)), budget_(maps::budget(profile)), detailed_(detailed),
+      state_(tr("Opening map…"))
 {
     if (QNetworkInformation::loadDefaultBackend()) {
         auto* info = QNetworkInformation::instance();
@@ -113,6 +114,18 @@ MapSurface::MapSurface(QQuickItem* host, MapStorage& storage, QMapLibre::Setting
     const auto resize = [this, host] { setSize(host->size()); };
     connect(host, &QQuickItem::widthChanged, this, resize);
     connect(host, &QQuickItem::heightChanged, this, resize);
+    frame_.setSingleShot(true);
+    frame_.setTimerType(Qt::PreciseTimer);
+    connect(&frame_, &QTimer::timeout, this, [this] {
+        if (map_ && isVisible()) {
+            if (cameraDirty_) {
+                cameraDirty_ = false;
+                project();
+            }
+            ++renderUpdates_;
+            update();
+        }
+    });
     deadline_.setSingleShot(true);
     deadline_.setInterval(12000);
     retry_.setSingleShot(true);
@@ -141,7 +154,7 @@ MapSurface::MapSurface(QQuickItem* host, MapStorage& storage, QMapLibre::Setting
                 start();
         },
         Qt::QueuedConnection);
-    storage_.prepare();
+    storage_.prepare(budget_.cacheMiB == 16);
 }
 MapSurface::~MapSurface()
 {
@@ -166,7 +179,7 @@ void MapSurface::refreshNetwork()
     state_ = tr("Opening map…");
     failed_ = false;
     emit stateChanged();
-    storage_.prepare();
+    storage_.prepare(budget_.cacheMiB == 16);
 }
 
 // A completed frame can be cached. Verify the style endpoint separately, once per
@@ -233,7 +246,8 @@ QString MapSurface::cacheInfo() const
 
 qreal MapSurface::pixelRatio() const
 {
-    return detailed_ && window() ? window()->effectiveDevicePixelRatio() : 1.;
+    const auto desired = detailed_ && window() ? window()->effectiveDevicePixelRatio() : 1.;
+    return std::min(desired, budget_.maximumPixelRatio);
 }
 QQuickFramebufferObject::Renderer* MapSurface::createRenderer() const
 {
@@ -243,8 +257,29 @@ QQuickFramebufferObject::Renderer* MapSurface::createRenderer() const
     return renderer;
 }
 
+void MapSurface::requestFrame()
+{
+    ++renderRequests_;
+    if (!frame_.isActive() && isVisible())
+        frame_.start(budget_.frameMs);
+}
+
+QVariantMap MapSurface::diagnostics() const
+{
+    return {{QStringLiteral("loadMs"), loadMs_},
+            {QStringLiteral("nativeRenderRequests"), renderRequests_},
+            {QStringLiteral("scheduledNativeUpdates"), renderUpdates_},
+            {QStringLiteral("markerProjections"), markerProjects_},
+            {QStringLiteral("trailProjections"), trailProjects_},
+            {QStringLiteral("pixelRatio"), pixelRatio()},
+            {QStringLiteral("frameIntervalMs"), budget_.frameMs},
+            {QStringLiteral("cacheMiB"), budget_.cacheMiB}};
+}
+
 void MapSurface::retire()
 {
+    frame_.stop();
+    cameraDirty_ = false;
     storage_.monitor(false);
     if (probe_) {
         disconnect(probe_, nullptr, this, nullptr);
@@ -265,6 +300,8 @@ void MapSurface::start()
 {
     retire();
     ++attempts_;
+    opening_.start();
+    loadMs_ = -1;
     failed_ = false;
     if (storage_.cachePath().isEmpty() || settings_.styles().front().url.isEmpty()) {
         retries_ = 2;
@@ -275,6 +312,7 @@ void MapSurface::start()
     emit stateChanged();
     QMapLibre::setNetworkMode(cacheOnly() ? QMapLibre::Offline : QMapLibre::Online);
     deadline_.setInterval(cacheOnly() ? 3500 : 12000);
+    settings_.setCacheDatabaseMaximumSize(budget_.cacheMiB * 1024U * 1024U);
     settings_.setCacheDatabasePath(storage_.cachePath());
     storage_.monitor(true);
     map_ = {
@@ -284,7 +322,7 @@ void MapSurface::start()
     const auto camera = storage_.camera();
     current->setCoordinateZoom({camera.lat, camera.lon}, camera.zoom);
     current->setBearing(camera.bearing);
-    connect(current, &QMapLibre::Map::needsRendering, this, &QQuickItem::update);
+    connect(current, &QMapLibre::Map::needsRendering, this, &MapSurface::requestFrame);
     connect(
         current, &QMapLibre::Map::mapLoadingFailed, this,
         [this, attempt = attempts_] {
@@ -303,6 +341,8 @@ void MapSurface::start()
                 if (change == QMapLibre::Map::MapChangeDidFinishRenderingFrameFullyRendered &&
                     styleLoaded_ && current->isFullyLoaded()) {
                     deadline_.stop();
+                    if (loadMs_ < 0)
+                        loadMs_ = opening_.elapsed();
                     rendered_ = true;
                     checkEndpoint();
                     if (!state_.isEmpty()) {
@@ -345,7 +385,7 @@ void MapSurface::retry()
         failed_ = false;
         state_ = tr("Opening map…");
         emit stateChanged();
-        storage_.prepare();
+        storage_.prepare(budget_.cacheMiB == 16);
     }
 }
 QString MapSurface::status() const
@@ -368,22 +408,32 @@ void MapSurface::itemChange(ItemChange change, const ItemChangeData& data)
 }
 void MapSurface::track(const QVariant& marker, const QVariantList& paths)
 {
-    geoMarker_ = marker.canConvert<QPointF>() ? marker : QVariant{};
-    geoPaths_ = paths;
-    project();
+    const auto next = marker.canConvert<QPointF>() ? marker : QVariant{};
+    const bool changed = geoPaths_ != paths;
+    if (next == geoMarker_ && !changed)
+        return;
+    geoMarker_ = next;
+    if (changed)
+        geoPaths_ = paths;
+    project(changed);
 }
-void MapSurface::project()
+void MapSurface::project(bool geometry)
 {
-    paths_.clear();
+    if (geometry)
+        paths_.clear();
     if (map_) {
         const double centerLongitude = map_->longitude();
-        const auto nearest = [](double value, double reference) {
-            return reference + std::remainder(value - reference, 360.);
-        };
         if (geoMarker_.isValid()) {
             const auto point = geoMarker_.toPointF();
-            marker_ = map_->pixelForCoordinate({point.y(), nearest(point.x(), centerLongitude)});
+            ++markerProjects_;
+            marker_ = map_->pixelForCoordinate(
+                {point.y(), geo::nearestLongitude(point.x(), centerLongitude)});
         }
+        if (!geometry) {
+            emit projected();
+            return;
+        }
+        ++trailProjects_;
         for (const auto& segment : std::as_const(geoPaths_)) {
             QVariantList line;
             const auto points = segment.toList();
@@ -391,7 +441,7 @@ void MapSurface::project()
             double longitude = centerLongitude;
             for (const auto& value : points) {
                 const auto point = value.toPointF();
-                longitude = nearest(point.x(), longitude);
+                longitude = geo::nearestLongitude(point.x(), longitude);
                 line.append(map_->pixelForCoordinate({point.y(), longitude}));
             }
             paths_.append(QVariant(line));
@@ -403,7 +453,8 @@ void MapSurface::moved()
 {
     storage_.remember(
         {std::remainder(map_->longitude(), 360.), map_->latitude(), map_->zoom(), map_->bearing()});
-    project();
+    cameraDirty_ = true;
+    requestFrame();
 }
 void MapSurface::gesture(QPointF delta, double factor, double angle, QPointF anchor)
 {
@@ -426,6 +477,8 @@ void MapSurface::north()
     if (map_) {
         map_->setBearing(0);
         moved();
+        cameraDirty_ = false;
+        project();
     }
 }
 void MapSurface::center()
@@ -434,13 +487,16 @@ void MapSurface::center()
         const auto p = geoMarker_.toPointF();
         map_->setCoordinate({p.y(), p.x()});
         moved();
+        cameraDirty_ = false;
+        project();
     }
 }
 QString MapSurface::scaleText() const
 {
     if (!map_)
         return {};
-    const auto meters = 80 * earthCircumference * std::cos(qDegreesToRadians(map_->latitude())) /
+    const auto meters = 80 * geo::earthCircumferenceM *
+                        std::cos(qDegreesToRadians(map_->latitude())) /
                         (512 * std::exp2(map_->zoom()));
     return meters < 1000 ? tr("%1 m").arg(qRound(meters))
                          : tr("%1 km").arg(meters / 1000, 0, 'g', 2);

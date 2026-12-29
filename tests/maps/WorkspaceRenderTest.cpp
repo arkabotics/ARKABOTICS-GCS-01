@@ -1,7 +1,15 @@
 #include "../../src/app/MapBackendInfo.h"
+#include <QtCore/QDateTime>
+#include <QtCore/QElapsedTimer>
+#include <algorithm>
+#include <array>
 #include <gcs/Bootstrap.h>
+#include <gcs/PositionBridge.h>
 #include <gcs/SessionRunner.h>
+#include <gcs/application/PerformancePolicy.h>
 #include <gcs/application/VehicleStateStore.h>
+#include <gcs/presentation/HistoryModel.h>
+#include <gcs/presentation/SettingsModel.h>
 #include <gcs/services/Simulation.h>
 #ifdef GCS_TEST_MAP_MEDIA
 #include <gcs/LiveController.h>
@@ -25,6 +33,8 @@ class WorkspaceRenderTest final : public QObject
 {
     Q_OBJECT
 private slots:
+    void benchmark();
+    void verification();
     void workspace()
     {
         const auto mode = qEnvironmentVariable("GCS_MAP_TEST");
@@ -236,7 +246,7 @@ private slots:
             if (mode == "rebuild")
                 QVERIFY(native()->property("cacheInfo").toString().contains("rebuilt"));
         }
-        if (mode != "exercise")
+        if (mode != "exercise" && mode != "geometry")
             return;
         QTest::mousePress(window, Qt::LeftButton, {}, point);
         QTest::mouseMove(window, point + QPoint(18, 4), 15);
@@ -288,7 +298,9 @@ private slots:
         shot("native-vector-fixture.png");
 #ifdef GCS_TEST_MAP_MEDIA
         const auto delivered = video.state().delivered;
-        QVERIFY(live->recording());
+        if (live) {
+            QVERIFY2(live->recording(), video::name(video.recordingState().error));
+        }
 #endif
         for (int i = 1; i <= 20; ++i) {
             QPointer<QQuickItem> old = native();
@@ -308,27 +320,31 @@ private slots:
             QCOMPARE(native()->property("scaleText").toString(), restoredScale);
         }
 #ifdef GCS_TEST_MAP_MEDIA
-        window->setProperty("workspace", 0);
-        QVERIFY(video.state().delivered > delivered);
-        QVERIFY(live->recording());
-        live->stopRequested();
-        QVERIFY(QTest::qWaitFor([&] { return !live->busy(); }, 15000));
-        QCOMPARE(video.recordingState().phase, video::CapturePhase::Saved);
-        const auto artifact = video.recordingState().artifact;
-        qInfo() << "verified frames" << artifact.frames << "bytes" << artifact.bytes
-                << "stop to publication ms"
-                << video.recordingState().timings.stopToPublication.count();
-        QVERIFY(QTest::qWaitFor([&] { return live->library()->publications() == 1; }));
-        live->library()->browseRequested("", 0, 0, true, false);
-        QVERIFY(QTest::qWaitFor([&] { return live->library()->items().size() == 1; }));
-        live->library()->playRequested(
-            live->library()->items().front().toMap().value("key").toString());
-        QVERIFY(
-            QTest::qWaitFor([&] { return live->sourceLabel() == "Playback" && live->running(); }));
-        video.shutdown();
-        QVERIFY(QTest::qWaitFor([&] { return !video.pending(); }));
+        if (live) {
+            window->setProperty("workspace", 0);
+            QVERIFY(video.state().delivered > delivered);
+            QVERIFY(live->recording());
+            live->stopRequested();
+            QVERIFY(QTest::qWaitFor([&] { return !live->busy(); }, 15000));
+            QCOMPARE(video.recordingState().phase, video::CapturePhase::Saved);
+            const auto artifact = video.recordingState().artifact;
+            qInfo() << "verified frames" << artifact.frames << "bytes" << artifact.bytes
+                    << "stop to publication ms"
+                    << video.recordingState().timings.stopToPublication.count();
+            QVERIFY(QTest::qWaitFor([&] { return live->library()->publications() == 1; }));
+            live->library()->browseRequested("", 0, 0, true, false);
+            QVERIFY(QTest::qWaitFor([&] { return live->library()->items().size() == 1; }));
+            live->library()->playRequested(
+                live->library()->items().front().toMap().value("key").toString());
+            QVERIFY(QTest::qWaitFor(
+                [&] { return live->sourceLabel() == "Playback" && live->running(); }));
+            video.shutdown();
+            QVERIFY(QTest::qWaitFor([&] { return !video.pending(); }));
+        }
 #endif
     }
 };
+#include "MapBenchmark.inc"
+#include "MapVerification.inc"
 QTEST_MAIN(WorkspaceRenderTest)
 #include "WorkspaceRenderTest.moc"

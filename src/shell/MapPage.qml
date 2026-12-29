@@ -9,9 +9,10 @@ ColumnLayout {
     objectName: "mapPage"
     required property Theme theme
     required property SessionModel session
+    property int mapProfile: 1
     property var backend: null
     property var surface: null
-    readonly property real heading: session?.flight.headingDeg ?? -1
+    readonly property real heading: track.heading
     readonly property bool aircraftOnly: session?.phase === "live" && (!nativeCamera || !surface.hasBackground)
     readonly property bool nativeCamera: surface !== null && !surface.failed
     function updateTrack(): void {
@@ -30,6 +31,7 @@ ColumnLayout {
         id: track
         objectName: "trackModel"
         session: page.session
+        mapProfile: page.mapProfile
         onChanged: page.updateTrack()
     }
     WorkspaceTitle {
@@ -73,7 +75,7 @@ ColumnLayout {
             readonly property bool supported: GraphicsInfo.api === GraphicsInfo.OpenGL && GraphicsInfo.majorVersion >= 3
             function open(): void {
                 if (supported && page.backend && !page.surface) {
-                    page.surface = page.backend.open(host, page.theme.detailed)
+                    page.surface = page.backend.open(host, page.mapProfile, page.theme.detailed)
                     page.updateTrack()
                 }
             }

@@ -1,0 +1,16 @@
+# NETRA - 1 map runtime license register
+
+The native map archive installs the project executable, provider module, application resources and notices. Install the target Qt, GStreamer and pinned MapLibre runtime separately. Preserve corresponding source and notices when redistributing dependencies. The staged verifier records SHA-256 digests of the files it can resolve. Its SBOM covers the observed desktop loader and required Qt resources. It does not enumerate every codec loaded at runtime or every library compiled into the SDK.
+
+| Component | Pin or source | License and distribution record |
+| --- | --- | --- |
+| NETRA - 1 code, UI and training assets | This repository | See project rights and existing [distribution notices](THIRD_PARTY.md). |
+| QMapLibre Core | 3.0.0, Qt wrapper commit `d929c783737120787b43417d9ef05da88da75dfd` | BSD-2-Clause wrapper. Keep the upstream LICENSES tree and audit the selected binary's linked and bundled dependencies. [Pinned source](https://github.com/maplibre/maplibre-native-qt/tree/v3.0.0/LICENSES) |
+| MapLibre Native | Pinned wrapper submodule `0a4e5a4474b54a36ffbe331a0f058124b5a4783a` | BSD-2-Clause core. Carry the dependency notices and source record from the exact SDK build. [Pinned source](https://github.com/maplibre/maplibre-native/tree/0a4e5a4474b54a36ffbe331a0f058124b5a4783a) |
+| Qt Core, Gui, Quick, QML, Network, OpenGL, SQL and platform plugins | Matching Qt 6.8+ kit on target. Fixture used 6.8.2. | Qt module terms vary. Use the module's LGPL/GPL or commercial license and preserve component notices and Qt's third-party attributions. [Qt licensing](https://doc.qt.io/qt-6/licensing.html) |
+| GStreamer and runtime plugins | Target kit. Fixture used the existing Linux media runtime. | Core and common plugins use LGPL terms. Check each external codec and plugin against the deployed kit. [GStreamer licensing](https://gstreamer.freedesktop.org/documentation/frequently-asked-questions/licensing.html) |
+| Mesa, GLVND, X11, SQLite, ICU and other platform libraries | Target distribution and matched MapLibre SDK | Keep the installed package copyright files and record exact versions. The fixture's MapLibre binary needs ICU 56. This is a dependency of the historical SDK artifact and is a production packaging blocker on stock Debian 13. |
+| OpenFreeMap Liberty and hosted style assets | Public tiles and styles endpoint | OpenFreeMap service terms apply. Preserve OpenFreeMap, OpenMapTiles and OpenStreetMap attribution. Review upstream styles and fonts before bundling. No area downloads or tiles are shipped. [Provider terms](https://openfreemap.org/tos/) · [Style notices](https://github.com/hyperknot/openfreemap-styles) |
+| OpenStreetMap data and OpenMapTiles | Upstream geographic data and tile schema | OpenStreetMap database is ODbL 1.0. Preserve OpenMapTiles attribution and consult upstream schema and data terms. [OSM copyright](https://www.openstreetmap.org/copyright) · [OpenMapTiles license](https://openmaptiles.org/license/) |
+
+A production release needs an SBOM from the target kit, including statically bundled native SDK dependencies, QML imports, dynamically discovered plugins and all resources. Verify redistribution rights against that exact artifact.

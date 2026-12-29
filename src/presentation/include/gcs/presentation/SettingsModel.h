@@ -33,6 +33,7 @@ class SettingsModel : public QObject
     QML_NAMED_ELEMENT(SettingsModel)
     QML_UNCREATABLE("The composition root owns the settings model")
     Q_PROPERTY(QStringList systemInfo READ systemInfo CONSTANT FINAL)
+    Q_PROPERTY(int mapProfile READ mapProfile NOTIFY stateChanged FINAL)
     Q_PROPERTY(int profile READ profile NOTIFY stateChanged FINAL)
     Q_PROPERTY(QString activeName READ activeName NOTIFY stateChanged FINAL)
     Q_PROPERTY(QString recommendedName READ recommendedName NOTIFY stateChanged FINAL)
@@ -68,6 +69,13 @@ public:
     };
     Q_ENUM(Option)
 
+    [[nodiscard]] int mapProfile() const
+    {
+        if (view_.active == PerformanceProfile::Efficiency ||
+            (view_.active == PerformanceProfile::Custom && view_.effective.powerSaving))
+            return 0;
+        return view_.active == PerformanceProfile::HighPerformance ? 2 : 1;
+    }
     [[nodiscard]] int profile() const
     {
         return static_cast<int>(view_.draft);

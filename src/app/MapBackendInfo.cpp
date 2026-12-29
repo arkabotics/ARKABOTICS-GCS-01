@@ -21,13 +21,13 @@ QObject* provider(QPluginLoader& loader)
     loader.setFileName(QDir(QCoreApplication::applicationDirPath())
                            .filePath(QStringLiteral("maps/" GCS_MAP_MODULE)));
     return loader.metaData().value(QStringLiteral("IID")) ==
-                   QStringLiteral("org.arkabotics.gcs.MapProvider/2")
+                   QStringLiteral("org.arkabotics.gcs.MapProvider/3")
                ? loader.instance()
                : nullptr;
 }
 #endif
 } // namespace
-QQuickItem* MapBackend::open(QQuickItem* parent, bool detailed)
+QQuickItem* MapBackend::open(QQuickItem* parent, int profile, bool detailed)
 {
 #ifdef GCS_MAP_MODULE
     if (parent && parent->window() &&
@@ -37,12 +37,13 @@ QQuickItem* MapBackend::open(QQuickItem* parent, bool detailed)
             QQuickItem* item = nullptr;
             QMetaObject::invokeMethod(module, "createView", Qt::DirectConnection,
                                       Q_RETURN_ARG(QQuickItem*, item), Q_ARG(QQuickItem*, parent),
-                                      Q_ARG(bool, detailed));
+                                      Q_ARG(int, profile), Q_ARG(bool, detailed));
             return item;
         }
     }
 #else
     Q_UNUSED(parent)
+    Q_UNUSED(profile)
     Q_UNUSED(detailed)
 #endif
     return nullptr;

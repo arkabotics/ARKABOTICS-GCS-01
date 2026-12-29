@@ -99,6 +99,8 @@ def main():
     args = parser.parse_args()
     exe = args.build / "bin/gcs"
     cache = (args.build / "CMakeCache.txt").read_text().splitlines()
+    if "GCS_MAP_MAPLIBRE:BOOL=ON" in cache:
+        raise SystemExit("Use the separate native map archive for a map-enabled build")
     required = {"CMAKE_BUILD_TYPE:STRING=Release", "GCS_MEDIA_GSTREAMER:BOOL=ON",
                 "GCS_QML_PROFILING:BOOL=OFF", "GCS_ENABLE_ASAN:BOOL=OFF", "GCS_ENABLE_UBSAN:BOOL=OFF"}
     with exe.open("rb") as stream:

@@ -3,6 +3,7 @@
 #include "CacheGuard.h"
 #include <QtCore/QFutureWatcher>
 #include <QtCore/QTimer>
+#include <array>
 
 namespace gcs
 {
@@ -20,7 +21,7 @@ class MapStorage final : public QObject
 public:
     explicit MapStorage(QObject* parent);
     ~MapStorage() override;
-    void prepare();
+    void prepare(bool economy);
     void remember(Viewport camera);
     bool ready() const
     {
@@ -32,11 +33,11 @@ public:
     }
     QString cachePath() const
     {
-        return cache_.path;
+        return cache().path;
     }
     const CacheAdmission& cache() const
     {
-        return cache_;
+        return caches_[loadingEconomy_];
     }
     void monitor(bool active);
     bool offlineRequested() const
@@ -68,7 +69,9 @@ private:
     QTimer debounce_;
     QTimer monitor_;
     QFutureWatcher<bool> budget_;
-    CacheAdmission cache_;
+    std::array<CacheAdmission, 2> caches_;
+    std::uint64_t monitorGeneration_{}, checkGeneration_{};
+    bool economy_{}, loadingEconomy_{};
     QString path_;
     Viewport camera_;
     bool offline_ = qEnvironmentVariableIntValue("GCS_MAP_OFFLINE") == 1;

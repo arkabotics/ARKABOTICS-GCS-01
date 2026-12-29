@@ -49,7 +49,21 @@ int main(int argc, char** argv)
         },
         5000);
     const auto center = map.pixelForCoordinate(location);
+    map.setStyleJson(QStringLiteral(
+        R"({"version":8,"sources":{},"layers":[{"id":"alternate","type":"background","paint":{"background-color":"#8c4860"}}]})"));
+    const bool styleChanged = QTest::qWaitFor(
+        [&] {
+            map.render();
+            return map.isFullyLoaded() && map.layerIds().contains(QStringLiteral("alternate")) &&
+                   target.toImage().pixelColor(48, 32) == QColor(140, 72, 96);
+        },
+        5000);
+    const auto afterStyle = map.pixelForCoordinate(location);
     map.destroyRenderer();
+    if (!styleChanged || QLineF(center, afterStyle).length() > 0.1) {
+        qCritical() << "Style replacement lost the rendered background or camera";
+        return EXIT_FAILURE;
+    }
     if (!rendered || QLineF(center, QPointF(48, 32)).length() > 0.1) {
         qCritical() << "Native render or projection failed" << rendered << center;
         return EXIT_FAILURE;

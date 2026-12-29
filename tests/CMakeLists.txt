@@ -138,12 +138,22 @@ if(GCS_MAP_MAPLIBRE AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
     add_test(NAME map.workspace COMMAND "${Python3_EXECUTABLE}" -B
         "${CMAKE_CURRENT_SOURCE_DIR}/maps/workspace_test.py" "$<TARGET_FILE:map_workspace_test>")
     set_tests_properties(map.workspace PROPERTIES TIMEOUT 180 RUN_SERIAL TRUE SKIP_RETURN_CODE 77)
+    add_test(NAME map.gestures-and-faults COMMAND "${Python3_EXECUTABLE}" -B
+        "${CMAKE_CURRENT_SOURCE_DIR}/maps/workspace_test.py" "$<TARGET_FILE:map_workspace_test>" --map-only)
+    set_tests_properties(map.gestures-and-faults PROPERTIES TIMEOUT 180 RUN_SERIAL TRUE SKIP_RETURN_CODE 77)
     add_test(NAME map.offline COMMAND "${Python3_EXECUTABLE}" -B
         "${CMAKE_CURRENT_SOURCE_DIR}/maps/offline_test.py" "$<TARGET_FILE:map_workspace_test>")
     set_tests_properties(map.offline PROPERTIES TIMEOUT 160 RUN_SERIAL TRUE SKIP_RETURN_CODE 77)
+    add_test(NAME map.verification COMMAND "${Python3_EXECUTABLE}" -B
+        "${CMAKE_CURRENT_SOURCE_DIR}/maps/verification_test.py" "$<TARGET_FILE:map_workspace_test>")
+    set_tests_properties(map.verification PROPERTIES TIMEOUT 45 RUN_SERIAL TRUE SKIP_RETURN_CODE 77)
 endif()
 
 add_executable(vehicle_position_test VehiclePositionTest.cpp)
 target_link_libraries(vehicle_position_test PRIVATE gcs_options gcs_bootstrap Qt6::Test)
 add_test(NAME flight.position COMMAND vehicle_position_test)
 set_tests_properties(flight.position PROPERTIES TIMEOUT 20)
+
+add_executable(map_geo_test maps/GeoTest.cpp)
+target_link_libraries(map_geo_test PRIVATE gcs_options gcs_application Qt6::Test)
+add_test(NAME map.geo-unit COMMAND map_geo_test)

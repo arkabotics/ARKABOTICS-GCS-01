@@ -9,7 +9,7 @@ namespace gcs
 class NativeProvider final : public QObject
 {
     Q_OBJECT
-    Q_PLUGIN_METADATA(IID "org.arkabotics.gcs.MapProvider/2")
+    Q_PLUGIN_METADATA(IID "org.arkabotics.gcs.MapProvider/3")
     Q_PROPERTY(QJsonObject configuration READ configuration CONSTANT)
 
 public:
@@ -29,9 +29,9 @@ public:
         settings_.setCacheDatabaseMaximumSize(mapCacheLimit);
     }
 
-    Q_INVOKABLE QQuickItem* createView(QQuickItem* host, bool detailed)
+    Q_INVOKABLE QQuickItem* createView(QQuickItem* host, int profile, bool detailed)
     {
-        return new MapSurface(host, storage_, settings_, attribution_, detailed);
+        return new MapSurface(host, storage_, settings_, attribution_, profile, detailed);
     }
 
     QJsonObject configuration() const

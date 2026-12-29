@@ -33,11 +33,13 @@ MapStorage::MapStorage(QObject* parent) : QObject(parent)
     connect(qApp, &QCoreApplication::aboutToQuit, this, &MapStorage::save);
     monitor_.setInterval(5000);
     connect(&monitor_, &QTimer::timeout, this, [this] {
-        if (!budget_.isRunning())
-            budget_.setFuture(QtConcurrent::run(cacheWithinBudget, cache_.path));
+        if (!budget_.isRunning()) {
+            checkGeneration_ = monitorGeneration_;
+            budget_.setFuture(QtConcurrent::run(cacheWithinBudget, cachePath(), loadingEconomy_));
+        }
     });
     connect(&budget_, &QFutureWatcher<bool>::finished, this, [this] {
-        if (monitor_.isActive() && !budget_.result()) {
+        if (monitor_.isActive() && checkGeneration_ == monitorGeneration_ && !budget_.result()) {
             monitor_.stop();
             emit unsafeCache();
         }
@@ -53,10 +55,15 @@ MapStorage::MapStorage(QObject* parent) : QObject(parent)
             writable_ = data.writable;
             initialized_ = true;
         }
-        if (data.cache.lock && !cache_.lock)
-            cache_ = data.cache;
+        auto& cache = caches_[loadingEconomy_];
+        if (data.cache.lock && !cache.lock)
+            cache = data.cache;
         else
-            cache_.path = data.cache.path;
+            cache.path = data.cache.path;
+        if (economy_ != loadingEconomy_) {
+            prepare(economy_);
+            return;
+        }
         ready_ = true;
         emit prepared();
     });
@@ -80,24 +87,27 @@ MapStorage::~MapStorage()
 
 void MapStorage::monitor(bool active)
 {
+    ++monitorGeneration_;
     if (active)
         monitor_.start();
     else
         monitor_.stop();
 }
 
-void MapStorage::prepare()
+void MapStorage::prepare(bool economy)
 {
+    economy_ = economy;
     if (started_)
         return;
     started_ = true;
+    loadingEconomy_ = economy;
     ready_ = false;
     const QString config = QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation);
     if (!config.isEmpty())
         path_ = QDir(config).filePath("map.json");
-    read_.setFuture(QtConcurrent::run([path = path_, lock = cache_.lock] {
+    read_.setFuture(QtConcurrent::run([path = path_, lock = cache().lock, economy] {
         Loaded data;
-        data.cache = admitCache(lock);
+        data.cache = admitCache(lock, economy);
         QFile file(path);
         if (!file.exists()) {
             data.writable = !path.isEmpty();

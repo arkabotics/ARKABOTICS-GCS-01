@@ -8,7 +8,6 @@
 #include <QtSql/QSqlDatabase>
 #include <QtSql/QSqlError>
 #include <QtSql/QSqlQuery>
-#include <gcs/application/media/CapturePolicy.h>
 #ifdef Q_OS_UNIX
 #include <sys/stat.h>
 #endif
@@ -17,7 +16,6 @@ namespace gcs
 {
 namespace
 {
-constexpr qint64 reserve = video::freeFloor + video::closeReserve + video::writeWindow;
 bool safeFile(const QString& name)
 {
     const QFileInfo info(name);
@@ -33,12 +31,12 @@ bool safeFile(const QString& name)
     return info.isFile() && info.isWritable();
 }
 
-bool space(const QString& path)
+bool space(const QString& path, bool economy)
 {
     const QFileInfo directory(QFileInfo(path).absolutePath());
     const QStorageInfo volume(directory.absoluteFilePath());
     return !directory.isSymLink() && directory.isWritable() && volume.isReady() &&
-           !volume.isReadOnly() && volume.bytesAvailable() >= reserve + mapVolumeLimit;
+           !volume.isReadOnly() && cacheHasSpace(volume.bytesAvailable(), economy);
 }
 
 enum class Check : std::uint8_t { Ready, Damaged, Unavailable };
@@ -90,11 +88,12 @@ Check checkDatabase(const QString& path, QString& modified)
 const QStringList sidecars{"-wal", "-shm", "-journal"};
 } // namespace
 
-bool cacheWithinBudget(const QString& path)
+bool cacheWithinBudget(const QString& path, bool economy)
 {
-    if (!space(path) || !safeFile(path) || !QFileInfo::exists(path))
+    const auto limit = economy ? mapVolumeLimit / 2 : mapVolumeLimit;
+    if (!space(path, economy) || !safeFile(path) || !QFileInfo::exists(path))
         return false;
-    qint64 remaining = mapVolumeLimit - QFileInfo(path).size();
+    qint64 remaining = limit - QFileInfo(path).size();
     for (const auto& suffix : sidecars) {
         if (!safeFile(path + suffix) || QFileInfo(path + suffix).size() > remaining)
             return false;
@@ -103,8 +102,11 @@ bool cacheWithinBudget(const QString& path)
     return remaining >= 0;
 }
 
-CacheAdmission admitCache(std::shared_ptr<QLockFile> lock)
+CacheAdmission admitCache(std::shared_ptr<QLockFile> lock, bool economy)
 {
+    const auto databaseLimit = economy ? mapCacheLimit / 2 : mapCacheLimit;
+    const QString folder =
+        economy ? QStringLiteral("openfreemap-economy") : QStringLiteral("openfreemap");
     if (!QSqlDatabase::isDriverAvailable("QSQLITE"))
         return {};
     const auto location = qEnvironmentVariable("GCS_MAP_STORAGE", "cache");
@@ -112,11 +114,11 @@ CacheAdmission admitCache(std::shared_ptr<QLockFile> lock)
         return {};
     const auto root = QStandardPaths::writableLocation(
         location == "data" ? QStandardPaths::AppLocalDataLocation : QStandardPaths::CacheLocation);
-    if (root.isEmpty() || !QDir(root).mkpath("openfreemap"))
+    if (root.isEmpty() || !QDir(root).mkpath(folder))
         return {};
-    const QDir directory(QDir(root).filePath("openfreemap"));
+    const QDir directory(QDir(root).filePath(folder));
     const auto path = directory.filePath("tiles.sqlite");
-    if (!space(path) || !safeFile(path))
+    if (!space(path, economy) || !safeFile(path))
         return {};
     const bool first = !lock;
     if (first) {
@@ -136,16 +138,17 @@ CacheAdmission admitCache(std::shared_ptr<QLockFile> lock)
         return {};
     CacheAdmission result{path, lock, false, {}};
     if (!first) {
-        if (database.exists() && (database.size() > mapCacheLimit || !cacheWithinBudget(path)))
+        if (database.exists() &&
+            (database.size() > databaseLimit || !cacheWithinBudget(path, economy)))
             return {};
         return result;
     }
-    if (database.exists() && !cacheWithinBudget(path))
+    if (database.exists() && !cacheWithinBudget(path, economy))
         return {};
     const auto check = checkDatabase(path, result.modified);
     if (check == Check::Unavailable)
         return {};
-    if (check == Check::Damaged || database.size() > mapCacheLimit) {
+    if (check == Check::Damaged || database.size() > databaseLimit) {
         // Preserve one suspect file without overwrite. Never unlink sidecars or unknown files.
         if (auxiliary || !QFile::rename(path, path + ".rejected"))
             return {};

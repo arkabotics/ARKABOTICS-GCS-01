@@ -1,6 +1,8 @@
 #pragma once
+#include <QtCore/QElapsedTimer>
 #include <QtCore/QPointF>
 #include <QtCore/QPointer>
+#include <QtCore/QTimer>
 #include <gcs/presentation/SessionModel.h>
 
 namespace gcs
@@ -14,6 +16,8 @@ class HistoryModel : public QObject
     Q_PROPERTY(
         bool trailEnabled READ trailEnabled WRITE setTrailEnabled NOTIFY trailEnabledChanged FINAL)
     Q_PROPERTY(bool table READ table WRITE setTable NOTIFY tableChanged FINAL)
+    Q_PROPERTY(int mapProfile READ mapProfile WRITE setMapProfile NOTIFY mapProfileChanged FINAL)
+    Q_PROPERTY(double heading READ heading NOTIFY changed FINAL)
     Q_PROPERTY(QVariantList paths READ paths NOTIFY changed FINAL)
     Q_PROPERTY(QVariantList geoPaths READ geoPaths NOTIFY changed FINAL)
     Q_PROPERTY(QVariant geoMarker READ geoMarker NOTIFY changed FINAL)
@@ -26,6 +30,16 @@ class HistoryModel : public QObject
     Q_PROPERTY(int pages READ pages NOTIFY changed FINAL)
     Q_PROPERTY(QVariantList rows READ rows NOTIFY changed FINAL)
 public:
+    explicit HistoryModel(QObject* parent = nullptr);
+    int mapProfile() const
+    {
+        return mapProfile_;
+    }
+    void setMapProfile(int value);
+    double heading() const
+    {
+        return heading_;
+    }
     SessionModel* session() const
     {
         return session_;
@@ -91,12 +105,20 @@ public:
     static QPointF project(Position point);
 signals:
     void sessionChanged();
+    void mapProfileChanged();
     void tableChanged();
     void trailEnabledChanged();
     void changed();
 
 private:
+    void schedule();
     void update(bool force);
+    QTimer coalesce_, refreshTrail_;
+    QElapsedTimer published_, trailUpdated_;
+    int mapProfile_ = -1;
+    double heading_ = -1.;
+    bool validPosition_{}, stale_{};
+    QString liveState_;
     void draw(const FlightState& sample);
     QPointer<SessionModel> session_;
     bool table_{};

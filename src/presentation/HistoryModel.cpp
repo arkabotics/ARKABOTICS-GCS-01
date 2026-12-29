@@ -1,3 +1,5 @@
+#include <gcs/contracts/MapPerformance.h>
+#include <gcs/domain/GeoMath.h>
 #include <gcs/presentation/HistoryModel.h>
 
 #include <algorithm>
@@ -21,6 +23,46 @@ QString coords(const FlightState& state)
 }
 } // namespace
 
+HistoryModel::HistoryModel(QObject* parent) : QObject(parent)
+{
+    coalesce_.setSingleShot(true);
+    coalesce_.setTimerType(Qt::PreciseTimer);
+    connect(&coalesce_, &QTimer::timeout, this, [this] { update(false); });
+    refreshTrail_.setSingleShot(true);
+    refreshTrail_.setTimerType(Qt::PreciseTimer);
+    connect(&refreshTrail_, &QTimer::timeout, this, [this] { update(false); });
+}
+
+void HistoryModel::setMapProfile(int value)
+{
+    if (mapProfile_ == value)
+        return;
+    mapProfile_ = value;
+    update(true);
+    emit mapProfileChanged();
+}
+
+void HistoryModel::schedule()
+{
+    const auto& s = session_->snapshot();
+    const bool valid = s.sample && s.sample->position.value().has_value();
+    if (mapProfile_ < 0 || table_) {
+        update(false);
+        return;
+    }
+    const bool immediate = s.status.sessionId != sessionId_ || s.status.phase != phase_ ||
+                           s.status.phase != Phase::Playing || valid != validPosition_ ||
+                           s.stale() != stale_ || session_->positionState() != liveState_ ||
+                           s.status.cursor.count() < position_;
+    const auto interval = maps::budget(mapProfile_).markerMs;
+    const auto elapsed = published_.isValid() ? published_.elapsed() : interval;
+    if (immediate || elapsed >= interval) {
+        update(immediate);
+    } else if (!coalesce_.isActive()) {
+        coalesce_.start(interval - static_cast<int>(elapsed));
+    }
+}
+
 void HistoryModel::setSession(SessionModel* value)
 {
     if (session_ == value)
@@ -29,7 +71,7 @@ void HistoryModel::setSession(SessionModel* value)
         disconnect(session_, nullptr, this, nullptr);
     session_ = value;
     if (value)
-        connect(value, &SessionModel::snapshotChanged, this, [this] { update(false); });
+        connect(value, &SessionModel::snapshotChanged, this, &HistoryModel::schedule);
     update(true);
     emit sessionChanged();
 }
@@ -67,14 +109,29 @@ void HistoryModel::update(bool force)
     const auto next = static_cast<int>(s.status.cursor.count());
     const bool transition = force || phase_ != s.status.phase || sessionId_ != s.status.sessionId;
     const bool live = s.source && s.source->kind == SourceKind::Live;
-    if (!live && !transition && (table_ || (next >= position_ && next - position_ < 150)))
+    if ((table_ || mapProfile_ < 0) && !live && !transition &&
+        (table_ || (next >= position_ && next - position_ < 150)))
         return;
+    const auto trailInterval = maps::budget(mapProfile_).trailMs;
+    const auto trailAge = trailUpdated_.isValid() ? trailUpdated_.elapsed() : trailInterval;
+    const bool rebuild = transition || mapProfile_ < 0 || !s.sample || !trailUpdated_.isValid() ||
+                         trailUpdated_.elapsed() >= maps::budget(mapProfile_).trailMs;
+    coalesce_.stop();
+    published_.start();
+    validPosition_ = s.sample && s.sample->position.value().has_value();
+    stale_ = s.stale();
+    liveState_ = session_ ? session_->positionState() : QString{};
+    heading_ = s.sample && !stale_ ? s.sample->headingDeg.value().value_or(-1.) : -1.;
     phase_ = s.status.phase;
     sessionId_ = s.status.sessionId;
     position_ = next;
     duration_ = s.source ? static_cast<int>(s.source->duration.count()) : 0;
-    paths_.clear();
-    geoPaths_.clear();
+    if (rebuild) {
+        refreshTrail_.stop();
+        paths_.clear();
+        geoPaths_.clear();
+        trailUpdated_.start();
+    }
     geoMarker_.clear();
     coordinate_.clear();
     marker_ = outside;
@@ -92,14 +149,18 @@ void HistoryModel::update(bool force)
         message_ = s.stale() ? tr("Stale sample") : coordinate_;
         if (s.sample->position.value() && !s.stale()) {
             const auto p = *s.sample->position.value();
-            if (std::abs(p.latitudeDeg) <= 85.05112878)
+            if (geo::mercatorContains(p.latitudeDeg))
                 geoMarker_ = QPointF(p.longitudeDeg, p.latitudeDeg);
             marker_ = project(p);
             message_ = marker_ == outside ? tr("Outside map coverage")
                                           : tr("Position at %1 ms").arg(position_);
         }
-        if (trailEnabled_)
-            draw(*s.sample);
+        if (trailEnabled_) {
+            if (rebuild)
+                draw(*s.sample);
+            else if (!refreshTrail_.isActive())
+                refreshTrail_.start(trailInterval - static_cast<int>(trailAge));
+        }
     }
     if (live && !table_) {
         message_ = session_->positionState();
@@ -118,16 +179,26 @@ void HistoryModel::draw(const FlightState& sample)
         return;
     const auto end = live ? timeline.size : static_cast<std::size_t>(sample.sequence) + 1;
     const auto first = end > 2000 ? end - 2000 : 0;
+    const auto stride = mapProfile_ < 0 ? 1U : maps::budget(mapProfile_).trailStride;
+    const auto simplified = [stride](const QVariantList& points) {
+        if (stride <= 1 || points.size() <= 2)
+            return points;
+        QVariantList result;
+        for (qsizetype i = 0; i < points.size() - 1; i += static_cast<qsizetype>(stride))
+            result.append(points.at(i));
+        result.append(points.last());
+        return result;
+    };
     QVariantList geoSegment;
     const auto flushGeo = [&] {
         if (geoSegment.size() >= 2)
-            geoPaths_.append(QVariant(geoSegment));
+            geoPaths_.append(QVariant(simplified(geoSegment)));
         geoSegment.clear();
     };
     QVariantList segment;
     auto flush = [&] {
         if (segment.size() >= 2)
-            paths_.append(QVariant(segment));
+            paths_.append(QVariant(simplified(segment)));
         segment.clear();
     };
     Milliseconds last{-1};
@@ -144,13 +215,14 @@ void HistoryModel::draw(const FlightState& sample)
              std::hypot(point.x() - previous.x(), point.y() - previous.y()) > 200))
             flush();
         const auto& location = row.position.value();
-        if (!location || std::abs(location->latitudeDeg) > 85.05112878) {
+        if (!location || !geo::mercatorContains(location->latitudeDeg)) {
             flushGeo();
         } else {
             const QPointF current(location->longitudeDeg, location->latitudeDeg);
             if (!geoSegment.empty()) {
                 const QPointF previousGeo = geoSegment.last().toPointF();
-                const double dx = std::remainder(current.x() - previousGeo.x(), 360.);
+                const double dx =
+                    geo::nearestLongitude(current.x(), previousGeo.x()) - previousGeo.x();
                 if (row.time - last > staleAfter ||
                     std::hypot(dx, current.y() - previousGeo.y()) > 0.01)
                     flushGeo();
