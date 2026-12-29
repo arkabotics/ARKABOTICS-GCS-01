@@ -1,7 +1,7 @@
 <p align="center">
   <img src="src/app/arkabotics-gcs.svg" width="88" alt="Arkabotics emblem">
 </p>
-<h1 align="center">ARKABOTICS GCS-01</h1>
+<h1 align="center">NETRA - 1</h1>
 <p align="center"><strong>Video, recording and telemetry in a native touchscreen workspace.</strong></p>
 <p align="center">A research application for Linux desktops, Debian ARM64 controllers and Windows.</p>
 <p align="center">
@@ -15,7 +15,7 @@
 
 ![Live View playing a local demonstration video](docs/release/screenshots/live.png)
 
-Arkabotics GCS-01 brings video viewing, local recording, a media library and telemetry review into one touch-friendly application. It is built for hands-on UAV ground-station research, with desktop development and compact Linux hardware in mind.
+NETRA - 1 brings video viewing, local recording, a media library and telemetry review into one touch-friendly application. It is built for hands-on UAV ground-station research, with desktop development and compact Linux hardware in mind.
 
 **Current stage — research prototype.** The Linux multimedia edition supports local files, test patterns, compatible cameras and qualified RTSP/H.264 streams. Flight commands, mission planning and live aircraft telemetry are future work. The Map workspace displays simulated or recorded positions. The optional [native map build](docs/MAP_02.md) adds OpenFreeMap Liberty on OpenGL. Standard packages use the synthetic training sheet.
 
