@@ -132,3 +132,7 @@ qmlprofiler --include scenegraph,creating,binding -o build/qml-profile/startup.q
 ```
 
 The QML connector grants powerful debugging access. Use only on a trusted local machine. Launch through the local profiler and avoid exposing a TCP port. Omit `--smoke-test` for an interactive session and close the window to finish. Open the QTD trace in Qt Creator. Compare binding evaluation, object creation and scene graph activity while navigating. Renderer logging and timing detail vary by backend. The offscreen software run reported the backend only. Neither the connector nor disk tracing is necessary to collect a JSON report.
+
+### Offline map diagnosis
+
+Check `gcs --map-backend-info`, the selected XDG root, Qt SQLite driver and free space. Inspect any `tiles.sqlite.rejected` only after closing the application. Preserve uncertain files. A map outage does not indicate aircraft link loss. See [MAP-05](docs/MAP_05.md).

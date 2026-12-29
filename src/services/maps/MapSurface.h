@@ -1,7 +1,10 @@
 #pragma once
 #include "MapStorage.h"
 #include <QMapLibre/Map>
+#include <QtNetwork/QNetworkAccessManager>
+#include <QtNetwork/QNetworkReply>
 #include <QtQuick/QQuickFramebufferObject>
+#include <gcs/contracts/RegionalMap.h>
 #include <memory>
 
 namespace gcs
@@ -9,6 +12,10 @@ namespace gcs
 class MapSurface final : public QQuickFramebufferObject
 {
     Q_OBJECT
+    Q_PROPERTY(bool hasBackground READ hasBackground NOTIFY stateChanged FINAL)
+    Q_PROPERTY(QString availability READ availability NOTIFY stateChanged FINAL)
+    Q_PROPERTY(QString cacheInfo READ cacheInfo NOTIFY stateChanged FINAL)
+    Q_PROPERTY(bool cacheOnly READ cacheOnly NOTIFY stateChanged FINAL)
     Q_PROPERTY(QString status READ status NOTIFY stateChanged FINAL)
     Q_PROPERTY(int attempts READ attempts NOTIFY stateChanged FINAL)
     Q_PROPERTY(bool failed READ failed NOTIFY stateChanged FINAL)
@@ -23,6 +30,18 @@ class MapSurface final : public QQuickFramebufferObject
 public:
     MapSurface(QQuickItem* host, MapStorage& storage, QMapLibre::Settings settings,
                QString attribution, bool detailed);
+    ~MapSurface() override;
+    QString availability() const;
+    QString cacheInfo() const;
+    bool hasBackground() const
+    {
+        return map_ && rendered_;
+    }
+    bool cacheOnly() const
+    {
+        return storage_.offlineRequested() || disconnected_;
+    }
+    Q_INVOKABLE void setCacheOnly(bool enabled);
     Renderer* createRenderer() const override;
     const std::shared_ptr<QMapLibre::Map>& map() const
     {
@@ -75,6 +94,9 @@ protected:
 
 private:
     void start();
+    void refreshNetwork();
+    void checkEndpoint();
+    maps::Availability availabilityState() const;
     void fail(const QString& reason);
     void framebufferFailed(int attempt);
     void project();
@@ -86,6 +108,9 @@ private:
     bool detailed_;
     std::shared_ptr<QMapLibre::Map> map_;
     QTimer deadline_, retry_;
+    QNetworkAccessManager network_;
+    QNetworkReply* probe_{};
+    bool disconnected_{}, reachable_{}, checked_{}, rendered_{};
     QString state_;
     int attempts_{}, retries_{};
     bool failed_{}, styleLoaded_{};

@@ -28,11 +28,12 @@ private slots:
     void workspace()
     {
         const auto mode = qEnvironmentVariable("GCS_MAP_TEST");
+        const bool useAircraft = mode == "position" || mode == "cold";
         SessionRunner telemetry;
         SessionModel aircraft;
         flight::VehicleStateStore store(flight::AircraftId{7});
         const MonotonicTime start{Milliseconds{10000}};
-        if (mode == "position")
+        if (useAircraft)
             aircraft.publishLive(store.snapshot(start), start);
         else
             QCOMPARE(telemetry.open(std::make_unique<Simulation>(), true), Error::None);
@@ -48,7 +49,7 @@ private slots:
 #endif
         QQmlApplicationEngine engine;
         auto* window = loadMainWindow(engine, "Map workspace test",
-                                      mode == "position" ? &aircraft : &telemetry.model(),
+                                      useAircraft ? &aircraft : &telemetry.model(),
                                       PerformanceProfile::Balanced, nullptr, live);
         QVERIFY(window);
         window->setProperty("mapBackend", QVariant::fromValue(&backend));
@@ -83,6 +84,42 @@ private slots:
             if (!path.isEmpty())
                 QVERIFY(window->grabWindow().save(QDir(path).filePath(name)));
         };
+        auto availability = [&] { return native()->property("availability").toString(); };
+        if (mode == "cold" || mode == "blocked") {
+            QVERIFY(QTest::qWaitFor([&] { return native()->property("canRetry").toBool(); }, 7000));
+            QCOMPARE(availability(), QStringLiteral("MAP UNAVAILABLE"));
+            if (mode == "blocked")
+                return;
+            flight::ObservationFrame fix;
+            fix.aircraft = flight::AircraftId{7};
+            fix.boot = fix.sequence = 1;
+            fix.sourceTime = UtcTime{Milliseconds{10000}};
+            fix.fix = flight::Fix::ThreeD;
+            fix.fields.latitudeDeg = -33.87;
+            fix.fields.longitudeDeg = 151.21;
+            fix.fields.headingDeg = 112.;
+            QCOMPARE(store.accept(fix, start, fix.sourceTime), flight::Issue::None);
+            aircraft.publishLive(store.snapshot(start), start);
+            QVERIFY(ui("fallbackAircraft") && ui("fallbackAircraft")->isVisible());
+            QCOMPARE(ui("fallbackAircraft")->rotation(), 112.);
+            shot("no-basemap.png");
+            QFile online(qEnvironmentVariable("GCS_FIXTURE_RESTORED"));
+            QVERIFY(online.open(QIODevice::WriteOnly | QIODevice::NewOnly));
+            online.close();
+            click("cacheOnly");
+            QVERIFY(QTest::qWaitFor([&] { return availability() == "ONLINE"; }, 12000));
+            QCOMPARE(aircraft.heading(), QStringLiteral("112"));
+            QVERIFY(native()->property("showMarker").toBool());
+            return;
+        }
+        if (mode == "partial") {
+            QVERIFY(QTest::qWaitFor(
+                [&] { return native()->property("status").toString().contains("Missing cached"); },
+                7000));
+            QCOMPARE(availability(), QStringLiteral("PARTIAL COVERAGE"));
+            shot("partial.png");
+            return;
+        }
         if (mode == "cancel") {
             QVERIFY(QTest::qWaitFor(
                 [&] { return native()->property("status").toString().contains("Loading"); }));
@@ -179,6 +216,26 @@ private slots:
             }
         QVERIFY2(green > 50 && blue > 50,
                  qPrintable(QString("fixture colors %1 / %2").arg(green).arg(blue)));
+        if (mode == "switch") {
+            click("cacheOnly");
+            QVERIFY(QTest::qWaitFor([&] { return availability() == "CACHED"; }, 7000));
+            QPointer<QQuickItem> old = native();
+            window->setProperty("workspace", 0);
+            QVERIFY(QTest::qWaitFor([&] { return !old; }));
+            window->setProperty("workspace", 1);
+            QVERIFY(QTest::qWaitFor([&] { return native() && availability() == "CACHED"; }, 7000));
+            return;
+        }
+        if (mode == "warm" || mode == "cached" || mode == "rebuild") {
+            const auto expected = mode == "cached" ? "CACHED" : "ONLINE";
+            QVERIFY(QTest::qWaitFor([&] { return availability() == expected; }));
+            if (mode == "cached") {
+                QVERIFY(native()->property("cacheInfo").toString().contains("2025-01-01"));
+                shot("cached.png");
+            }
+            if (mode == "rebuild")
+                QVERIFY(native()->property("cacheInfo").toString().contains("rebuilt"));
+        }
         if (mode != "exercise")
             return;
         QTest::mousePress(window, Qt::LeftButton, {}, point);

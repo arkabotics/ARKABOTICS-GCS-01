@@ -39,6 +39,8 @@ class Fixture(ThreadingHTTPServer):
         super().__init__(('127.0.0.1', 0), Handler)
         self.base = f'http://127.0.0.1:{self.server_port}'
         self.mode = ''
+        self.early = False
+        self.heads = 0
         self.styles = self.tiles = self.pending = 0
         self.agents = set()
         self.lock = threading.Lock()
@@ -48,10 +50,21 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+    def do_HEAD(self):
+        with self.server.lock:
+            if self.server.mode == 'cold' and not self.server.restored.exists():
+                self.server.early = True
+            self.server.agents.add(self.headers.get('User-Agent', ''))
+            self.server.heads += 1
+        self.send_response(200)
+        self.end_headers()
+
     def do_GET(self):
         fixture = self.server
         style = self.path == '/style'
         with fixture.lock:
+            if fixture.mode == 'cold' and not fixture.restored.exists():
+                fixture.early = True
             fixture.agents.add(self.headers.get('User-Agent', ''))
             fixture.styles += int(style)
             fixture.tiles += int(not style)
@@ -93,7 +106,11 @@ class Handler(BaseHTTPRequestHandler):
         else:
             data = TILE
         self.send_response(200)
-        self.send_header('Cache-Control', 'no-store')
+        if fixture.mode == 'offline':
+            self.send_header('Cache-Control', 'public, max-age=3600')
+            self.send_header('Last-Modified', 'Wed, 01 Jan 2025 00:00:00 GMT')
+        else:
+            self.send_header('Cache-Control', 'no-store')
         self.send_header('Content-Type', 'application/json' if style else 'application/vnd.mapbox-vector-tile')
         self.send_header('Content-Length', str(len(data)))
         self.end_headers()

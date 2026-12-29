@@ -378,3 +378,5 @@ See [ADR 0017](docs/adr/0017-desktop-development.md) for the opt-in desktop wind
 The optional native vector-map foundation and its render-thread boundary are documented in [ADR 0021](docs/adr/0021-optional-native-map.md).
 
 [ADR 0022](docs/adr/0022-live-position.md) describes the single live position store, source selection and read-only gateway boundary.
+
+[ADR 0023](docs/adr/0023-offline-map.md) separates map reachability and ambient cache state from aircraft communications and future regional archives.

@@ -187,3 +187,7 @@ For the optional native map SDK, use the [MAP-01 version lock, build commands an
 ### Live position input
 
 Desktop builds use Qt Network from the Qt kit. Launch with `--live-position VEHICLE:PORT` for the [MAP-03 loopback gateway](docs/MAP_03.md). The Qt-free core retains position validation without the socket adapter.
+
+### Offline map support
+
+The optional native map module needs Qt SQL and its QSQLITE runtime driver for read-only cache inspection. Keep the plugin in the deployed Qt SQL driver directory. See [MAP-05](docs/MAP_05.md) for XDG storage selection, cache-only operation and testing.

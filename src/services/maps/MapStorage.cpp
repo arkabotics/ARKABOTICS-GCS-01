@@ -6,9 +6,7 @@
 #include <QtCore/QJsonDocument>
 #include <QtCore/QJsonObject>
 #include <QtCore/QStandardPaths>
-#include <QtCore/QStorageInfo>
 #include <cmath>
-#include <gcs/application/media/CapturePolicy.h>
 #include <gcs/infrastructure/SettingsFile.h>
 #include <limits>
 
@@ -33,6 +31,17 @@ bool store(const QString& path, Viewport camera)
 MapStorage::MapStorage(QObject* parent) : QObject(parent)
 {
     connect(qApp, &QCoreApplication::aboutToQuit, this, &MapStorage::save);
+    monitor_.setInterval(5000);
+    connect(&monitor_, &QTimer::timeout, this, [this] {
+        if (!budget_.isRunning())
+            budget_.setFuture(QtConcurrent::run(cacheWithinBudget, cache_.path));
+    });
+    connect(&budget_, &QFutureWatcher<bool>::finished, this, [this] {
+        if (monitor_.isActive() && !budget_.result()) {
+            monitor_.stop();
+            emit unsafeCache();
+        }
+    });
     debounce_.setSingleShot(true);
     debounce_.setInterval(400);
     connect(&debounce_, &QTimer::timeout, this, &MapStorage::save);
@@ -44,7 +53,10 @@ MapStorage::MapStorage(QObject* parent) : QObject(parent)
             writable_ = data.writable;
             initialized_ = true;
         }
-        cachePath_ = data.cache;
+        if (data.cache.lock && !cache_.lock)
+            cache_ = data.cache;
+        else
+            cache_.path = data.cache.path;
         ready_ = true;
         emit prepared();
     });
@@ -58,9 +70,20 @@ MapStorage::MapStorage(QObject* parent) : QObject(parent)
 
 MapStorage::~MapStorage()
 {
+    monitor_.stop();
+    budget_.waitForFinished();
+    read_.waitForFinished();
     write_.waitForFinished();
     if (dirty_ && writable_)
         store(path_, camera_);
+}
+
+void MapStorage::monitor(bool active)
+{
+    if (active)
+        monitor_.start();
+    else
+        monitor_.stop();
 }
 
 void MapStorage::prepare()
@@ -72,21 +95,9 @@ void MapStorage::prepare()
     const QString config = QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation);
     if (!config.isEmpty())
         path_ = QDir(config).filePath("map.json");
-    read_.setFuture(QtConcurrent::run([path = path_] {
+    read_.setFuture(QtConcurrent::run([path = path_, lock = cache_.lock] {
         Loaded data;
-        const auto root = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
-        if (!root.isEmpty() && QDir(root).mkpath("openfreemap")) {
-            const QString directory = QDir(root).filePath("openfreemap");
-            const QStorageInfo volume(directory);
-            const QFileInfo database(QDir(directory).filePath("tiles.sqlite"));
-            // Leave the same recording floor and closing reserve even on a shared volume.
-            constexpr qint64 reserve =
-                video::freeFloor + video::closeReserve + video::writeWindow + mapCacheLimit;
-            if (volume.isReady() && !volume.isReadOnly() && volume.bytesAvailable() >= reserve &&
-                QFileInfo(directory).isWritable() && !database.isSymLink() &&
-                (!database.exists() || (database.isFile() && database.isWritable())))
-                data.cache = database.absoluteFilePath();
-        }
+        data.cache = admitCache(lock);
         QFile file(path);
         if (!file.exists()) {
             data.writable = !path.isEmpty();

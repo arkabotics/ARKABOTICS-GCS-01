@@ -123,3 +123,5 @@ After review, compare the same fixtures and UI workload on matching hosts. Keep 
 **MAP-02 · Native OpenFreeMap integration.** The optional renderer runs in the Map workspace. [Implementation and qualification](docs/MAP_02.md) tracks the live endpoint, platform and physical-device gates.
 
 **MAP-03 · Read-only position.** The [local gateway](docs/MAP_03.md) supplies validated position to the HUD and map. Aircraft protocol selection, authenticated transport and hardware qualification remain open.
+
+**MAP-05 · Offline resilience.** [Cache-only operation and recovery](docs/MAP_05.md) use the pinned Core API. Delivery of authorized archives and verified regional coverage remains a separate qualification task.

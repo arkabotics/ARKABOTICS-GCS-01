@@ -1,11 +1,11 @@
 #pragma once
 
+#include "CacheGuard.h"
 #include <QtCore/QFutureWatcher>
 #include <QtCore/QTimer>
 
 namespace gcs
 {
-inline constexpr unsigned mapCacheLimit = 32U * 1024U * 1024U;
 
 // Longitude/latitude in WGS84 degrees, clockwise camera bearing in degrees.
 struct Viewport {
@@ -32,28 +32,46 @@ public:
     }
     QString cachePath() const
     {
-        return cachePath_;
+        return cache_.path;
+    }
+    const CacheAdmission& cache() const
+    {
+        return cache_;
+    }
+    void monitor(bool active);
+    bool offlineRequested() const
+    {
+        return offline_;
+    }
+    void requestOffline(bool enabled)
+    {
+        offline_ = enabled;
     }
     bool writable() const
     {
         return writable_;
     }
 signals:
+    void unsafeCache();
     void prepared();
     void storageChanged();
 
 private:
     struct Loaded {
         Viewport camera;
-        QString cache;
+        CacheAdmission cache;
         bool writable{true};
     };
     void save();
     QFutureWatcher<Loaded> read_;
     QFutureWatcher<bool> write_;
     QTimer debounce_;
-    QString path_, cachePath_;
+    QTimer monitor_;
+    QFutureWatcher<bool> budget_;
+    CacheAdmission cache_;
+    QString path_;
     Viewport camera_;
+    bool offline_ = qEnvironmentVariableIntValue("GCS_MAP_OFFLINE") == 1;
     bool initialized_{}, started_{}, ready_{}, dirty_{}, writable_{true};
 };
 } // namespace gcs

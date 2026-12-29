@@ -110,3 +110,5 @@ See [verification](TEST_STRATEGY.md#embedded-regression-checks), [measurements](
 ## Engineering sampling
 
 [Engineering](docs/DIAGNOSTICS.md) starts disabled on every launch. The composition root forwards the effective sampling policy on startup and subsequent changes. Manual takes an initial baseline and allows explicit samples. FiveSeconds and OneSecond schedule probes only during a run. Automatic requests never queue behind a pending probe. Stopping disconnects frame observation even when the workspace is open. The separate Setup hardware panel preserves its existing visibility policy. No stored schema changes.
+
+The [native map cache](docs/MAP_05.md) applies the same recording reserve, disk admission and five-second active-map check in all profiles. Choosing a profile never initiates an area download.

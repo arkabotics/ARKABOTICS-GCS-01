@@ -4,6 +4,7 @@ import QtQuick.Shapes
 
 Item {
     id: overlay
+    property bool aircraftOnly: false
     property real heading: -1
     required property Theme theme
     required property var surface
@@ -39,7 +40,7 @@ Item {
         }
     }
     Rectangle {
-        visible: overlay.surface?.showMarker ?? false
+        visible: !overlay.aircraftOnly && (overlay.surface?.showMarker ?? false)
         x: (overlay.surface?.marker.x ?? 0) - radius
         y: (overlay.surface?.marker.y ?? 0) - radius
         width: overlay.theme.px(16)
@@ -73,7 +74,9 @@ Item {
     }
     TouchButton {
         objectName: "retryMap"
-        anchors.centerIn: parent
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.margins: overlay.theme.sm
         theme: overlay.theme
         visible: overlay.surface?.canRetry ?? false
         label: qsTr("Retry map")
@@ -84,6 +87,18 @@ Item {
         anchors.left: parent.left
         anchors.margins: overlay.theme.sm
         spacing: 2
+        Rectangle {
+            width: cacheLabel.implicitWidth + 12
+            height: cacheLabel.implicitHeight + 6
+            color: overlay.theme.panel
+            Text {
+                id: cacheLabel
+                anchors.centerIn: parent
+                text: overlay.surface?.cacheInfo ?? ""
+                color: overlay.theme.text
+                font.pixelSize: overlay.theme.caption
+            }
+        }
         Rectangle {
             visible: scaleLabel.text !== ""
             width: 92

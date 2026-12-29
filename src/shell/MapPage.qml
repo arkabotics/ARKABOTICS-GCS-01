@@ -12,6 +12,7 @@ ColumnLayout {
     property var backend: null
     property var surface: null
     readonly property real heading: session?.flight.headingDeg ?? -1
+    readonly property bool aircraftOnly: session?.phase === "live" && (!nativeCamera || !surface.hasBackground)
     readonly property bool nativeCamera: surface !== null && !surface.failed
     function updateTrack(): void {
         if (surface)
@@ -33,9 +34,16 @@ ColumnLayout {
     }
     WorkspaceTitle {
         theme: page.theme
-        heading: page.nativeCamera ? qsTr("Map") : qsTr("Offline map")
+        heading: page.nativeCamera || page.aircraftOnly ? qsTr("Map") : qsTr("Offline map")
         symbol: page.theme.icons.map
-        note: page.surface ? ((page.surface.failed ? qsTr("Synthetic terrain · ") : "") + (page.surface.status || page.surface.centerText)) : qsTr("Native map unavailable   /   Synthetic terrain")
+        note: page.surface ? page.surface.availability + " · " + (page.surface.status || qsTr("Coverage unverified")) : qsTr("MAP UNAVAILABLE")
+        TouchButton {
+            objectName: "cacheOnly"
+            visible: page.surface !== null
+            theme: page.theme
+            label: page.surface?.cacheOnly ? qsTr("Go online") : qsTr("Cache only")
+            onClicked: page.surface?.setCacheOnly(!page.surface.cacheOnly)
+        }
         TouchButton {
             objectName: "showTrail"
             theme: page.theme
@@ -74,7 +82,7 @@ ColumnLayout {
         }
         Flickable {
             id: pan
-            visible: !page.nativeCamera
+            visible: !page.nativeCamera && !page.aircraftOnly
             objectName: "mapViewport"
             anchors.fill: parent
             property int zoom: 1
@@ -103,16 +111,49 @@ ColumnLayout {
                 scale: pan.ratio
             }
         }
+        Rectangle {
+            objectName: "aircraftOnly"
+            anchors.fill: parent
+            visible: page.aircraftOnly
+            color: page.theme.recessed
+            Text {
+                anchors.top: parent.top
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.topMargin: page.theme.md
+                text: qsTr("Aircraft centered · No basemap · North up")
+                color: page.theme.warning
+                font.pixelSize: page.theme.body
+            }
+            Text {
+                objectName: "fallbackAircraft"
+                visible: page.session?.flight.positionValidity === "valid"
+                anchors.centerIn: parent
+                text: page.heading >= 0 ? "▲" : "●"
+                rotation: page.heading >= 0 ? page.heading : 0
+                color: page.theme.gold
+                font.pixelSize: page.theme.px(32)
+            }
+        }
+        Text {
+            visible: pan.visible
+            anchors.top: parent.top
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: qsTr("Synthetic terrain")
+            color: page.theme.warning
+            font.pixelSize: page.theme.body
+        }
         Loader {
             active: page.surface !== null
             anchors.fill: parent
             sourceComponent: NativeMapOverlay {
                 theme: page.theme
                 surface: page.surface
+                aircraftOnly: page.aircraftOnly
                 heading: page.heading
             }
         }
         Column {
+            visible: !page.aircraftOnly
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             anchors.rightMargin: page.theme.md

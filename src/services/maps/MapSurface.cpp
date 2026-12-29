@@ -1,6 +1,8 @@
 #include "MapSurface.h"
+#include <QMapLibre/Utils>
 #include <QtGui/QOpenGLContext>
 #include <QtGui/QOpenGLFunctions>
+#include <QtNetwork/QNetworkInformation>
 #include <QtOpenGL/QOpenGLFramebufferObject>
 #include <QtQuick/QQuickOpenGLUtils>
 #include <QtQuick/QQuickWindow>
@@ -88,6 +90,24 @@ MapSurface::MapSurface(QQuickItem* host, MapStorage& storage, QMapLibre::Setting
     : QQuickFramebufferObject(host), storage_(storage), settings_(std::move(settings)),
       attribution_(std::move(attribution)), detailed_(detailed), state_(tr("Opening map…"))
 {
+    if (QNetworkInformation::loadDefaultBackend()) {
+        auto* info = QNetworkInformation::instance();
+        const auto local = QUrl(settings_.styles().front().url).host();
+        if (local != "localhost" && local != "127.0.0.1" && local != "::1") {
+            using Reach = QNetworkInformation::Reachability;
+            disconnected_ = info->reachability() == Reach::Disconnected;
+            connect(info, &QNetworkInformation::reachabilityChanged, this, [this](Reach reach) {
+                const bool before = cacheOnly();
+                disconnected_ = reach == Reach::Disconnected;
+                if (before != cacheOnly())
+                    refreshNetwork();
+            });
+        }
+    }
+    connect(&storage_, &MapStorage::unsafeCache, this, [this] {
+        retries_ = 2;
+        fail(tr("Cache missing, unsafe or low disk space"));
+    });
     setMirrorVertically(true);
     setSize(host->size());
     const auto resize = [this, host] { setSize(host->size()); };
@@ -96,7 +116,14 @@ MapSurface::MapSurface(QQuickItem* host, MapStorage& storage, QMapLibre::Setting
     deadline_.setSingleShot(true);
     deadline_.setInterval(12000);
     retry_.setSingleShot(true);
-    connect(&deadline_, &QTimer::timeout, this, [this] { fail(tr("Map request timed out")); });
+    connect(&deadline_, &QTimer::timeout, this, [this] {
+        if (cacheOnly() && styleLoaded_) {
+            state_ = tr("Missing cached resources");
+            emit stateChanged();
+            return;
+        }
+        fail(cacheOnly() ? tr("No cached style") : tr("Map request timed out"));
+    });
     connect(&retry_, &QTimer::timeout, this, &MapSurface::start);
     connect(&storage_, &MapStorage::storageChanged, this, &MapSurface::stateChanged);
     connect(&storage_, &MapStorage::prepared, this, &MapSurface::start);
@@ -116,6 +143,94 @@ MapSurface::MapSurface(QQuickItem* host, MapStorage& storage, QMapLibre::Setting
         Qt::QueuedConnection);
     storage_.prepare();
 }
+MapSurface::~MapSurface()
+{
+    storage_.monitor(false);
+    if (probe_)
+        disconnect(probe_, nullptr, this, nullptr);
+}
+
+void MapSurface::setCacheOnly(bool enabled)
+{
+    storage_.requestOffline(enabled);
+    refreshNetwork();
+}
+
+void MapSurface::refreshNetwork()
+{
+    retry_.stop();
+    retries_ = 0;
+    if (cacheOnly())
+        QMapLibre::setNetworkMode(QMapLibre::Offline);
+    retire();
+    state_ = tr("Opening map…");
+    failed_ = false;
+    emit stateChanged();
+    storage_.prepare();
+}
+
+// A completed frame can be cached. Verify the style endpoint separately, once per
+// online attempt. No resource bodies, redirects, background polling or tile probes.
+void MapSurface::checkEndpoint()
+{
+    if (cacheOnly() || checked_)
+        return;
+    checked_ = true;
+    QNetworkRequest request(QUrl(settings_.styles().front().url));
+    request.setRawHeader("User-Agent",
+                         (settings_.clientName() + "/" + settings_.clientVersion()).toUtf8());
+    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
+                         QNetworkRequest::ManualRedirectPolicy);
+    request.setTransferTimeout(4000);
+    probe_ = network_.head(request);
+    connect(probe_, &QNetworkReply::finished, this, [this] {
+        const auto code = probe_->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        reachable_ = probe_->error() == QNetworkReply::NoError && code >= 200 && code < 300;
+        probe_->deleteLater();
+        probe_ = nullptr;
+        emit stateChanged();
+    });
+}
+
+maps::Availability MapSurface::availabilityState() const
+{
+    using maps::Availability;
+    if (!map_ || failed_ || !styleLoaded_)
+        return Availability::Unavailable;
+    if (!rendered_ || !state_.isEmpty())
+        return Availability::Partial;
+    if (cacheOnly())
+        return Availability::Cached;
+    return reachable_ ? Availability::Online : Availability::Partial;
+}
+
+QString MapSurface::availability() const
+{
+    using maps::Availability;
+    switch (availabilityState()) {
+    case Availability::Online:
+        return tr("ONLINE");
+    case Availability::Cached:
+        return tr("CACHED");
+    case Availability::OfflineCoverageAvailable:
+        return tr("OFFLINE COVERAGE AVAILABLE");
+    case Availability::Partial:
+        return tr("PARTIAL COVERAGE");
+    case Availability::Unavailable:
+        return tr("MAP UNAVAILABLE");
+    }
+    Q_UNREACHABLE();
+}
+
+QString MapSurface::cacheInfo() const
+{
+    const auto& cache = storage_.cache();
+    if (cache.recovered)
+        return tr("Cache rebuilt");
+    return cache.modified.isEmpty() ? tr("No region download")
+                                    : tr("Tile modified %1 UTC").arg(cache.modified);
+}
+
 qreal MapSurface::pixelRatio() const
 {
     return detailed_ && window() ? window()->effectiveDevicePixelRatio() : 1.;
@@ -130,6 +245,14 @@ QQuickFramebufferObject::Renderer* MapSurface::createRenderer() const
 
 void MapSurface::retire()
 {
+    storage_.monitor(false);
+    if (probe_) {
+        disconnect(probe_, nullptr, this, nullptr);
+        probe_->abort();
+        probe_->deleteLater();
+        probe_ = nullptr;
+    }
+    rendered_ = reachable_ = checked_ = false;
     if (map_)
         disconnect(map_.get(), nullptr, this, nullptr);
     map_.reset();
@@ -150,7 +273,10 @@ void MapSurface::start()
     }
     state_ = tr("Loading map resources…");
     emit stateChanged();
+    QMapLibre::setNetworkMode(cacheOnly() ? QMapLibre::Offline : QMapLibre::Online);
+    deadline_.setInterval(cacheOnly() ? 3500 : 12000);
     settings_.setCacheDatabasePath(storage_.cachePath());
+    storage_.monitor(true);
     map_ = {
         new QMapLibre::Map(nullptr, settings_, size().toSize().expandedTo({1, 1}), pixelRatio()),
         [](QMapLibre::Map* value) { value->deleteLater(); }};
@@ -170,17 +296,21 @@ void MapSurface::start()
             [this, current](QMapLibre::Map::MapChange change) {
                 if (current != map_.get())
                     return;
-                if (change == QMapLibre::Map::MapChangeDidFinishLoadingStyle)
+                if (change == QMapLibre::Map::MapChangeDidFinishLoadingStyle) {
                     styleLoaded_ = true;
+                    emit stateChanged();
+                }
                 if (change == QMapLibre::Map::MapChangeDidFinishRenderingFrameFullyRendered &&
                     styleLoaded_ && current->isFullyLoaded()) {
                     deadline_.stop();
+                    rendered_ = true;
+                    checkEndpoint();
                     if (!state_.isEmpty()) {
                         state_.clear();
                         emit stateChanged();
                     }
                 } else if (change == QMapLibre::Map::MapChangeDidFinishRenderingFrame &&
-                           !deadline_.isActive()) {
+                           !deadline_.isActive() && state_.isEmpty()) {
                     state_ = tr("Loading map resources…");
                     deadline_.start();
                     emit stateChanged();
@@ -202,7 +332,7 @@ void MapSurface::fail(const QString& reason)
     retire();
     failed_ = true;
     state_ = reason;
-    if (retries_ < 2) {
+    if (!cacheOnly() && retries_ < 2) {
         retry_.start(1000 << retries_++);
         state_ += tr(" · Retrying…");
     }

@@ -7,7 +7,12 @@ if(MAP_ENABLED)
     string(JSON version GET "${json}" sdkVersion)
     string(JSON style GET "${json}" style)
     string(JSON limit GET "${json}" cacheLimitBytes)
-    if(NOT status STREQUAL "loaded" OR NOT version STREQUAL "3.0.0" OR
+    string(JSON persistent GET "${json}" persistentCache)
+    string(JSON cacheOnly GET "${json}" cacheOnly)
+    string(JSON regional GET "${json}" offlineRegionDownloads)
+    string(JSON guard GET "${json}" cacheMonitorBytes)
+    if(NOT persistent OR NOT cacheOnly OR regional OR NOT guard EQUAL 50331648 OR
+       NOT status STREQUAL "loaded" OR NOT version STREQUAL "3.0.0" OR
        NOT style STREQUAL "https://tiles.openfreemap.org/styles/liberty" OR
        NOT limit EQUAL 33554432)
         message(FATAL_ERROR "Unexpected native provider configuration: ${json}")

@@ -210,3 +210,7 @@ The recording and Live View integration cases require exclusive execution within
 ### MAP-03
 
 `flight.position` checks the SBC adapter, units, ordering, reboot, clock boundaries, socket delivery and shared display projection. `map.workspace` exercises marker rotation against map bearing and expiry using local vector tiles. [Hardware checks](docs/MAP_03.md#verification) remain separate.
+
+### MAP-05
+
+Run `map.offline` with a local OpenGL display. Its disposable server and separate processes test native cache reuse, workspace mode retention, missing tiles, storage refusal, safe rebuild and cold-start reconnection. No public map service or aircraft is required.
