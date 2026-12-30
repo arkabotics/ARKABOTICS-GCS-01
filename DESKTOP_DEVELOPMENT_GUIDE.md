@@ -24,7 +24,7 @@ Use PowerShell 7 x64 and a VS 2022 x64 Developer PowerShell environment with Des
 ./scripts/windows/run.ps1 --preview 1024x600
 ```
 
-Setup downloads the Qt 6.8.2 win64_msvc2022_64 kit and checks GStreamer plugins. If an MSI signature cannot be verified or downloads are restricted, install both trusted GStreamer 1.26.2 x86-64 MSVC runtime and development kits with complete plugin selections. Set GSTREAMER_1_0_ROOT_MSVC_X86_64 to the installation root and GCS_QT_PREFIX to the matching msvc2022_64 kit. Never mix MinGW and MSVC. The windows-debug preset uses /Od /Zi /Ob0 with RelWithDebInfo to retain the shared release CRT and Qt ABI used by the SDK's file descriptor elements. The original debug preset remains a full debug CRT telemetry build.
+Setup downloads the Qt 6.8.2 win64_msvc2022_64 kit and checks GStreamer plugins. If an MSI signature cannot be verified or downloads are restricted, install both trusted GStreamer 1.26.10 x86-64 MSVC runtime and development kits with complete plugin selections. Set GSTREAMER_1_0_ROOT_MSVC_X86_64 to the installation root and GCS_QT_PREFIX to the matching msvc2022_64 kit. Never mix MinGW and MSVC. The windows-debug preset uses /Od /Zi /Ob0 with RelWithDebInfo to retain the shared release CRT and Qt ABI used by the SDK's file descriptor elements. The original debug preset remains a full debug CRT telemetry build.
 
 ## Window and controller checks
 

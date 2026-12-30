@@ -12,11 +12,17 @@ if (!($env:GCS_QT_PREFIX ?? $env:QT_ROOT_DIR) -and !(Test-Path "$root/build/Qt/6
     if ($LASTEXITCODE) { throw 'Qt installation failed' }
 }
 if (!$env:GSTREAMER_1_0_ROOT_MSVC_X86_64 -and !(Test-Path 'C:\gstreamer\1.0\msvc_x86_64\include\gstreamer-1.0\gst\gst.h')) {
-    $version = '1.26.2'
+    $version = '1.26.10'
     foreach ($prefix in 'gstreamer-1.0','gstreamer-1.0-devel') {
         $name = "$prefix-msvc-x86_64-$version.msi"
         $path = Join-Path $env:TEMP "$([guid]::NewGuid())-$name"
-        Invoke-WebRequest "https://gstreamer.freedesktop.org/data/pkg/windows/$version/msvc/$name" -OutFile $path
+        $url = "https://gstreamer.freedesktop.org/data/pkg/windows/$version/msvc/$name"
+        try { Invoke-WebRequest $url -OutFile $path } catch { throw "Download of $name failed: $($_.Exception.Message)" }
+        # Also match Microsoft's WinGet x64 runtime manifest for this SDK release.
+        if ($prefix -eq 'gstreamer-1.0' -and
+            (Get-FileHash $path -Algorithm SHA256).Hash -ne 'A863BF3FAA49E9F33BD3CC42967B473482D4DC98655ED95CBA1AC59F26FB0CFB') {
+            throw "Unexpected SHA-256 for $name"
+        }
         if ((Get-AuthenticodeSignature $path).Status -ne 'Valid') { throw "Cannot verify $name. Install the trusted MSVC SDK manually." }
         $proc = Start-Process msiexec.exe -Wait -PassThru -ArgumentList "/i `"$path`" /quiet /norestart ADDLOCAL=ALL"
         if ($proc.ExitCode -notin @(0,3010)) { throw "$name installation failed with $($proc.ExitCode)" }
