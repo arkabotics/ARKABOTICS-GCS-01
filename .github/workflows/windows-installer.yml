@@ -1,0 +1,115 @@
+name: Windows x64 installer
+on:
+  workflow_dispatch:
+    inputs:
+      edition:
+        type: choice
+        options: [telemetry, multimedia]
+        required: true
+      publish:
+        description: Attach the verified installer to v0.16.0-research.2
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      EDITION: ${{ inputs.edition }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify the release sources
+        if: inputs.publish
+        run: |
+          git diff --exit-code v0.16.0-research.2 HEAD -- src CMakeLists.txt CMakePresets.json cmake tests
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.2'
+          arch: win64_msvc2022_64
+      - name: Install multimedia dependencies
+        if: inputs.edition == 'multimedia'
+        run: |
+          try {
+            if (!(Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+              choco install ffmpeg -y
+              if ($LASTEXITCODE) { throw 'FFmpeg installation failed' }
+            }
+            ./scripts/windows/setup.ps1
+          } catch {
+            Write-Output "::error::$($_.Exception.Message) at $($_.InvocationInfo.ScriptLineNumber)"
+            throw
+          }
+      - name: Compile and run CTest
+        run: |
+          $env:QT_QPA_FONTDIR = "$env:WINDIR\Fonts"
+          $preset = 'release'
+          if ($env:EDITION -eq 'multimedia') {
+            . ./scripts/windows/kit.ps1
+            $preset = 'windows-release'
+          }
+          cmake --preset $preset
+          if ($LASTEXITCODE) { throw 'Configure failed' }
+          cmake --build --preset $preset --parallel 4 2>&1 | Tee-Object build.log
+          if ($LASTEXITCODE) {
+            Select-String -Path build.log -Pattern 'error |FAILED:' | Select-Object -First 8 |
+              ForEach-Object { Write-Output "::error::$($_.Line)" }
+            throw 'Build failed'
+          }
+          ctest --preset $preset --output-junit "$PWD/results.xml"
+          if ($LASTEXITCODE) {
+            ([xml](Get-Content results.xml -Raw)).testsuite.testcase |
+              Where-Object { $_.status -eq 'fail' -or $_.failure } |
+              ForEach-Object { Write-Output "::error::CTest failed: $($_.name)" }
+            throw 'Tests failed'
+          }
+      - name: Compile installer and test installation, startup and removal
+        run: |
+          try {
+            if (!(Test-Path "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe")) {
+              choco install innosetup -y
+              if ($LASTEXITCODE) { throw 'Inno Setup installation failed' }
+            }
+            $media = $env:EDITION -eq 'multimedia'
+            ./packaging/windows-portable.ps1 -Media:$media -Installer
+            ./packaging/test-windows-install.ps1 -Telemetry:(!$media)
+          } catch {
+            Write-Output "::error::$($_.Exception.Message) at $($_.InvocationInfo.ScriptLineNumber)"
+            throw
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-${{ inputs.edition }}
+          path: dist/**/*-setup.exe*
+          if-no-files-found: error
+
+  publish:
+    if: inputs.publish && github.ref == 'refs/heads/main' && github.repository == 'arkabotics/ARKABOTICS-GCS-01'
+    needs: installer
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-${{ inputs.edition }}
+      - name: Verify checksum and attach without replacing any existing assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EDITION: ${{ inputs.edition }}
+        run: |
+          set -euo pipefail
+          exe="netra-1-0.16.0-research.2-windows-x64-$EDITION-setup.exe"
+          cd "$(dirname "$(find . -name "$exe" -type f)")"
+          test "$(sha256sum "$exe")" = "$(tr -d '\r' < "$exe.sha256")"
+          gh release upload v0.16.0-research.2 "$exe" "$exe.sha256"

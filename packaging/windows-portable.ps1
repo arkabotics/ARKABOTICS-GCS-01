@@ -1,6 +1,6 @@
 # Run with PowerShell 7 after a successful release preset build and test.
 # Use -Media for the Windows desktop Release ZIP and Inno Setup installer.
-param([switch]$Media)
+param([switch]$Media, [switch]$Installer)
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 if (!$IsWindows) { throw 'This packager requires Windows x64 and the matching MSVC Qt kit.' }
@@ -80,14 +80,16 @@ try {
             if ($child.ExitCode) { throw "Smoke test on $platform failed with $($child.ExitCode)" }
         } finally { $child.Dispose() }
     }
-    if ($Media) {
+    if ($Media -or $Installer) {
+        $edition = if ($Media) { 'Multimedia' } else { 'Telemetry' }
+        $package = "netra-1-0.16.0-research.2-windows-x64-$($edition.ToLowerInvariant())"
         $iscc = "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe"
         if (!(Test-Path $iscc)) { $iscc = (Get-Command ISCC.exe).Source }
-        & $iscc "/DPayload=$app" "/DVersion=0.16.0-research.2" "/DPackageName=$name" "/O$work" "$PSScriptRoot/windows.iss"
+        & $iscc "/DPayload=$app" "/DVersion=0.16.0-research.2" "/DPackageName=$package" "/DEdition=$edition" "/O$work" "$PSScriptRoot/windows.iss"
         if ($LASTEXITCODE) { throw 'Installer compilation failed' }
-        Copy-Item "$work/$name-setup.exe" $dist -Force
-        $sha = (Get-FileHash "$dist/$name-setup.exe").Hash.ToLowerInvariant()
-        "$sha  $name-setup.exe" | Set-Content "$dist/$name-setup.exe.sha256" -Encoding ascii
+        Copy-Item "$work/$package-setup.exe" $dist -Force
+        $sha = (Get-FileHash "$dist/$package-setup.exe").Hash.ToLowerInvariant()
+        "$sha  $package-setup.exe" | Set-Content "$dist/$package-setup.exe.sha256" -Encoding ascii
     }
     Copy-Item "$work/$name.zip" $dist -Force
     $digest = (Get-FileHash "$dist/$name.zip" -Algorithm SHA256).Hash.ToLowerInvariant()
