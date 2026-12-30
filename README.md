@@ -31,7 +31,7 @@ Both Linux installers include Live View, recording, the media library and teleme
 | **Ubuntu 24.04 · Intel/AMD 64-bit** | [Download .deb](https://github.com/arkabotics/ARKABOTICS-GCS-01/releases/download/v0.16.0-research.2/netra-1-0.16.0-research.2-ubuntu-24.04-amd64.deb) | [Install and launch on Ubuntu](docs/GETTING_STARTED.md#ubuntu) |
 | **Debian 13 · ARM64 / Arduino UNO Q** | [Download .deb](https://github.com/arkabotics/ARKABOTICS-GCS-01/releases/download/v0.16.0-research.2/netra-1-0.16.0-research.2-debian-13-arm64.deb) | [Install and launch on the board](docs/GETTING_STARTED.md#debian-arm64--arduino-uno-q) |
 | **Linux x86-64 · OpenFreeMap** | [Native map .tar.gz](https://raw.githubusercontent.com/arkabotics/ARKABOTICS-GCS-01/0046948d96b052b2797f36c784ef783dc1701e23/docs/release/linux/0.16.0-research.2/arkabotics-gcs-0.16.0-research.2-linux-x86_64-native-map.tar.gz) | [Set up the external runtime and launch](docs/GETTING_STARTED.md#native-map-archive) |
-| **Windows x64 · earlier telemetry edition** | [Portable ZIP instructions](docs/GETTING_STARTED.md#windows) | Extract the ZIP and open `gcs.exe`. |
+| **Windows x64 · Telemetry** | [Download .exe](https://github.com/arkabotics/ARKABOTICS-GCS-01/releases/download/v0.16.0-research.2/netra-1-0.16.0-research.2-windows-x64-telemetry-setup.exe) | [Installation and first launch](docs/GETTING_STARTED.md#windows) |
 
 [Check your architecture and verify downloads](docs/GETTING_STARTED.md#downloads) before installing. Physical UNO Q validation is pending.
 

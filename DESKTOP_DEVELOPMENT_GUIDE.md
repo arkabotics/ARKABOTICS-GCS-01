@@ -16,7 +16,23 @@ Setup installs Ubuntu build and multimedia packages and uses aqtinstall 3.2.1 in
 
 ## Windows 10/11 x64 candidate
 
-Use PowerShell 7 x64 and a VS 2022 x64 Developer PowerShell environment with Desktop development with C++, Windows SDK, CMake 3.25+, Ninja, Python 3.11+ and FFmpeg with libvpx and libx264 on PATH. Use Inno Setup 6 for release packaging. Use an ordinary developer shell for the per-user SDK installation and build.
+For the **telemetry installer**, use the [Windows x64 installer workflow](.github/workflows/windows-installer.yml) with `telemetry` selected. Publication is opt-in and restricted to the matching release sources on main. To reproduce locally, use PowerShell 7 in a VS 2022 x64 developer shell with CMake, Ninja, Qt 6.8.2 MSVC and Inno Setup 6 on PATH.
+
+```powershell
+cmake --preset release
+cmake --build --preset release --parallel 3
+$env:QT_QPA_FONTDIR = "$env:WINDIR\Fonts"
+ctest --preset release
+./packaging/windows-portable.ps1 -Installer
+```
+
+Run each command only after the previous one succeeds. The ZIP, installer and SHA-256 files go to `dist`. The [Windows Server 2022 run](https://github.com/arkabotics/ARKABOTICS-GCS-01/actions/runs/52667077620) also checked a fresh installation, Start menu shortcut, startup and removal on a disposable runner. Keep `-Installer` off for the original portable ZIP alone.
+
+### Windows multimedia development
+
+**Automated SDK setup is blocked.** The [1.26.2 MSI download](https://github.com/arkabotics/ARKABOTICS-GCS-01/actions/runs/52667074321) returned HTTP 404. The [1.26.10 MSI](https://github.com/arkabotics/ARKABOTICS-GCS-01/actions/runs/52667631109) and [1.28.9 unified installer](https://github.com/arkabotics/ARKABOTICS-GCS-01/actions/runs/52668095630) matched their WinGet hashes but failed the required Authenticode check. The experimental downloads were removed from the setup script. Supply an independently trusted MSVC SDK before running the multimedia commands below.
+
+Use PowerShell 7 x64 and a VS 2022 x64 Developer PowerShell environment with Desktop development with C++, Windows SDK, CMake 3.25+, Ninja, Python 3.11+ and FFmpeg with libvpx and libx264 on PATH. Use Inno Setup 6 for release packaging. Run setup with administrator privileges for the MSI installation. Use an ordinary developer shell for subsequent work.
 
 ```powershell
 ./scripts/windows/setup.ps1
@@ -24,7 +40,7 @@ Use PowerShell 7 x64 and a VS 2022 x64 Developer PowerShell environment with Des
 ./scripts/windows/run.ps1 --preview 1024x600
 ```
 
-Setup downloads the Qt 6.8.2 win64_msvc2022_64 kit and checks GStreamer plugins. Setup checks the GStreamer 1.28.9 unified x64 installer against its WinGet SHA-256 and Authenticode signature. If verification fails or downloads are restricted, provide a trusted MSVC SDK with runtime, headers and plugins. Set GSTREAMER_1_0_ROOT_MSVC_X86_64 to the installation root and GCS_QT_PREFIX to the matching msvc2022_64 kit. Never mix MinGW and MSVC. The windows-debug preset uses /Od /Zi /Ob0 with RelWithDebInfo to retain the shared release CRT and Qt ABI used by the SDK's file descriptor elements. The original debug preset remains a full debug CRT telemetry build.
+Setup downloads the Qt 6.8.2 win64_msvc2022_64 kit and checks GStreamer plugins. If an MSI signature cannot be verified or downloads are restricted, install both trusted GStreamer 1.26.2 x86-64 MSVC runtime and development kits with complete plugin selections. Set GSTREAMER_1_0_ROOT_MSVC_X86_64 to the installation root and GCS_QT_PREFIX to the matching msvc2022_64 kit. Never mix MinGW and MSVC. The windows-debug preset uses /Od /Zi /Ob0 with RelWithDebInfo to retain the shared release CRT and Qt ABI used by the SDK's file descriptor elements. The original debug preset remains a full debug CRT telemetry build.
 
 ## Window and controller checks
 
@@ -62,7 +78,7 @@ The Ubuntu packager requires Python 3.12+, a matching Qt kit with qtpaths and th
 ./packaging/windows-portable.ps1 -Media
 ```
 
-Windows packaging uses windeployqt, the VS redistributable CRT, dumpbin and Inno Setup. It checks a fresh ZIP extraction with a restricted PATH before compiling the per-user installer. The telemetry-only ZIP remains a separate target. Outputs and SHA-256 sidecars go to dist/desktop. Review third-party notices and redistribution rights before sharing. No code signing or release publication is automatic.
+Windows packaging uses windeployqt, the VS redistributable CRT, dumpbin and Inno Setup. It checks a fresh ZIP extraction with a restricted PATH before compiling the per-user installer. Multimedia outputs and SHA-256 sidecars go to dist/desktop. Review third-party notices and redistribution rights before sharing. No code signing or release publication is automatic.
 
 ## CI and board verification
 

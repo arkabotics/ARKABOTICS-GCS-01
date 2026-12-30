@@ -97,7 +97,7 @@ Profiles do not change recording fidelity. On Linux the default preferences file
 
 ## Windows x64 evaluation builds
 
-Windows binaries have not yet been validated. For a trusted desktop build, run the per-user setup executable or extract the complete desktop ZIP to a local folder. Keep the DLLs and plugin subdirectories together. Launch via Start or run `.\gcs.exe --desktop`. Use local NTFS media and allow desktop camera access in Windows privacy settings. Library deletion and export are unavailable on Windows. The separate telemetry ZIP has no multimedia engine. Remove the installed build from Apps in Windows Settings or delete the portable folder. User files are separate.
+The [Windows installer](docs/GETTING_STARTED.md#windows) provides telemetry, simulation, CSV playback and a training map. Launch **NETRA - 1 (Telemetry)** from Start and select **Start simulation**. This edition omits video, recording and native OpenFreeMap. Remove it from **Settings → Apps**. Installation and removal passed on a Windows Server 2022 runner. Windows 10 and 11 client hardware remains untested.
 
 ## Troubleshooting and removal
 
@@ -105,6 +105,6 @@ Windows binaries have not yet been validated. For a trusted desktop build, run t
 - **Plugin or startup error** — Check `ldd /usr/bin/gcs`, then run `QT_DEBUG_PLUGINS=1 gcs` locally. Use matching Debian Qt packages. Remove development environment overrides. Check `QSG_INFO=1 gcs` for renderer discovery. Avoid sharing private paths in logs.
 - **Video unavailable** — Check the file and access rights. VP8/WebM and H.264/MP4 require matching GStreamer plugins including vp8dec or openh264dec. If the optional inspection tool is installed try `gst-inspect-1.0 openh264dec`. A camera also requires a compatible device and OS permissions.
 - **Recording error** — Check disk space, directory permissions and writer status. Try a short low-resolution source and close competing workloads. Do not trust a failed or truncated capture. A visible preview cannot guarantee a saved recording.
-- **Windows missing DLL** — Re-extract the complete verified archive. Avoid downloading individual DLLs. If it still fails, report the missing file and Windows build.
+- **Windows missing DLL** — Reinstall from the verified installer or re-extract the complete portable ZIP. Avoid downloading individual DLLs. If it still fails, report the missing file and Windows build.
 
 Close the application, back up media and settings, then run `sudo apt remove arkabotics-gcs` on Debian. Removal keeps personal recordings, settings, library metadata and logs. Never delete a shared recording directory as part of uninstall.
