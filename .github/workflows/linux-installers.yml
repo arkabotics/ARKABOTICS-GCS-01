@@ -1,0 +1,45 @@
+name: Publish verified Linux installers
+on: workflow_dispatch
+
+# Promote only the two successful Linux jobs from the research.2 tag build.
+# No checkout, rebuild, execution of downloaded code or replacement of existing assets.
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.repository == 'arkabotics/ARKABOTICS-GCS-01'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: v0.16.0-research.2
+    steps:
+      - name: Check release, artifact digests, package metadata and sidecars
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq .object.sha)" = 145c8f4f1cbf9777e0c3ceb671de79372eb07758
+          gh release view "$TAG"
+          mkdir release
+          verify_deb() {
+            local id=$1 digest=$2 arch=$3 original=$4 target=$5
+            gh api "repos/$GH_REPO/actions/artifacts/$id/zip" > "$arch.zip"
+            echo "$digest  $arch.zip" | sha256sum -c -
+            unzip -j "$arch.zip" "$original" "$original.sha256"
+            test "$(sha256sum "$original")" = "$(cat "$original.sha256")"
+            test "$(dpkg-deb -f "$original" Package)" = arkabotics-gcs
+            test "$(dpkg-deb -f "$original" Version)" = '0.16.0~research.2-1'
+            test "$(dpkg-deb -f "$original" Architecture)" = "$arch"
+            mv "$original" "release/$target"
+            (cd release && sha256sum "$target" > "$target.sha256")
+          }
+          verify_deb 18168781961 866d2e4bf1bba01b3e26b5db4b1c7d8aa66b6fb593601534dfb4d5709193840c amd64 \
+            arkabotics-gcs-0.16.0-research.2-ubuntu-24.04-amd64.deb netra-1-0.16.0-research.2-ubuntu-24.04-amd64.deb
+          verify_deb 18168676076 b46fa278a21bdff2f9c9fcbcd088a8a73cb2654a923385cbef65464a285a0ef7 arm64 \
+            arkabotics-gcs_0.16.0~research.2-1_arm64.deb netra-1-0.16.0-research.2-debian-13-arm64.deb
+          (cd release && sha256sum -c *.sha256)
+      - name: Attach both installers and checksums
+        run: gh release upload "$TAG" release/*
