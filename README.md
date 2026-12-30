@@ -5,7 +5,10 @@
 <p align="center"><strong>Video, recording and telemetry in a native touchscreen workspace.</strong></p>
 <p align="center">A research application for Linux desktops, Debian ARM64 controllers and Windows.</p>
 <p align="center">
-  <a href="docs/GETTING_STARTED.md">Download &amp; install</a> ·
+  <a href="docs/GETTING_STARTED.md#downloads"><img src="docs/release/install-now.svg" alt="Install now" width="184" height="46"></a>
+</p>
+<p align="center">
+  <a href="docs/GETTING_STARTED.md">Installation guide</a> ·
   <a href="#linux-and-ubuntu-versions">Linux versions</a> ·
   <a href="#features">Features</a> ·
   <a href="#screenshots">Screenshots</a> ·
@@ -17,23 +20,26 @@
 
 NETRA - 1 brings video viewing, local recording, a media library and telemetry review into one touch-friendly application. It is built for hands-on UAV ground-station research, with desktop development and compact Linux hardware in mind.
 
-**Current stage — research prototype.** The Linux multimedia edition supports local files, test patterns, compatible cameras and qualified RTSP/H.264 streams. Flight commands, mission planning and live aircraft telemetry are future work. The Map workspace displays simulated or recorded positions. The optional [native map build](docs/MAP_02.md) adds OpenFreeMap Liberty on OpenGL. Standard packages use the synthetic training sheet.
+**Research prerelease · 0.16.0-research.2** · [Release notes](docs/release/linux/0.16.0-research.2/README.md)
+
+Both Linux installers include Live View, recording, the media library and telemetry on a training map. For OpenFreeMap Liberty, choose the separate native map archive. Flight commands and mission planning are outside this release.
 
 ## Choose your version
 
-| Platform | Edition and verification | Get started |
+| Platform | Download | How to run |
 | --- | --- | --- |
-| **Ubuntu x86-64** | Video, recording, media library and telemetry. Ubuntu 26.04.1 installation and startup were checked in a container for the MAP-01 package. The package history links to the generated builds. | [Ubuntu installation](docs/GETTING_STARTED.md#ubuntu) |
-| **Debian ARM64 · Arduino UNO Q** | Fullscreen multimedia edition for Debian 13. Package checks and emulated startup passed. Physical board validation is pending. | [UNO Q installation](docs/GETTING_STARTED.md#debian-arm64--arduino-uno-q) |
-| **Windows x64** | Portable telemetry edition with simulation and supporting workspaces. Extracted-package startup passed on Windows Server 2022. Multimedia packaging remains unresolved. | [Windows installation](docs/GETTING_STARTED.md#windows) |
+| **Ubuntu 24.04 · Intel/AMD 64-bit** | [Download .deb](https://github.com/arkabotics/ARKABOTICS-GCS-01/releases/download/v0.16.0-research.2/netra-1-0.16.0-research.2-ubuntu-24.04-amd64.deb) | [Install and launch on Ubuntu](docs/GETTING_STARTED.md#ubuntu) |
+| **Debian 13 · ARM64 / Arduino UNO Q** | [Download .deb](https://github.com/arkabotics/ARKABOTICS-GCS-01/releases/download/v0.16.0-research.2/netra-1-0.16.0-research.2-debian-13-arm64.deb) | [Install and launch on the board](docs/GETTING_STARTED.md#debian-arm64--arduino-uno-q) |
+| **Linux x86-64 · OpenFreeMap** | [Native map .tar.gz](https://raw.githubusercontent.com/arkabotics/ARKABOTICS-GCS-01/0046948d96b052b2797f36c784ef783dc1701e23/docs/release/linux/0.16.0-research.2/arkabotics-gcs-0.16.0-research.2-linux-x86_64-native-map.tar.gz) | [Set up the external runtime and launch](docs/GETTING_STARTED.md#native-map-archive) |
+| **Windows x64 · earlier telemetry edition** | [Portable ZIP instructions](docs/GETTING_STARTED.md#windows) | Extract the ZIP and open `gcs.exe`. |
 
-The platform guides above cover the earlier `0.16.0-research.1` packages. The version table includes the new Linux x86-64 native map prerelease. Later Ubuntu releases and Windows client hardware require separate qualification.
+[Check your architecture and verify downloads](docs/GETTING_STARTED.md#downloads) before installing. Physical UNO Q validation is pending.
 
 ## Linux and Ubuntu versions
 
-| Version | Platform | Highlights | Version README |
+| Version | Downloads | Highlights | Version README |
 | --- | --- | --- | --- |
-| **0.16.0-research.2** | Linux x86-64 native map archive | OpenFreeMap Liberty, live aircraft overlay, cache-only mode and map performance profiles | [Release and features](docs/release/linux/0.16.0-research.2/README.md) |
+| **0.16.0-research.2** | [Ubuntu amd64](https://github.com/arkabotics/ARKABOTICS-GCS-01/releases/download/v0.16.0-research.2/netra-1-0.16.0-research.2-ubuntu-24.04-amd64.deb) · [Debian ARM64](https://github.com/arkabotics/ARKABOTICS-GCS-01/releases/download/v0.16.0-research.2/netra-1-0.16.0-research.2-debian-13-arm64.deb) · [Linux x86-64 archive](https://raw.githubusercontent.com/arkabotics/ARKABOTICS-GCS-01/0046948d96b052b2797f36c784ef783dc1701e23/docs/release/linux/0.16.0-research.2/arkabotics-gcs-0.16.0-research.2-linux-x86_64-native-map.tar.gz) | Read-only UDP telemetry and trails. The archive adds Liberty, cache-only mode and map performance profiles. | [Install and features](docs/release/linux/0.16.0-research.2/README.md) |
 | **0.16.0-research.1** | Ubuntu amd64, Debian 13 ARM64 | RTSP/H.264, recording integrity and recovery, media library, telemetry review | [Install and features](docs/release/linux/0.16.0-research.1/README.md) |
 | **0.15.1-research.1** | Ubuntu amd64 | Desktop resize and fullscreen, controller previews, local video and recording | [Package and features](docs/release/linux/0.15.1-research.1/README.md) |
 | **0.15.0-research.1** | Linux x86-64, Debian ARM64 | Local video and recording, media library, offline telemetry and diagnostics | [Package and features](docs/release/linux/0.15.0-research.1/README.md) |

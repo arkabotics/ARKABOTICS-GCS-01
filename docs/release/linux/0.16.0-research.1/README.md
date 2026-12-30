@@ -5,7 +5,7 @@
 | Ubuntu 24.04 amd64 | `22490ff`, after MAP-01 | [Ubuntu package artifact](https://github.com/arkabotics/ARKABOTICS-GCS-01/actions/runs/52095325687/artifacts/17971030387) |
 | Debian 13 ARM64 | `22490ff`, after MAP-01 | [Debian ARM64 package artifact](https://github.com/arkabotics/ARKABOTICS-GCS-01/actions/runs/52095325687/artifacts/17970234648) |
 
-Extract the artifact ZIP to get the package and checksum, then follow the [installation guide](../../../GETTING_STARTED.md). A separately distributed MAP-01 Ubuntu build passed installation and startup in a clean Ubuntu 26.04.1 container. Debian ARM64 startup was checked in emulation. Physical GPU, touchscreen and UNO Q qualification are pending.
+Extract the artifact ZIP and follow the [original installation guide](https://github.com/arkabotics/ARKABOTICS-GCS-01/blob/22490fff5023324759150db50837bc3ef4a62f7d/USER_GUIDE.md) with the extracted filenames. For the current installers, see [Getting started](../../../GETTING_STARTED.md). A separately distributed MAP-01 Ubuntu build passed installation and startup in a clean Ubuntu 26.04.1 container. Debian ARM64 startup was checked in emulation. Physical GPU, touchscreen and UNO Q qualification are pending.
 
 | Feature | What shipped in these builds |
 | --- | --- |

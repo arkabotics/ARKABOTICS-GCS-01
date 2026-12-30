@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="46" viewBox="0 0 184 46" role="img" aria-labelledby="title">
+  <title id="title">Install now</title>
+  <rect x=".5" y=".5" width="183" height="45" rx="9" fill="#086450" stroke="#37bb96"/>
+  <path d="M35 13v13m-5-5 5 5 5-5m-14 6v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="108" y="29" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-weight="bold" font-size="17" fill="white">Install now</text>
+</svg>

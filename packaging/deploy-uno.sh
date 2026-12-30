@@ -7,7 +7,11 @@ case "$host" in
     -*|*[!a-zA-Z0-9._-]*) echo 'Expected a hostname or IPv4 address in UNO_HOST' >&2; exit 1;;
 esac
 target="arduino@$host"
-deb=arkabotics-gcs_0.16.0~research.2-1_arm64.deb
+deb=netra-1-0.16.0-research.2-debian-13-arm64.deb
+# Local builds retain the original Debian package filename.
+if [ ! -f "$deb" ]; then
+    deb=arkabotics-gcs_0.16.0~research.2-1_arm64.deb
+fi
 digest=$(sha256sum "$deb" | cut -d' ' -f1)
 test "$(cat "$deb.sha256")" = "$digest  $deb" || { echo 'Package digest mismatch' >&2; exit 1; }
 
