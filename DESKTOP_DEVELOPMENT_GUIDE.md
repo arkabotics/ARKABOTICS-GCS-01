@@ -16,7 +16,7 @@ Setup installs Ubuntu build and multimedia packages and uses aqtinstall 3.2.1 in
 
 ## Windows 10/11 x64 candidate
 
-Use PowerShell 7 x64 and a VS 2022 x64 Developer PowerShell environment with Desktop development with C++, Windows SDK, CMake 3.25+, Ninja, Python 3.11+ and FFmpeg with libvpx and libx264 on PATH. Use Inno Setup 6 for release packaging. Run setup with administrator privileges for the MSI installation. Use an ordinary developer shell for subsequent work.
+Use PowerShell 7 x64 and a VS 2022 x64 Developer PowerShell environment with Desktop development with C++, Windows SDK, CMake 3.25+, Ninja, Python 3.11+ and FFmpeg with libvpx and libx264 on PATH. Use Inno Setup 6 for release packaging. Use an ordinary developer shell for the per-user SDK installation and build.
 
 ```powershell
 ./scripts/windows/setup.ps1
@@ -24,7 +24,7 @@ Use PowerShell 7 x64 and a VS 2022 x64 Developer PowerShell environment with Des
 ./scripts/windows/run.ps1 --preview 1024x600
 ```
 
-Setup downloads the Qt 6.8.2 win64_msvc2022_64 kit and checks GStreamer plugins. If an MSI signature cannot be verified or downloads are restricted, install both trusted GStreamer 1.26.10 x86-64 MSVC runtime and development kits with complete plugin selections. Set GSTREAMER_1_0_ROOT_MSVC_X86_64 to the installation root and GCS_QT_PREFIX to the matching msvc2022_64 kit. Never mix MinGW and MSVC. The windows-debug preset uses /Od /Zi /Ob0 with RelWithDebInfo to retain the shared release CRT and Qt ABI used by the SDK's file descriptor elements. The original debug preset remains a full debug CRT telemetry build.
+Setup downloads the Qt 6.8.2 win64_msvc2022_64 kit and checks GStreamer plugins. Setup checks the GStreamer 1.28.9 unified x64 installer against its WinGet SHA-256 and Authenticode signature. If verification fails or downloads are restricted, provide a trusted MSVC SDK with runtime, headers and plugins. Set GSTREAMER_1_0_ROOT_MSVC_X86_64 to the installation root and GCS_QT_PREFIX to the matching msvc2022_64 kit. Never mix MinGW and MSVC. The windows-debug preset uses /Od /Zi /Ob0 with RelWithDebInfo to retain the shared release CRT and Qt ABI used by the SDK's file descriptor elements. The original debug preset remains a full debug CRT telemetry build.
 
 ## Window and controller checks
 
